@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-31 사건 등록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.wf input,.wf select,.wf textarea{font:inherit;padding:6px 8px;border:1px solid #555;min-height:36px;background:#fff;color:#111;max-width:100%}
+.wf input:disabled,.wf select:disabled,.wf textarea:disabled{background:#eee;color:#555;border-color:#aaa}
+.wf .bad{border:2px solid #b3261e}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.gr{display:grid;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #ddd}
+.gh{font-weight:bold;font-size:13px;background:#eee;padding:6px 4px}
+.rowsg{grid-template-columns:36px 150px 150px minmax(0,1fr) 84px}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>미리 채우기
+<select value="{{preset}}" onChange="{{onPreset}}">
+<option value="blank">빈 양식 (상세 없이 등록 가능)</option>
+<option value="rows">병명·부위 3행 입력</option>
+<option value="partial">덜 입력한 행 있음</option>
+<option value="long">글자 수 초과</option>
+</select>
+</label>
+<label>다음 등록 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">등록 실패</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-31 사건 등록</b>
+<span>근거 기능 명세: FS-02-01, FS-02-04, FS-02-05 · 함께 반영: FS-10-01(실패·결과 확인)</span>
+<span>흐름: F-01, F-07</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="on" href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="sp"></span>
+<span>박지현 (직원)</span>
+<a href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<div style="max-width: 1000px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div><a href="S21.dc.html" onClick="{{guard}}">← 박성호 환자 상세로 돌아가기</a></div>
+<h1 style="margin: 0; font-size: 20px">사건 등록 — 환자: <a href="S21.dc.html" onClick="{{guard}}">박성호</a></h1>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status" style="flex-direction: column; align-items: flex-start">
+<span>사건을 등록했습니다. 사건 상세로 이동합니다.</span>
+<a class="btn pri" href="S32.dc.html">사건 상세로 이동</a>
+<span class="hint">시안 한계: 실제 화면은 등록 뒤 바로 사건 상세(S-32)로 이동합니다.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<div class="ban">등록하면 사건은 진행 중으로 시작하고, 등록한 사람(박지현)이 담당자가 됩니다. 진행정보의 10개 구간은 모두 미완료로 시작합니다. 아래 항목은 모두 선택 입력입니다.</div>
+
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>등록하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: C-20261011-1201</span><button type="button" class="btn sm" onClick="{{submit}}">다시 등록</button></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>등록 결과를 확인 중입니다. 같은 사건이 두 번 등록되지 않도록 확인이 끝날 때까지 기다리세요.</span><button type="button" class="btn sm" onClick="{{recheck}}">다시 확인</button></div></sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 760px">
+<label for="cn"><b>사건 이름</b> <span class="hint">(선택 · 최대 100자)</span></label>
+<input id="cn" class="{{cnClass}}" value="{{caseName}}" onInput="{{onCaseName}}" disabled="{{busy}}">
+<span class="hint">{{cnCount}} · 비워 두면 목록에 "이름 없는 사건 · 등록일"로 보입니다. 같은 이름의 사건도 등록할 수 있습니다.</span>
+<sc-if value="{{cnErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{cnErr}}</span></sc-if>
+</div>
+
+<section aria-labelledby="h-rows" style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="h-rows" style="margin: 0; font-size: 15px">병명·부위 <span class="hint">(선택 · 필요한 만큼 추가 · 추가한 순서대로 유지)</span></h2>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{true}}"><div class="ban">아직 추가한 병명·부위가 없습니다. 없이도 등록할 수 있습니다.</div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{false}}">
+<div role="table" aria-label="병명·부위 행">
+<div class="gr gh rowsg" role="row"><span role="columnheader">#</span><span role="columnheader">큰 분류</span><span role="columnheader">하위 카테고리</span><span role="columnheader">병명·부위 (자유 입력, 50자)</span><span role="columnheader">행</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<div class="gr rowsg" role="row">
+<span role="cell">{{r.n}}</span>
+<span role="cell"><select aria-label="{{r.bigLabel}}" value="{{r.big}}" onChange="{{r.onBig}}" disabled="{{busy}}" style="width: 100%">
+<option value="">선택하세요</option><option value="A">[큰 분류 A]</option><option value="B">[큰 분류 B]</option><option value="C">[큰 분류 C]</option><option value="기타">기타</option>
+</select></span>
+<span role="cell">
+<sc-if value="{{r.subNone}}" hint-placeholder-val="{{true}}"><select aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>큰 분류 먼저</option></select></sc-if>
+<sc-if value="{{r.subEtc}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>해당 없음</option></select></sc-if>
+<sc-if value="{{r.subA}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{busy}}" style="width: 100%"><option value="">선택하세요</option><option value="A-1">[하위 A-1]</option><option value="A-2">[하위 A-2]</option><option value="A-3">[하위 A-3]</option></select></sc-if>
+<sc-if value="{{r.subB}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{busy}}" style="width: 100%"><option value="">선택하세요</option><option value="B-1">[하위 B-1]</option><option value="B-2">[하위 B-2]</option></select></sc-if>
+<sc-if value="{{r.subC}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{busy}}" style="width: 100%"><option value="">선택하세요</option><option value="C-1">[하위 C-1]</option><option value="C-2">[하위 C-2]</option></select></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 2px">
+<textarea rows="1" aria-label="{{r.textLabel}}" class="{{r.textClass}}" value="{{r.text}}" onInput="{{r.onText}}" disabled="{{busy}}" style="resize: vertical; width: 100%"></textarea>
+<span class="hint">{{r.count}}</span>
+<sc-if value="{{r.err}}" hint-placeholder-val="{{false}}"><span class="ferr">{{r.err}}</span></sc-if>
+</span>
+<span role="cell"><button type="button" class="btn sm" onClick="{{r.del}}" disabled="{{busy}}" aria-label="{{r.delLabel}}">행 삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div><button type="button" class="btn sm" onClick="{{addRow}}" disabled="{{busy}}">행 추가</button></div>
+<span class="hint">큰 분류를 바꾸면 그 행의 하위 카테고리만 비우고 자유 입력은 남깁니다. 큰 분류가 기타이면 하위 카테고리는 "해당 없음"입니다.</span>
+</section>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid #999; padding-top: 12px">
+<button type="button" class="btn pri" onClick="{{submit}}" disabled="{{lock}}">{{submitLabel}}</button>
+<a class="btn" href="S21.dc.html" onClick="{{guard}}">취소</a>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<h2 id="dlg-t">덜 입력한 병명·부위 행이 있습니다</h2>
+<sc-for list="{{incomplete}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="hint" style="margin: 0">그대로 저장하면 지금 상태로 등록합니다. 빈 행을 자동으로 지우지 않습니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 수정</button>
+<button type="button" class="btn pri" onClick="{{rowsOk}}">그대로 저장</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{leaveOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{leaveKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-l">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{true}}">
+<h2 id="dlg-l">등록하지 않은 입력이 있습니다</h2>
+<p style="margin: 0">입력한 사건 정보를 등록하고 나갈까요? 그냥 나가면 입력한 내용은 남지 않습니다.</p>
+<p class="hint" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 입력을 계속합니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeLeave}}" aria-label="닫기">X</button>
+<a class="btn" href="{{leaveHref}}">그냥 나가기</a>
+<button type="button" class="btn pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-l">사건을 등록했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 등록 뒤 바로 이동합니다.</p>
+<div class="acts"><a class="btn pri" href="{{leaveHref}}" autoFocus="{{true}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 모든 직원이 같은 기능을 씁니다. 권한에 따라 달라지는 버튼이 없습니다.</li>
+<li><b>날짜 칸 없음 (2026-10-11 사용자 확인)</b> 새 사건은 10개 구간이 모두 미완료로 시작해 날짜가 없으므로 등록 화면에 날짜 칸을 두지 않습니다. FS-02-01의 "존재하지 않는 날짜는 안내" 문장은 명세 정리 후보로 남깁니다.</li>
+<li><b>등록 중 나가기 (제안, 2026-10-11 사용자 확인)</b> 명세에는 없지만 ux-rules의 미저장 이동 확인을 적용했습니다. 사건 이름이나 병명·부위 행을 입력했을 때만 묻고, 없으면 묻지 않고 돌아갑니다. "저장하고 나가기"는 등록을 시도하며, 덜 입력한 행이 있으면 그 확인을 먼저 거칩니다.</li>
+<li><b>분류 목록</b> 큰 분류와 하위 카테고리는 S-32와 같은 자리 표시입니다(2026-10-11 사용자 확인).</li>
+<li><b>문구 제안</b> 등록 실패와 결과 확인 문구는 명세에 정한 문구가 없어 copy.md 형식으로 썼습니다. "그대로 저장 / 돌아가서 수정"은 명세 문구입니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { preset: 'blank', result: 'ok', caseName: '', rows: [], st: 'idle', tried: false, dlg: false };
+  }
+  cp(o) { return JSON.parse(JSON.stringify(o)); }
+  presets() {
+    return {
+      blank: { caseName: '', rows: [] },
+      rows: { caseName: '요양급여 청구 (어깨·손목)', rows: [{ big: 'B', sub: 'B-1', text: '좌측 어깨 충돌 증후군' }, { big: 'B', sub: 'B-2', text: '양측 손목 터널 증후군' }, { big: '기타', sub: '', text: '반복 작업으로 인한 팔꿈치 통증' }] },
+      partial: { caseName: '', rows: [{ big: 'A', sub: '', text: '요추 염좌' }, { big: '', sub: '', text: '' }, { big: 'C', sub: 'C-1', text: '' }] },
+      long: { caseName: '휴업급여 청구 — '.repeat(8), rows: [{ big: 'A', sub: 'A-1', text: '요추 4번과 5번 사이 추간판 탈출로 인한 하지 방사통 및 감각 저하, 보행 장애 동반' }] }
+    };
+  }
+  incomplete(rows) {
+    const out = [];
+    rows.forEach((r, i) => {
+      const miss = [];
+      if (!r.big) miss.push('큰 분류'); else if (r.big !== '기타' && !r.sub) miss.push('하위 카테고리');
+      if (!r.text.trim()) miss.push('병명·부위 내용');
+      if (miss.length) out.push((i + 1) + '번째 행: ' + miss.join(', ') + '이(가) 비어 있습니다.');
+    });
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const busy = s.st === 'busy';
+    const cnLen = s.caseName.trim().length;
+    const cnErr = cnLen > 100 ? '100자를 넘었습니다. ' + (cnLen - 100) + '자를 줄이세요. 자동으로 자르지 않습니다.' : '';
+    const rows = s.rows.map((r, i) => {
+      const upd = (patch) => { const nr = this.cp(this.state.rows); Object.assign(nr[i], patch); this.setState({ rows: nr }); };
+      const len = r.text.length;
+      return {
+        n: i + 1, big: r.big, sub: r.sub, text: r.text,
+        bigLabel: (i + 1) + '번째 행 큰 분류', subLabel: (i + 1) + '번째 행 하위 카테고리', textLabel: (i + 1) + '번째 행 병명·부위', delLabel: (i + 1) + '번째 행 삭제',
+        subNone: !r.big, subEtc: r.big === '기타', subA: r.big === 'A', subB: r.big === 'B', subC: r.big === 'C',
+        count: len + ' / 50자', err: len > 50 ? '50자를 넘었습니다. ' + (len - 50) + '자를 줄이세요.' : '', textClass: len > 50 ? 'bad' : '',
+        onBig: (e) => upd({ big: e.target.value, sub: '' }), onSub: (e) => upd({ sub: e.target.value }), onText: (e) => upd({ text: e.target.value }),
+        del: () => { const nr = this.cp(this.state.rows); nr.splice(i, 1); this.setState({ rows: nr }); }
+      };
+    });
+    const go = (rowsOk, hrefArg) => {
+      const cur = this.state;
+      if (cur.st === 'busy' || cur.st === 'unknown') return;
+      if (cur.caseName.trim().length > 100 || cur.rows.some((r) => r.text.length > 50)) return this.setState({ tried: true, pendingHref: null });
+      const href = hrefArg !== undefined ? hrefArg : cur.pendingHref;
+      if (!rowsOk && this.incomplete(cur.rows).length) return this.setState({ dlg: true, pendingHref: href || null });
+      this.setState({ st: 'busy', dlg: false });
+      setTimeout(() => { const r = this.state.result; this.setState({ st: r === 'ok' ? 'done' : r, pendingHref: null, leave: r === 'ok' && href ? { type: 'nav', href } : null }); }, 900);
+    };
+    const hasInput = !!s.caseName.trim() || s.rows.length > 0;
+    const L = s.leave || {};
+    return {
+      preset: s.preset, result: s.result,
+      caseName: s.caseName, cnErr, cnClass: cnErr ? 'bad' : '', cnCount: cnLen + ' / 100자',
+      onCaseName: (e) => this.setState({ caseName: e.target.value }),
+      rows, noRows: rows.length === 0, hasRows: rows.length > 0,
+      addRow: () => this.setState({ rows: this.state.rows.concat([{ big: '', sub: '', text: '' }]) }),
+      busy, lock: busy || s.st === 'unknown',
+      submitLabel: busy ? '등록 중…' : (s.st === 'fail' ? '다시 등록' : '사건 등록'),
+      done: s.st === 'done', notDone: s.st !== 'done',
+      bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown',
+      submit: () => go(false), recheck: () => this.setState({ st: 'done' }),
+      dlgOn: s.dlg, incomplete: this.incomplete(s.rows),
+      closeDlg: () => this.setState({ dlg: false, pendingHref: null }), rowsOk: () => go(true),
+      guard: (e) => { if (hasInput && s.st !== 'done') { e.preventDefault(); this.setState({ leave: { type: 'leave', href: e.currentTarget.getAttribute('href') } }); } },
+      leaveOn: !!s.leave, dLeave: L.type === 'leave', dNav: L.type === 'nav', leaveHref: L.href || '',
+      closeLeave: () => this.setState({ leave: null }),
+      leaveKey: (e) => { if (e.key === 'Escape') this.setState({ leave: null }); },
+      leaveSave: () => { this.setState({ leave: null }); go(false, L.href); },
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: false }); },
+      onPreset: (e) => { const k = e.target.value; const p = this.cp(this.presets()[k]); this.setState({ preset: k, caseName: p.caseName, rows: p.rows, st: 'idle' }); },
+      onResult: (e) => this.setState({ result: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

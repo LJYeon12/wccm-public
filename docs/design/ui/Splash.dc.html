@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한결 시작 화면 시안</title>
+  <link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+  <link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+  <style>
+    body.ds {
+      margin: 0;
+      background: var(--color-surface-1);
+    }
+
+    .review {
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+      padding: var(--space-xxl) var(--space-lg);
+    }
+
+    .review-header { margin-block-end: var(--space-xl); }
+    .review-header p {
+      margin: var(--space-xs) 0 0;
+      line-height: var(--type-body-line);
+    }
+
+    #replay-motion { display: none; }
+
+    .previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xl);
+    }
+
+    .previews figure { margin: 0; }
+    .previews figcaption {
+      margin-block-end: var(--space-sm);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .splash {
+      display: grid;
+      width: 448px;
+      min-height: 320px;
+      grid-template-rows: 1fr auto 1fr;
+      justify-items: center;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--color-canvas);
+    }
+
+    .splash-brand {
+      display: flex;
+      grid-row: 2;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: var(--type-headline-size);
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--type-headline-line);
+    }
+
+    .splash-brand .brand-mark {
+      width: var(--space-xxl);
+      height: var(--space-xxl);
+    }
+
+    .splash-failure {
+      grid-row: 3;
+      padding-block-start: var(--space-md);
+    }
+
+    .splash-failure p {
+      margin: 0;
+      color: var(--color-error);
+    }
+
+    .splash-actions {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-xs);
+      margin-block-start: var(--space-lg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #replay-motion {
+        display: inline-flex;
+        margin-block-start: var(--space-md);
+      }
+
+      #splash-start {
+        --entrance-curve: cubic-bezier(0, 0, 0.3, 1);
+        --entrance-time: 340ms;
+        --name-delay: calc(var(--entrance-time) + 120ms);
+      }
+
+      #splash-start .brand-mark { overflow: visible; }
+
+      #splash-start .brand-mark path {
+        transform-box: view-box;
+        animation: mark-enter var(--entrance-time) var(--entrance-curve) both;
+      }
+
+      #splash-start .brand-mark path:first-child { --piece-offset: -16.67%; }
+      #splash-start .brand-mark path:last-child { --piece-offset: 16.67%; }
+
+      #splash-start .splash-name {
+        animation: name-enter var(--entrance-time) var(--entrance-curve) var(--name-delay) both;
+      }
+
+      @keyframes mark-enter {
+        from { opacity: 0.6; transform: translate(var(--piece-offset), var(--piece-offset)); }
+        to { opacity: 1; transform: translate(0, 0); }
+      }
+
+      @keyframes name-enter {
+        from { opacity: 0; transform: translateX(calc(-1 * var(--space-xs))); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+    }
+  </style>
+</head>
+<body class="ds">
+  <main class="review">
+    <header class="review-header">
+      <h1 class="t-page-title">한결 시작 화면 시안</h1>
+      <p class="t-muted">창 크기 448 × 320px · 등장 효과 800ms · 최소 표시 시간 1000ms</p>
+      <p class="t-muted">두 흰색 영역이 실제 창에 보일 부분입니다. 연결 실패 화면의 버튼은 모양과 키보드 초점만 확인할 수 있습니다.</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="replay-motion">로고 동작 다시 보기</button>
+    </header>
+
+    <div class="previews">
+      <figure>
+        <figcaption>로고 화면</figcaption>
+        <div class="splash" id="splash-start">
+          <div class="splash-brand">
+            <svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false">
+              <path d="M0 0H135V39H38V125H0Z" />
+              <path d="M139 44H178V168H43V130H139Z" />
+            </svg>
+            <span class="splash-name">한결</span>
+          </div>
+        </div>
+      </figure>
+
+      <figure>
+        <figcaption>연결 실패 화면</figcaption>
+        <div class="splash" id="splash-failed">
+          <div class="splash-brand">
+            <svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false">
+              <path d="M0 0H135V39H38V125H0Z" />
+              <path d="M139 44H178V168H43V130H139Z" />
+            </svg>
+            한결
+          </div>
+          <div class="splash-failure">
+            <p id="connection-message" class="t-body" role="alert">서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.</p>
+            <div class="splash-actions">
+              <button type="button" class="btn btn-primary" aria-describedby="connection-message">다시 시도</button>
+              <button type="button" class="btn btn-secondary">닫기</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const splash = document.getElementById('splash-start');
+    document.getElementById('replay-motion').addEventListener('click', () => {
+      for (const animation of splash.getAnimations({ subtree: true })) {
+        animation.currentTime = 0;
+        animation.play();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-53 공용 폼 설정</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.sub{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #999;padding:4px 16px;background:#f7f7f7}
+.sub a{padding:6px 12px;color:#111;text-decoration:none;border-bottom:3px solid transparent}
+.sub a.on{border-bottom-color:#111;font-weight:bold}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.wf input,.wf select{font:inherit;padding:4px 6px;border:1px solid #555;min-height:34px;max-width:100%;background:#fff}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.note{font-size:12px;color:#7a4b00}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.cols{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start}
+.page{border:1px solid #777;background:#fff;aspect-ratio:210/297;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:12px}
+.mk{border:1px dashed #555;padding:4px 6px;min-height:26px;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.mk.over{border:2px solid #b3261e}
+.mk.sel{outline:3px solid #111}
+.fl{border:1px solid #bbb;padding:10px;display:grid;grid-template-columns:minmax(0,1.1fr) 150px minmax(0,1.5fr);gap:6px 10px;align-items:start}
+.fl.sel{border:2px solid #111}
+.acts-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:100px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:540px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.sec{border:1px solid #999;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sec h2{margin:0;font-size:16px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:30}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="admin">관리자 이서준</option>
+<option value="staff">직원 박지현 (주소로 직접 엶)</option>
+</select>
+</label>
+<label>불러오기
+<select value="{{load}}" onChange="{{onLoad}}">
+<option value="ok">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>다음 저장 결과
+<select value="{{next}}" onChange="{{onNext}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="conflict">충돌 (다른 관리자가 먼저 저장)</option>
+<option value="unknown">응답 끊김</option>
+<option value="noauth">관리자 권한이 해제됨</option>
+</select>
+</label>
+<label>양식 상태
+<select value="{{formSt}}" onChange="{{onFormSt}}">
+<option value="on">사용 중 (적용한 설정 있음)</option>
+<option value="setup">설정 전 (막 등록함)</option>
+</select>
+</label>
+<label>다음 적용 결과
+<select value="{{apNext}}" onChange="{{onApNext}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김</option>
+</select>
+</label>
+<label>미리보기 값
+<select value="{{sample}}" onChange="{{onSample}}">
+<option value="normal">보통 길이 가상값</option>
+<option value="long">긴 가상값</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-53 공용 폼 설정</b>
+<span>근거 기능 명세: FS-04-02, FS-04-05 · 함께 반영: FS-04-04, FS-10-01, FS-10-02</span>
+<span>흐름: F-09 · S-52의 등록 양식에서 엶</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{true}}"><a href="S50.dc.html" class="on" onClick="{{guard}}">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<sc-if value="{{denied}}" hint-placeholder-val="{{false}}">
+<div style="padding: 32px 16px; max-width: 720px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 20px">이 화면을 열 수 없습니다</h1>
+<div class="ban e" role="alert">관리자만 쓸 수 있는 화면입니다. 필요한 일은 관리자에게 요청하세요.</div>
+<div><a class="btn" href="S10.dc.html">마이페이지로</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{true}}">
+<nav class="sub" aria-label="관리자 메뉴">
+<a href="S50.dc.html" onClick="{{guard}}">직원 계정</a>
+<a href="S51.dc.html" onClick="{{guard}}">공통 입력 항목</a>
+<a href="S52.dc.html" class="on" onClick="{{guard}}">양식 목록·등록</a>
+</nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="max-width: 1240px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div><a href="S52.dc.html" onClick="{{guard}}">← 양식 목록으로 돌아가기</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline">
+<h1 style="margin: 0; font-size: 20px">공용 폼 설정</h1>
+<span><b>[양식 묶음 3] 요양·급여 신청 묶음</b> · HWPX · 5쪽 · {{stText}}</span>
+<sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><span class="hint"><b>저장 안 함</b></span></sc-if>
+</div>
+<div class="ban w">설정 저장은 언제든 할 수 있습니다. 저장한 설정은 가상값 대조를 마치고 "직원에게 적용"을 해야 새로 시작하는 문서 작성에 쓰입니다. 이미 값 입력을 시작한 작업과 저장한 문서는 당시 설정을 그대로 씁니다.</div>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">양식과 설정을 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{loadErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: F-20261011-1210</span><button type="button" class="btn sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+
+<sc-if value="{{loadOk}}" hint-placeholder-val="{{true}}">
+<div class="cols">
+<section aria-labelledby="h-pv" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="h-pv" style="margin: 0; font-size: 16px">{{pvTitle}}</h2>
+<div class="acts-r"><button type="button" class="btn sm" onClick="{{prevPage}}" disabled="{{firstPage}}">이전 쪽</button><span>{{page}} / 5쪽</span><button type="button" class="btn sm" onClick="{{nextPage}}" disabled="{{lastPage}}">다음 쪽</button></div>
+<div class="page" aria-label="양식 쪽 미리보기">
+<div style="text-align: center; font-weight: bold">[양식 원본 {{page}}쪽 화면 자리]</div>
+<sc-for list="{{marks}}" as="m" hint-placeholder-count="4">
+<div class="{{m.cls}}"><span class="hint">{{m.no}}</span> {{m.text}}</div>
+</sc-for>
+<sc-if value="{{noMarks}}" hint-placeholder-val="{{false}}"><span class="hint">이 쪽에는 설정한 칸이 없습니다.</span></sc-if>
+</div>
+<sc-if value="{{overflow}}" hint-placeholder-val="{{false}}"><span class="ferr">빨간 테두리 칸은 값이 칸을 넘칩니다. 글꼴 크기나 줄바꿈을 원본 양식에서 확인하세요.</span></sc-if>
+<div role="group" aria-labelledby="required-check"><b id="required-check">필수</b><div class="acts-r"><button type="button" class="btn" onClick="{{togglePv}}" disabled="{{cmpLock}}">{{pvBtn}}</button></div></div>
+<div role="group" aria-labelledby="optional-checks"><b id="optional-checks">선택</b><div class="acts-r"><button type="button" class="btn sm" onClick="{{samplePdf}}" disabled="{{cmpLock}}">가상값 PDF 내려받기</button><button type="button" class="btn sm" onClick="{{sampleHwp}}" disabled="{{cmpLock}}">가상값 HWP 내려받기</button></div></div>
+<sc-if value="{{pvOn}}" hint-placeholder-val="{{false}}">
+<span class="hint">대조할 것: 페이지 수, 체크 위치, 글꼴, 줄바꿈, 긴 값의 칸 넘침. 가상값은 실제 환자 정보가 아닙니다.</span>
+</sc-if>
+</section>
+
+<section aria-labelledby="h-fl" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="h-fl" style="margin: 0; font-size: 16px">칸 설정 ({{fieldCount}}개)</h2>
+<span class="hint">칸마다 처리 방법을 고릅니다. "값 넣기"는 환자, 사건, 공통 항목, 작성 정보에서 값을 가져옵니다. "사람이 작성"은 비워 두고 직원이나 신청인이 씁니다.</span>
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="10">
+<div class="{{f.cls}}">
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><b>{{f.no}} {{f.label}}</b><span class="hint">{{f.pageText}}</span><button type="button" class="btn sm" onClick="{{f.focus}}" aria-label="{{f.showAria}}">쪽에서 보기</button></div>
+<label style="display: flex; flex-direction: column; gap: 2px"><span class="hint">처리</span>
+<select value="{{f.kind}}" onChange="{{f.onKind}}" aria-label="{{f.kindAria}}"><option value="value">값 넣기</option><option value="fixed">고정 내용</option><option value="check" disabled="{{f.noCheck}}">기본 체크</option><option value="manual">사람이 작성</option></select>
+</label>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{f.isValue}}" hint-placeholder-val="{{true}}">
+<label style="display: flex; flex-direction: column; gap: 2px"><span class="hint">값의 출처</span>
+<select value="{{f.src}}" onChange="{{f.onSrc}}" aria-label="{{f.srcAria}}">
+<option value="">고르세요</option>
+<option value="p.name">환자: 이름</option><option value="p.birth">환자: 생년월일 (주민번호에서)</option><option value="p.rrn">환자: 주민번호</option><option value="p.addr">환자: 주소</option><option value="p.phone">환자: 연락처</option><option value="p.job">환자: 직업</option>
+<option value="c.name">사건: 사건 이름</option><option value="c.dx">사건: 병명·부위</option>
+<option value="w.by">작성: 담당자</option><option value="w.y">작성 날짜: 연</option><option value="w.m">작성 날짜: 월</option><option value="w.d">작성 날짜: 일</option>
+<option value="k1">공통: 사업장명</option><option value="k2">공통: 사업장번호</option><option value="k3">공통: 재해 장소</option><option value="k4">공통: 대리인</option><option value="k5">공통: 은행명</option><option value="k6">공통: 계좌번호</option><option value="k7">공통: 비고</option>
+</select>
+</label>
+<sc-if value="{{f.isCommon}}" hint-placeholder-val="{{false}}"><div class="acts-r"><span class="hint">공통 항목에 연결됨</span><button type="button" class="btn sm" onClick="{{f.unlink}}">연결 해제</button></div></sc-if>
+<sc-if value="{{f.srcErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{f.srcErr}}</span></sc-if>
+</sc-if>
+<sc-if value="{{f.isFixed}}" hint-placeholder-val="{{false}}"><label style="display: flex; flex-direction: column; gap: 2px"><span class="hint">고정 내용</span><input value="{{f.fixed}}" onInput="{{f.onFixed}}" aria-label="{{f.fixedAria}}"></label><sc-if value="{{f.fixedErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{f.fixedErr}}</span></sc-if></sc-if>
+<sc-if value="{{f.isCheck}}" hint-placeholder-val="{{false}}"><label style="display: flex; gap: 6px; align-items: center"><input type="checkbox" checked="{{f.checked}}" onChange="{{f.onCheck}}">새 문서에서 체크한 상태로 시작</label><span class="hint">직원이 문서에서 바꿀 수 있습니다.</span></sc-if>
+<sc-if value="{{f.isManual}}" hint-placeholder-val="{{false}}"><span class="hint">비워 둡니다.</span></sc-if>
+<sc-if value="{{f.warn}}" hint-placeholder-val="{{false}}"><span class="note">{{f.warn}}</span></sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+</div>
+
+<sc-if value="{{conflict}}" hint-placeholder-val="{{false}}">
+<div class="ban w" role="alert" style="flex-direction: column; align-items: stretch">
+<span><b>다른 관리자가 먼저 저장해 지금 설정으로는 저장할 수 없습니다.</b> 정하은 · 2026-10-11 12:08:41. 최신 설정을 불러온 뒤 필요한 칸을 다시 설정하고 저장하세요. 자동으로 합치지 않습니다.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 260px; min-width: 0"><b>내 설정 변경 (저장 안 됨)</b><ul><sc-for list="{{mineList}}" as="m" hint-placeholder-count="2"><li>{{m}}</li></sc-for></ul></div>
+<div style="flex: 1 1 260px; min-width: 0"><b>최신 저장본에서 바뀐 칸</b><ul><li>⑤ 재해 장소 칸: 사람이 작성</li></ul></div>
+</div>
+<div class="acts-r"><button type="button" class="btn sm" onClick="{{loadLatest}}">최신 설정 불러오기</button></div>
+</div>
+</sc-if>
+<sc-if value="{{merged}}" hint-placeholder-val="{{false}}">
+<div class="ban w" role="status" style="flex-direction: column; align-items: stretch">
+<span>최신 설정을 불러왔습니다. 아래 내 설정 변경에서 필요한 칸을 직접 다시 설정하고 "설정 저장"을 누르세요. 저장하지 않으면 내 변경은 남지 않습니다.</span>
+<div><b>내 설정 변경 (옮길 내용, 읽기 전용)</b><ul><sc-for list="{{mineSnap}}" as="m" hint-placeholder-count="2"><li>{{m}}</li></sc-for></ul></div>
+</div>
+</sc-if>
+<sc-if value="{{saveErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">저장하지 못했습니다. 바꾼 설정은 화면에 그대로 있습니다. 다시 저장하세요. 문의 번호: F-20261011-1215</div></sc-if>
+<sc-if value="{{unknown}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>응답이 끊겨 저장됐는지 확인하지 못했습니다. 다시 저장하기 전에 결과를 확인하세요.</span><button type="button" class="btn sm" onClick="{{check}}">결과 확인</button></div></sc-if>
+<sc-if value="{{noauth}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>관리자 권한이 해제되어 저장하지 못했습니다. 바꾼 내용은 이 화면에 남아 있지만 저장할 수 없습니다. 필요하면 다른 관리자에게 요청하세요.</span><a class="btn sm" href="S10.dc.html">마이페이지로</a></div></sc-if>
+<sc-if value="{{badCount}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">{{badText}}</div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #999; padding-top: 12px">
+<button type="button" class="btn pri" onClick="{{save}}" disabled="{{saveLock}}">{{saveLabel}}</button>
+<a class="btn" href="S52.dc.html" onClick="{{guard}}">취소</a>
+</div>
+
+<section class="sec" aria-labelledby="h-ap">
+<h2 id="h-ap">직원에게 적용</h2>
+<span>{{apNow}}</span>
+<ol class="steps">
+<li>설정 저장: <b>{{st1}}</b></li>
+<li><b>{{st2}}</b><br><span class="hint">미리보기 {{c1}} · PDF {{c3}} · HWP {{c2}}. 페이지 수, 체크 위치, 글꼴, 줄바꿈, 긴 값의 칸 넘침을 확인하세요.</span>
+<!-- 이전 문장: 저장한 설정으로 본 것만 셉니다. -->
+<div style="margin-top: 4px"><span class="hint" id="compare-why">{{cmpWhy}}</span><button type="button" class="btn sm" onClick="{{cmpDone}}" disabled="{{cmpOff}}" aria-describedby="compare-why">대조를 마쳤습니다</button></div></li>
+<li>직원에게 적용: <b>{{st3}}</b></li>
+</ol>
+<sc-if value="{{apErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">적용하지 못했습니다. 직원은 지금까지 적용한 설정을 그대로 씁니다. 다시 적용하세요. 문의 번호: F-20261011-1222</div></sc-if>
+<sc-if value="{{apUnknown}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>응답이 끊겨 적용됐는지 확인하지 못했습니다. 다시 적용하기 전에 결과를 확인하세요.</span><button type="button" class="btn sm" onClick="{{apCheck}}">결과 확인</button></div></sc-if>
+<div class="acts-r"><button type="button" class="btn pri" onClick="{{apply}}" disabled="{{apOff}}">{{apLabel}}</button><sc-if value="{{apWhy}}" hint-placeholder-val="{{false}}"><span class="hint">{{apWhy}}</span></sc-if></div>
+</section>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장하지 않은 설정이 있습니다</h2>
+<p style="margin: 0">이 양식의 설정을 저장하고 나갈까요?</p>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}">취소</button><a class="btn" href="{{leaveHref}}">그냥 나가기</a><button type="button" class="btn pri" onClick="{{saveLeave}}" autoFocus="{{true}}">저장하고 나가기</button></div>
+</sc-if>
+<sc-if value="{{dGo}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장했습니다</h2>
+<p style="margin: 0">이동할 화면으로 가세요. (시안 한계: 저장 뒤 자동 이동 대신 링크를 보입니다.)</p>
+<div class="acts"><a id="go" class="btn pri" href="{{leaveHref}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>고객 확인 질문: 칸 연결과 작성 책임 (IA-Q06)</b> 칸 목록과 위치는 가짜 자료입니다. 양식별 "넣을 항목 / 실제 칸 / 값의 출처 / 작성할 사람" 대조표는 잠정 동의 상태라, 실제 양식 원본과 함께 고객 확인이 필요합니다(FS-04-02).</li>
+<li><b>FS-04-02 검토 중</b> 이 기능의 명세 상태는 "검토 중"입니다. 화면 구성은 확정된 처리 규칙만 따랐습니다.</li>
+<li><b>칸을 찾는 방법 (보류, 사용자 확정)</b> 실제 양식에서 칸을 어떻게 고르고 표시할지는 rhwp(한글 문서 편집기) 기술 검증 뒤 정합니다. 시안은 목록과 쪽 자리 표시로 보여 줍니다.</li>
+<li><b>기본 체크 제한 (사용자 확정)</b> 동의, 서명, 의학적 판단 칸에서는 "기본 체크"를 고를 수 없게 막았습니다(FS-04-02). 어떤 칸이 이런 칸인지 표시하는 방법(양식 분석 때 정할지, 관리자가 표시할지)은 칸 고르는 방법과 함께 rhwp 검증 뒤 정합니다.</li>
+<li><b>공통 항목 연결 해제</b> S-51에서 연결된 항목을 지우려면 여기서 "연결 해제"를 하고 저장해야 합니다(FS-04-05). 해제한 칸은 "사람이 작성"이 됩니다(제안, 사용자 확정).</li>
+<li><b>가상값 대조와 적용 (2026-11-27 사용자 확정)</b> 설정은 언제든 저장할 수 있습니다. 저장한 설정의 가상값 미리보기를 열고 "대조를 마쳤습니다"를 누르면 직원에게 적용할 수 있습니다. PDF와 HWP 내려받기는 선택입니다. 적용 전 양식은 S-52에서 "설정 전" 또는 "바뀐 설정 적용 전"으로 보입니다.</li>
+<li><b>적용 확인 창 (제안)</b> 적용은 다시 저장하고 적용해 바꿀 수 있어 확인 창 없이 바로 처리합니다.</li>
+<!-- 이전 문장: 저장한 설정으로 미리보기·HWP·PDF·인쇄를 모두 보고 "대조를 마쳤습니다"를 눌러야 적용할 수 있습니다. 네 가지 대조를 모두 봐야 "대조를 마쳤습니다"를 누를 수 있게 한 것도 제안입니다. -->
+<li><b>저장 중 권한 해제 (교차 검토에서 추가)</b> FS-08-01과 FS-10-01에 따라, 화면을 연 사이 관리자 권한이 해제되면 저장을 막고 이유를 보입니다. 바꾼 내용은 화면에 남지만 저장할 수 없습니다. 검토용 조작 "다음 저장 결과"에서 볼 수 있습니다.</li>
+<li><b>충돌 (2026-10-17 사용자 결정 “명세대로 통일”)</b> S-51·S-32와 같이 FS-10-02대로 오래된 저장을 막고, 내 설정 변경과 최신 저장본의 차이를 나란히 보입니다. "최신 설정 불러오기" 뒤 내 변경을 읽기 전용으로 남겨 직접 다시 설정하게 합니다. 덮어쓰기와 자동 합치기는 없습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const fields = this.fields0();
+    this.state = { role: 'admin', load: 'ok', next: 'ok', apNext: 'ok', formSt: 'on', sample: 'normal', fields, saved: JSON.stringify(fields), applied: JSON.stringify(fields), cmp: {}, cmpFor: JSON.stringify(fields), apSt: '', page: 1, sel: 'f1', pv: false, tried: false, saveSt: '', dlg: null, toast: '' };
+  }
+  fields0() { return [
+    { id: 'f1', no: '①', label: '신청인 성명 칸', pg: 1, kind: 'value', src: 'p.name' },
+    { id: 'f2', no: '②', label: '생년월일 칸', pg: 1, kind: 'value', src: 'p.birth' },
+    { id: 'f3', no: '③', label: '사업장명 칸', pg: 1, kind: 'value', src: 'k1' },
+    { id: 'f4', no: '④', label: '사업장번호 칸', pg: 1, kind: 'value', src: 'k2' },
+    { id: 'f5', no: '⑤', label: '재해 장소 칸', pg: 2, kind: 'value', src: 'k3' },
+    { id: 'f6', no: '⑥', label: '신청 구분: 요양급여 체크', pg: 2, kind: 'check', checked: true },
+    { id: 'f7', no: '⑦', label: '개인정보 수집 동의 체크', pg: 2, kind: 'manual', consent: true },
+    { id: 'f8', no: '⑧', label: '작성일 연도 칸', pg: 3, kind: 'value', src: 'w.y' },
+    { id: 'f9', no: '⑨', label: '신청인 서명 칸', pg: 3, kind: 'manual', consent: true },
+    { id: 'f10', no: '⑩', label: '받는 기관 칸', pg: 4, kind: 'fixed', fixed: '근로복지공단 [지사명]' }
+  ]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  componentDidUpdate() { const a = document.getElementById('go'); if (a && this._gf !== a) { this._gf = a; a.focus(); } else if (!a) { this._gf = null; } }
+  applyVals(dirty) {
+    const s = this.state;
+    const cur = !dirty && s.cmp.key === s.saved ? s.cmp : {};
+    const compared = !dirty && s.cmpFor === s.saved;
+    const same = !dirty && s.applied === s.saved;
+    const recorded = compared ? (s.cmpRecorded || {}) : {};
+    const canRecord = !dirty && !same && (cur.pv || compared) &&
+      ((!compared && cur.pv) || (cur.hwp && !recorded.hwp) || (cur.pdf && !recorded.pdf));
+    const mk = (opened, saved) => saved ? '대조 완료' : opened ? '열어 봄' : '확인 전';
+    let apWhy = '';
+    if (dirty) apWhy = '바꾼 설정을 먼저 저장하세요.';
+    else if (same) apWhy = '저장한 설정이 이미 직원에게 적용되어 있습니다.';
+    else if (!compared) apWhy = '가상값 대조를 마쳐야 적용할 수 있습니다.';
+    const apOff = !!apWhy || s.apSt === 'busy' || s.apSt === 'unknown';
+    const doneApply = () => { this.setState({ applied: this.state.saved, formSt: 'on', apSt: '', apBy: '2026-10-11 이서준' }); this.flash('직원에게 적용했습니다. 지금부터 새로 시작하는 문서 작성에 이 설정을 씁니다.'); };
+    return {
+      formSt: s.formSt, apNext: s.apNext,
+      stText: s.applied ? (s.applied === s.saved ? '사용 중' : '사용 중 · 저장한 설정 적용 전') : '설정 전 · 직원 목록에 안 보임',
+      apNow: s.applied ? '직원은 지금 적용한 설정(' + (s.apBy || '2026-10-08 정하은') + ' 적용)으로 새 문서를 씁니다.' : '아직 적용한 적이 없어 직원의 양식 선택 목록에 이 양식이 나오지 않습니다.',
+      st1: dirty ? '저장 안 한 변경 있음' : '저장함',
+      st2: compared ? '대조 마침' : '대조',
+      st3: same ? '적용함' : '아직',
+      c1: mk(cur.pv, compared), c2: mk(cur.hwp, recorded.hwp), c3: mk(cur.pdf, recorded.pdf),
+      cmpLock: dirty || same,
+      cmpWhy: dirty || same ? apWhy : canRecord ? '결과를 확인했다면 대조를 마쳤다고 표시하세요.' : compared ? '대조 마침' : '가상값 미리보기를 열어 대조하세요.',
+      cmpOff: !canRecord,
+      cmpDone: () => this.setState({ cmpFor: s.saved, cmpRecorded: { hwp: recorded.hwp || cur.hwp, pdf: recorded.pdf || cur.pdf }, pv: false }),
+      apOff, apWhy, apLabel: s.apSt === 'busy' ? '적용하는 중…' : '직원에게 적용',
+      apErr: s.apSt === 'fail', apUnknown: s.apSt === 'unknown',
+      apCheck: doneApply,
+      apply: () => {
+        if (apOff) return;
+        this.setState({ apSt: 'busy' });
+        setTimeout(() => { const r = this.state.apNext; if (r === 'ok') doneApply(); else this.setState({ apSt: r }); }, 900);
+      }
+    };
+  }
+  kindText(f) {
+    if (f.kind === 'value') return '값 넣기 (' + (f.src ? this.srcLabel(f.src) : '출처 없음') + ')';
+    if (f.kind === 'fixed') return '고정 내용 "' + (f.fixed || '') + '"';
+    if (f.kind === 'check') return '기본 체크 ' + (f.checked ? '켬' : '끔');
+    return '사람이 작성';
+  }
+  mineChanges() {
+    const sv = {}; JSON.parse(this.state.saved).forEach((f) => { sv[f.id] = f; });
+    const out = this.state.fields.filter((f) => JSON.stringify(f) !== JSON.stringify(sv[f.id])).map((f) => f.no + ' ' + f.label + ': ' + this.kindText(f));
+    return out.length ? out : ['(바꾼 내용 없음)'];
+  }
+  srcLabel(src) {
+    const m = { 'p.name': '환자: 이름', 'p.birth': '환자: 생년월일', 'p.rrn': '환자: 주민번호', 'p.addr': '환자: 주소', 'p.phone': '환자: 연락처', 'p.job': '환자: 직업',
+      'c.name': '사건: 사건 이름', 'c.dx': '사건: 병명·부위', 'w.by': '작성: 담당자', 'w.y': '작성 날짜: 연', 'w.m': '작성 날짜: 월', 'w.d': '작성 날짜: 일',
+      k1: '공통: 사업장명', k2: '공통: 사업장번호', k3: '공통: 재해 장소', k4: '공통: 대리인', k5: '공통: 은행명', k6: '공통: 계좌번호', k7: '공통: 비고' };
+    return m[src] || src;
+  }
+  sampleOf(src, long) {
+    const n = { 'p.name': '홍길동(가상)', 'p.birth': '1990-01-01', 'p.rrn': '900101-1******', 'p.addr': '서울특별시 [가상 주소]', 'p.phone': '010-0000-0000', 'p.job': '가상 직업',
+      'c.name': '가상 사건', 'c.dx': '가상 병명', 'w.by': '가상 담당자', 'w.y': '2026', 'w.m': '10', 'w.d': '11',
+      k1: '(주)가상물류', k2: '000-00-00000', k3: '가상 작업장', k4: '가상 대리인', k5: '가상은행', k6: '000-0000-0000', k7: '' };
+    const l = { 'p.name': '응우옌 티 투 흐엉 마리아 크리스티나 (가상 긴 이름)', k1: '(주)가상글로벌로지스틱스 수도권 제2통합물류센터 성남 분소', k3: '2층 상하차장 동쪽 계단 아래 컨베이어 벨트 3번 라인 옆 통로' };
+    return (long && l[src]) || n[src] || '';
+  }
+  renderVals() {
+    const s = this.state;
+    const isAdmin = s.role === 'admin';
+    const dirty = JSON.stringify(s.fields) !== s.saved;
+    const upd = (id, patch) => this.setState({ fields: this.state.fields.map((f) => f.id === id ? Object.assign({}, f, patch) : f) });
+    const seen = (k) => { if (!dirty && this.state.cmp.key === this.state.saved) this.setState({ cmp: Object.assign({}, this.state.cmp, { [k]: true }) }); else if (!dirty) this.setState({ cmp: { key: this.state.saved, [k]: true } }); };
+    let bad = 0;
+    const fields = s.fields.map((f) => {
+      const srcErr = s.tried && f.kind === 'value' && !f.src ? '값의 출처를 고르세요.' : '';
+      const fixedErr = s.tried && f.kind === 'fixed' && !(f.fixed || '').trim() ? '고정 내용을 입력하세요.' : '';
+      if (srcErr || fixedErr) bad++;
+      return {
+        no: f.no, label: f.label, pageText: f.pg + '쪽 [위치: 원본 확인 후]', cls: 'fl' + (s.sel === f.id ? ' sel' : ''),
+        kind: f.kind, src: f.src || '', fixed: f.fixed || '', checked: !!f.checked,
+        isValue: f.kind === 'value', isFixed: f.kind === 'fixed', isCheck: f.kind === 'check', isManual: f.kind === 'manual',
+        isCommon: f.kind === 'value' && /^k\d/.test(f.src || ''),
+        srcErr, fixedErr,
+        warn: f.consent ? '동의·서명 칸이라 기본 체크를 둘 수 없습니다. 고정 내용도 실제 동의나 서명을 대신하지 않습니다.' : '', noCheck: !!f.consent,
+        kindAria: f.no + ' ' + f.label + ' 처리', showAria: f.no + ' ' + f.label + ' 위치를 미리보기에서 보기', srcAria: f.no + ' 값의 출처', fixedAria: f.no + ' 고정 내용',
+        onKind: (e) => upd(f.id, { kind: e.target.value }),
+        onSrc: (e) => upd(f.id, { src: e.target.value }),
+        onFixed: (e) => upd(f.id, { fixed: e.target.value }),
+        onCheck: (e) => upd(f.id, { checked: e.target.checked }),
+        unlink: () => upd(f.id, { kind: 'manual', src: '' }),
+        focus: () => { if (this.state.sel !== f.id || this.state.page !== f.pg) this.setState({ sel: f.id, page: f.pg }); }
+      };
+    });
+    const long = s.sample === 'long';
+    const marks = s.fields.filter((f) => f.pg === s.page).map((f) => {
+      let text = '';
+      if (f.kind === 'value') text = s.pv ? this.sampleOf(f.src, long) : '[' + (f.src ? this.srcLabel(f.src) : '출처 없음') + ']';
+      else if (f.kind === 'fixed') text = f.fixed || '';
+      else if (f.kind === 'check') text = f.checked ? '☑ ' + f.label : '☐ ' + f.label;
+      else text = '(사람이 작성)';
+      const over = s.pv && text.length > 24;
+      return { no: f.no, text, cls: 'mk' + (over ? ' over' : '') + (s.sel === f.id ? ' sel' : '') };
+    });
+    const overflow = marks.some((m) => m.cls.indexOf('over') >= 0);
+    const doSave = (after) => {
+      if (s.saveSt === 'busy') return;
+      if (s.saveSt === 'conflict') return this.setState({ dlg: null });
+      const b = s.fields.some((f) => (f.kind === 'value' && !f.src) || (f.kind === 'fixed' && !(f.fixed || '').trim()));
+      if (b) return this.setState({ tried: true, dlg: null });
+      const wasMerged = s.saveSt === 'merged';
+      this.setState({ saveSt: 'busy', tried: false });
+      setTimeout(() => {
+        let r = this.state.next;
+        if (r === 'conflict' && wasMerged) r = 'ok';
+        if (r === 'ok') { this.setState({ saved: JSON.stringify(this.state.fields), saveSt: '', mineSnap: null, dlg: after ? { type: 'go' } : null }); if (!after) this.flash('저장했습니다. 가상값으로 대조한 뒤 직원에게 적용하세요.'); }
+        else this.setState({ saveSt: r, dlg: null });
+      }, 900);
+    };
+    const d = s.dlg || {};
+    return {
+      role: s.role, load: s.load, next: s.next, sample: s.sample,
+      isAdmin, denied: !isAdmin, userLabel: isAdmin ? '이서준 (관리자)' : '박지현 (직원)', toast: s.toast,
+      loading: s.load === 'loading', loadErr: s.load === 'error', loadOk: s.load === 'ok', reload: () => this.setState({ load: 'ok' }),
+      dirty, fields, fieldCount: fields.length, badCount: s.tried ? bad : 0, badText: '설정이 끝나지 않은 칸이 ' + bad + '개 있습니다. 표시한 칸을 고친 뒤 저장하세요.',
+      page: s.page, firstPage: s.page <= 1, lastPage: s.page >= 5,
+      prevPage: () => this.setState({ page: s.page - 1 }), nextPage: () => this.setState({ page: s.page + 1 }),
+      marks, noMarks: !marks.length, overflow,
+      pvOn: s.pv, pvTitle: s.pv ? '가상값 미리보기' : '칸 위치 미리보기',
+      pvBtn: s.pv ? '설정 보기로 돌아가기' : '가상값으로 미리보기',
+      togglePv: () => { this.setState({ pv: !s.pv }); if (!s.pv) seen('pv'); },
+      sampleHwp: () => { this.flash('가상값 HWP 파일을 내려받았습니다. (시안)'); seen('hwp'); },
+      samplePdf: () => { this.flash('가상값 PDF 파일을 내려받았습니다. (시안)'); seen('pdf'); },
+      ...this.applyVals(dirty),
+      save: () => doSave(false), saveLock: s.saveSt === 'busy' || s.saveSt === 'unknown' || s.saveSt === 'noauth' || s.saveSt === 'conflict', noauth: s.saveSt === 'noauth', saveLabel: s.saveSt === 'busy' ? '저장하는 중…' : '설정 저장',
+      conflict: s.saveSt === 'conflict', merged: s.saveSt === 'merged' && !!s.mineSnap, mineList: this.mineChanges(), mineSnap: s.mineSnap || [], saveErr: s.saveSt === 'fail', unknown: s.saveSt === 'unknown',
+      check: () => { this.setState({ saved: JSON.stringify(this.state.fields), saveSt: '' }); this.flash('저장된 것을 확인했습니다.'); },
+      loadLatest: () => { const snap = this.mineChanges(); const fs = this.fields0().map((f) => f.id === 'f5' ? Object.assign({}, f, { kind: 'manual', src: '' }) : f); this.setState({ fields: fs, saved: JSON.stringify(fs), saveSt: 'merged', mineSnap: snap }); this.flash('최신 설정을 불러왔습니다.'); },
+      guard: (e) => { if (dirty) { e.preventDefault(); this.setState({ dlg: { type: 'leave', href: e.currentTarget.getAttribute('href') } }); } },
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dGo: d.type === 'go', leaveHref: d.href || this._lastHref || 'S52.dc.html',
+      saveLeave: () => { this._lastHref = d.href; doSave(true); },
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onLoad: (e) => this.setState({ load: e.target.value }),
+      onNext: (e) => this.setState({ next: e.target.value }),
+      onSample: (e) => this.setState({ sample: e.target.value }),
+      onApNext: (e) => this.setState({ apNext: e.target.value }),
+      onFormSt: (e) => { const v = e.target.value; this.setState({ formSt: v, applied: v === 'on' ? this.state.saved : null, cmpFor: v === 'on' ? this.state.saved : null, cmp: {}, apSt: '', apBy: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

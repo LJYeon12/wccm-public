@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-50 직원 계정</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 이 화면의 표 열 너비 */
+.grid-row.acct-cols { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.1fr) minmax(0, 2.8fr); }
+.acct-cols .cell-actions { justify-content: flex-end; }
+.acct-cols .cell-actions .field-help { text-align: right; }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="admin">관리자 이서준</option>
+<option value="staff">직원 박지현 (주소로 직접 엶)</option>
+</select>
+</label>
+<label>사용 가능한 관리자
+<select value="{{admins}}" onChange="{{onAdmins}}">
+<option value="two">2명 (이서준, 정하은)</option>
+<option value="one">1명 (이서준만)</option>
+</select>
+</label>
+<label>목록
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>다음 처리 결과
+<select value="{{next}}" onChange="{{onNext}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김</option>
+<option value="pwwrong">관리자 비밀번호 틀림</option>
+<option value="race">다른 관리자가 먼저 바꿈</option>
+<option value="noauth">관리자 권한이 해제됨</option>
+</select>
+</label>
+<label>결과 확인 결과
+<select value="{{chk}}" onChange="{{onChk}}">
+<option value="done">처리됨</option>
+<option value="none">처리되지 않음</option>
+<option value="again">아직 확인 안 됨</option>
+</select>
+</label>
+<label>로그인 잠김
+<select value="{{lock}}" onChange="{{onLock}}">
+<option value="s1">직원 김하늘(1) 잠김</option>
+<option value="a2">관리자 정하은 잠김 (24시간)</option>
+<option value="none">잠긴 계정 없음</option>
+</select>
+</label>
+<span>시안의 관리자 비밀번호 2580</span>
+</div>
+
+<div class="meta">
+<b>S-50 직원 계정</b>
+<span>근거 기능 명세: FS-09-02, FS-09-03, FS-09-04, FS-09-05, FS-09-07 · 함께 반영: FS-08-01</span>
+<span>흐름: F-08, F-06</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html">마이페이지</a>
+<a class="shell-link" href="S20.dc.html">환자</a>
+<a class="shell-link" href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html" aria-current="page">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html">로그아웃</a>
+</nav>
+
+<sc-if value="{{denied}}" hint-placeholder-val="{{false}}">
+<main aria-label="본문">
+<div class="empty-state" role="alert">
+<span class="status status-error">권한 없음</span>
+<h1>이 화면을 열 수 없습니다</h1>
+<p style="margin: 0">관리자만 쓸 수 있는 화면입니다. 필요한 일은 관리자에게 요청하세요.</p>
+<a class="btn btn-secondary" href="S10.dc.html">마이페이지로</a>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{true}}">
+<header class="page-header">
+<div class="page-header-inner">
+<div class="page-header-row">
+<div class="page-header-main">
+<span class="page-kicker">관리자</span>
+<h1 class="t-card-title">직원 계정</h1>
+<span class="field-help">로그인 이름과 권한, 사용 상태를 관리합니다.</span>
+</div>
+</div>
+<nav class="tabs tabs-header" aria-label="관리자 메뉴"><a class="tab" href="S50.dc.html" aria-current="page">직원 계정</a><a class="tab" href="S51.dc.html">공통 입력 항목</a><a class="tab" href="S52.dc.html">양식 목록·등록</a></nav>
+</div>
+</header>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast-layer"><div class="toast" role="status">{{toast}}</div></div></sc-if>
+
+<div class="page page-split" role="main" aria-label="본문">
+<section class="data-table split-main" aria-labelledby="h-list">
+<div class="data-table-bar">
+<h2 class="data-table-title" id="h-list">계정 목록{{countText}}</h2>
+</div>
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="table-state" role="status">계정 목록을 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{listErr}}" hint-placeholder-val="{{false}}"><div class="table-state"><div class="notice notice-error" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: U-20261011-1101</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reload}}">다시 불러오기</button></div></div></sc-if>
+<sc-if value="{{listOk}}" hint-placeholder-val="{{true}}">
+<div class="grid-body" role="table" aria-label="계정 목록">
+<div class="grid-row grid-head acct-cols" role="row"><span role="columnheader">로그인 이름</span><span role="columnheader">권한</span><span role="columnheader">상태</span><span role="columnheader"><span class="sr-only">행동</span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div class="grid-row acct-cols" role="row">
+<span role="cell" class="cell-strong">{{r.name}}<sc-if value="{{r.me}}" hint-placeholder-val="{{false}}"> <span class="field-help">(나)</span></sc-if></span>
+<span role="cell">{{r.roleText}}</span>
+<span role="cell" class="cell-stack"><span class="{{r.stCls}}">{{r.statusText}}</span><sc-if value="{{r.statusNote}}" hint-placeholder-val="{{false}}"><span class="field-help">{{r.statusNote}}</span></sc-if></span>
+<span role="cell" class="cell-actions">
+<sc-if value="{{r.locked}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.unlock}}" aria-busy="{{r.unlockBusy}}" aria-disabled="{{r.unlockBusy}}" aria-label="{{r.unlockAria}}">{{r.unlockLabel}}</button></sc-if>
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{r.rename}}">이름 변경</button>
+<sc-if value="{{r.canReset}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.reset}}">비밀번호 재설정</button></sc-if>
+<sc-if value="{{r.isActive}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.stop}}" disabled="{{r.stopOff}}">사용 중지</button></sc-if>
+<sc-if value="{{r.isStopped}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.resume}}">다시 사용</button></sc-if>
+<sc-if value="{{r.canGrant}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.grant}}">관리자 권한 주기</button></sc-if>
+<sc-if value="{{r.isAdminRow}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.revoke}}" disabled="{{r.revokeOff}}">관리자 권한 해제</button></sc-if>
+<sc-if value="{{r.offWhy}}" hint-placeholder-val="{{false}}"><span class="field-help" style="flex-basis: 100%">{{r.offWhy}}</span></sc-if>
+<sc-if value="{{r.unlockMsg}}" hint-placeholder-val="{{false}}"><span class="{{r.unlockCls}}" role="{{r.unlockRole}}" style="flex-basis: 100%">{{r.unlockMsg}}</span></sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<div class="table-note">관리자 계정의 비밀번호는 여기서 재설정할 수 없습니다. 관리자는 로그인 화면의 "관리자 비밀번호 찾기"로 되찾습니다.</div>
+</sc-if>
+</section>
+
+<aside class="split-side">
+<section class="section section-pad" aria-labelledby="h-new">
+<h2 id="h-new">새 직원 계정</h2>
+<div class="side-form" onKeyDown="{{newKey}}">
+<div class="field"><label class="field-label" for="nn">로그인 이름</label><input id="nn" class="input {{nnCls}}" value="{{nn}}" onInput="{{onNn}}" aria-invalid="{{nnInv}}" aria-describedby="nnh nne nnd"><span id="nnh" class="field-help">1~50자. 로그인할 때 이 이름을 씁니다.</span><sc-if value="{{nnErr}}" hint-placeholder-val="{{false}}"><span id="nne" class="field-error">{{nnErr}}</span></sc-if><sc-if value="{{dupHint}}" hint-placeholder-val="{{false}}"><span id="nnd" class="field-help"><b>{{dupHint}}</b></span></sc-if></div>
+<div class="field"><label class="field-label" for="np">초기 비밀번호</label><input id="np" type="password" inputmode="numeric" class="input {{npCls}}" value="{{np}}" onInput="{{onNp}}" autocomplete="new-password" aria-invalid="{{npInv}}" aria-describedby="nph npe"><span id="nph" class="field-help">숫자 4~10자리</span><sc-if value="{{npErr}}" hint-placeholder-val="{{false}}"><span id="npe" class="field-error">{{npErr}}</span></sc-if></div>
+<div class="field"><label class="field-label" for="np2">초기 비밀번호 확인</label><input id="np2" type="password" inputmode="numeric" class="input {{np2Cls}}" value="{{np2}}" onInput="{{onNp2}}" autocomplete="new-password" aria-invalid="{{np2Inv}}" aria-describedby="np2e"><sc-if value="{{np2Err}}" hint-placeholder-val="{{false}}"><span id="np2e" class="field-error">{{np2Err}}</span></sc-if></div>
+<button type="button" class="btn btn-primary pri" onClick="{{create}}" disabled="{{newBusyS}}" aria-disabled="{{newBusyB}}" aria-busy="{{newBusyB}}">{{newLabel}}</button>
+</div>
+<sc-if value="{{newMsg}}" hint-placeholder-val="{{false}}"><div id="new-msg" tabIndex="-1" class="{{newMsgCls}}" role="{{newMsgRole}}"><span>{{newMsg}}</span><sc-if value="{{newCheckOn}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{newRecheck}}">다시 확인</button></sc-if></div></sc-if>
+<p class="field-help" style="margin: 0">초기 비밀번호는 직원에게 직접 전달하세요. 만든 뒤에는 다시 볼 수 없습니다. 직원은 첫 로그인 때 새 비밀번호로 바꿔야 업무를 시작합니다.</p>
+</section>
+</aside>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop" onKeyDown="{{dlgKey}}">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<span class="dialog-kicker">{{dTarget}}</span>
+<h2 id="dlg-t">{{dTitle}}</h2>
+<sc-if value="{{dChange}}" hint-placeholder-val="{{false}}"><dl class="change-line"><dt>바뀔 내용</dt><dd>{{dChange}}</dd></dl></sc-if>
+<ul style="margin: 0; padding-left: 1.2em"><sc-for list="{{dNotes}}" as="n" hint-placeholder-count="3"><li>{{n}}</li></sc-for></ul>
+
+<sc-if value="{{dRename}}" hint-placeholder-val="{{false}}">
+<div class="field"><label class="field-label" for="dn">새 이름</label><input id="dn" class="input {{dnCls}}" value="{{dn}}" onInput="{{onDn}}" autoFocus="{{true}}" aria-invalid="{{dnInv}}" aria-describedby="dnh dne"><span id="dnh" class="field-help">1~50자. 같은 이름이 있으면 뒤에 (1), (2)가 붙습니다.</span><sc-if value="{{dnErr}}" hint-placeholder-val="{{false}}"><span id="dne" class="field-error">{{dnErr}}</span></sc-if></div>
+</sc-if>
+<sc-if value="{{dReset}}" hint-placeholder-val="{{false}}">
+<div class="field"><label class="field-label" for="rp">새 초기 비밀번호</label><input id="rp" type="password" inputmode="numeric" class="input {{rpCls}}" value="{{rp}}" onInput="{{onRp}}" autoFocus="{{true}}" autocomplete="new-password" aria-invalid="{{rpInv}}" aria-describedby="rph rpe"><span id="rph" class="field-help">숫자 4~10자리</span><sc-if value="{{rpErr}}" hint-placeholder-val="{{false}}"><span id="rpe" class="field-error">{{rpErr}}</span></sc-if></div>
+<div class="field"><label class="field-label" for="rp2">새 초기 비밀번호 확인</label><input id="rp2" type="password" inputmode="numeric" class="input {{rp2Cls}}" value="{{rp2}}" onInput="{{onRp2}}" autocomplete="new-password" aria-invalid="{{rp2Inv}}" aria-describedby="rp2e"><sc-if value="{{rp2Err}}" hint-placeholder-val="{{false}}"><span id="rp2e" class="field-error">{{rp2Err}}</span></sc-if></div>
+</sc-if>
+<sc-if value="{{dNeedPw}}" hint-placeholder-val="{{false}}">
+<div class="field"><label class="field-label" for="ap">내 현재 비밀번호 (본인 확인)</label><input id="ap" type="password" inputmode="numeric" class="input {{apCls}}" value="{{ap}}" onInput="{{onAp}}" autoFocus="{{dApFocus}}" autocomplete="current-password" aria-invalid="{{apInv}}" aria-describedby="ape"><sc-if value="{{apErr}}" hint-placeholder-val="{{false}}"><span id="ape" class="field-error">{{apErr}}</span></sc-if></div>
+</sc-if>
+
+<sc-if value="{{dBusy}}" hint-placeholder-val="{{false}}"><div class="notice notice-neutral" role="status"><span>처리하는 중입니다… 버튼을 다시 누르지 않아도 됩니다.</span></div></sc-if>
+<sc-if value="{{dErr}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{dErr}}</span></div></sc-if>
+<sc-if value="{{dChecking}}" hint-placeholder-val="{{false}}"><div class="notice notice-neutral" role="status"><span>응답이 끊겨 처리 결과를 확인 중입니다… 다시 누르지 말고 잠시 기다리세요.</span></div></sc-if>
+<sc-if value="{{dUnknown}}" hint-placeholder-val="{{false}}"><div id="d-unk" tabIndex="-1" class="notice notice-warning" role="status"><span>처리됐는지 아직 확인하지 못했습니다. 다시 하지 말고 잠시 뒤 다시 확인하세요. 문의 번호: U-20261011-1122</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{dCheck}}">다시 확인</button></div></sc-if>
+
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{dCancelFocus}}">취소</button>
+<button type="button" class="{{dOkCls}}" onClick="{{dOk}}" disabled="{{dLockS}}" aria-disabled="{{dLockB}}" aria-busy="{{dLockB}}">{{dOkLabel}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1400}}'>
+class Component extends DCLogic {
+  // 대화상자: 열린 동안 뒤 화면 inert, Tab 가두기, 문서 수준 Esc, 닫으면 연 버튼으로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ dlg: null, dSt: '' }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+  }
+  componentDidUpdate() {
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+  }
+  constructor(p) {
+    super(p);
+    this.state = { role: 'admin', admins: 'two', listState: 'normal', next: 'ok', chk: 'done', accts: this.accts0(), nn: '', np: '', np2: '', newTried: false, newSt: '', newMsg: null,
+      dlg: null, dn: '', rp: '', rp2: '', ap: '', dTried: false, dSt: '', dErrText: '', apErr: '', toast: '', lock: 's1', unl: {} };
+  }
+  accts0() { return [
+    { id: 'a1', name: '이서준', admin: true, me: true, st: 'on' },
+    { id: 'a2', name: '정하은', admin: true, st: 'on' },
+    { id: 'a3', name: '한도윤', admin: true, st: 'on', noMail: true },
+    { id: 's1', name: '김하늘(1)', admin: false, st: 'on' },
+    { id: 's2', name: '김하늘(2)', admin: false, st: 'on', firstPw: true },
+    { id: 's3', name: '남궁 민서영 아델라이데 크리스티나', admin: false, st: 'on' },
+    { id: 's4', name: '박지현', admin: false, st: 'on' },
+    { id: 's5', name: '최준호', admin: false, st: 'off' }
+  ]; }
+  // 제출 실패: 첫 오류 칸으로 초점 이동(S00·S22와 같은 방식, 대화상자가 열려 있으면 그 안에서)
+  focusErr() {
+    setTimeout(() => { const root = document.querySelector('.app .dialog-backdrop') || document.querySelector('.app'); const el = root && root.querySelector('[aria-invalid="true"], .input.bad'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }, 0);
+  }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  pwErr(v) { if (!v) return '비밀번호를 입력하세요.'; if (!/^\d{4,10}$/.test(v)) return '비밀번호는 숫자 4~10자리로 입력하세요.'; return ''; }
+  nameErr(v) { const n = v.trim(); if (!n) return '이름을 입력하세요.'; if (n.length > 50) return '이름은 50자까지 입력할 수 있습니다. ' + (n.length - 50) + '자를 줄이세요.'; return ''; }
+  loginName(n, skipId) {
+    // 같은 이름(뒤 숫자 제외)이 있으면 비어 있는 가장 작은 (n)을 붙입니다. 이름 변경에서 바탕 이름이 같으면 지금 이름을 그대로 둡니다.
+    const base = n.trim();
+    const others = this.state.accts.filter((a) => a.id !== skipId);
+    const same = others.filter((a) => a.name.replace(/\(\d+\)$/, '') === base);
+    if (!same.length) return base;
+    const self = skipId ? this.state.accts.find((a) => a.id === skipId) : null;
+    if (self && self.name.replace(/\(\d+\)$/, '') === base) return self.name;
+    const used = new Set(others.map((a) => a.name));
+    let k = used.has(base) ? 2 : 1;
+    while (used.has(base + '(' + k + ')')) k++;
+    return base + '(' + k + ')';
+  }
+  renderVals() {
+    // I-1 처리 중(2026-11-03 통합 검토 B2): 요청을 처리하는 동안 버튼은 disabled 대신 aria-disabled·aria-busy로 막아 키보드 초점을 유지하고,
+    // 같은 요청의 입력 칸은 readOnly로 잠급니다. 처리 중의 누름은 무시합니다. 다른 이유(결과 모름, 충돌 등)의 막힘은 disabled 그대로입니다.
+    const v = this.renderVals0(), st = this.state, inS = (x, l) => l.indexOf(x) >= 0;
+    const B = {
+      newBusy: [inS(st.newSt, ['busy', 'checking']), st.newSt === 'unknown', ['create']],
+      dLock: [inS(st.dSt, ['busy', 'checking']), st.dSt === 'unknown', ['dOk']],
+    };
+    Object.keys(B).forEach((k) => { const [b, x, hs] = B[k]; v[k + 'S'] = !!x; v[k + 'B'] = b ? 'true' : undefined; if (b) (hs || []).forEach((h) => { v[h] = () => {}; }); });
+    return v;
+  }
+  renderVals0() {
+    const s = this.state;
+    const isAdmin = s.role === 'admin';
+    const accts = s.accts.map((a) => (s.admins === 'one' && a.id === 'a2') ? Object.assign({}, a, { st: 'off' }) : a);
+    const ready = (a) => a.st === 'on' && !a.noMail && !a.firstPw;
+    const usable = accts.filter((a) => a.admin && ready(a)).length;
+    const open = (type, a) => this.setState({ dlg: { type, id: a.id, name: a.name }, dn: type === 'rename' ? a.name.replace(/\(\d+\)$/, '') : '', rp: '', rp2: '', ap: '', dTried: false, dSt: '', dErrText: '', apErr: '' });
+    const rows = accts.slice().sort((x, y) => x.name.localeCompare(y.name, 'ko')).map((a) => {
+      const lastAdmin = a.admin && ready(a) && usable <= 1;
+      const notCounted = a.admin && !ready(a) ? ' · 사용 가능한 관리자 수에 들지 않음' : '';
+      let offWhy = '';
+      if (a.me && lastAdmin) offWhy = '마지막 사용 가능한 관리자라 중지하거나 권한을 해제할 수 없습니다.';
+      else if (a.me) offWhy = '내 계정은 내가 중지하거나 권한을 해제할 수 없습니다. 필요하면 다른 관리자에게 요청하세요.';
+      else if (lastAdmin) offWhy = '마지막 사용 가능한 관리자라 중지하거나 권한을 해제할 수 없습니다.';
+      // 로그인 잠금 표시와 잠금 풀기(인증·권한 설계 4절, API A22). 비밀번호 다시 확인 없이 바로 풀고, 다시 눌러도 결과가 같습니다.
+      const u = s.unl[a.id] || '';
+      const locked = s.lock === a.id && u !== 'done' && a.st === 'on';
+      const until = a.id === 'a2' ? '내일 09:10' : '오늘 15:20';
+      const unlockMsgs = {
+        fail: ['잠금을 풀지 못했습니다. 다시 누르세요. 문의 번호: A-20261109-2201', 'field-error', 'alert'],
+        unknown: ['응답이 끊겨 잠금이 풀렸는지 확인하지 못했습니다. 다시 눌러도 안전합니다.', 'field-help', 'status'],
+        noauth: ['관리자 권한이 해제되어 처리하지 못했습니다.', 'field-error', 'alert']
+      };
+      const UM = unlockMsgs[u] || [];
+      const unlock = () => {
+        if (u === 'busy') return;
+        this.setState({ unl: Object.assign({}, this.state.unl, { [a.id]: 'busy' }) });
+        setTimeout(() => {
+          const r = this.state.next;
+          const res = r === 'fail' ? 'fail' : r === 'unknown' ? 'unknown' : r === 'noauth' ? 'noauth' : 'done';
+          this.setState({ unl: Object.assign({}, this.state.unl, { [a.id]: res }) });
+          if (res === 'done') this.flash(a.name + '의 로그인 잠금을 풀었습니다. 이제 로그인할 수 있습니다.');
+        }, 800);
+      };
+      return {
+        id: a.id, name: a.name, me: !!a.me,
+        roleText: a.admin ? '관리자' : '직원',
+        statusText: locked ? '로그인 잠김' : (a.st !== 'on' ? '사용 중지' : (a.noMail ? '이메일 인증 대기' : (a.firstPw ? '첫 로그인 대기' : '사용 중'))),
+        stCls: locked ? 'status status-warning' : (a.st === 'on' ? (a.noMail || a.firstPw ? 'status status-warning' : 'status status-done') : 'status status-neutral'),
+        statusNote: locked ? until + '까지 · 비밀번호를 여러 번 틀려 잠김' + notCounted : (a.st !== 'on' ? '로그인할 수 없음' : (a.noMail ? '계정은 사용 중 · 복구 이메일 첫 인증 전이라 업무에 들어갈 수 없음' : (a.firstPw ? '계정은 사용 중 · 첫 비밀번호 변경 전이라 업무에 들어갈 수 없음' : ''))) + notCounted,
+        locked, unlock, unlockBusy: u === 'busy' ? 'true' : undefined, unlockLabel: u === 'busy' ? '푸는 중…' : '잠금 풀기', unlockAria: '로그인 잠금 풀기: ' + a.name,
+        unlockMsg: locked ? (UM[0] || '') : '', unlockCls: UM[1] || 'field-help', unlockRole: UM[2] || 'status',
+        canReset: !a.admin,
+        isActive: a.st === 'on', isStopped: a.st !== 'on',
+        stopOff: !!a.me || lastAdmin,
+        canGrant: !a.admin && a.st === 'on',
+        isAdminRow: !!a.admin, revokeOff: !!a.me || lastAdmin,
+        offWhy,
+        rename: () => open('rename', a), reset: () => open('reset', a), stop: () => open('stop', a), resume: () => open('resume', a), grant: () => open('grant', a), revoke: () => open('revoke', a)
+      };
+    });
+    // new account
+    const ne = s.newTried ? { nn: this.nameErr(s.nn), np: this.pwErr(s.np), np2: '' } : { nn: '', np: '', np2: '' };
+    if (s.newTried && !ne.np && s.np2 !== s.np) ne.np2 = '비밀번호 확인이 맞지 않습니다. 같은 번호를 입력하세요.';
+    // 제출할 때 표시한 칸의 오류만 보여 주고, 고치면 바로 지웁니다(인터랙션 규칙 I-6)
+    if (s.newTried && s.newErrAt) Object.keys(ne).forEach((k) => { if (!s.newErrAt[k]) ne[k] = ''; });
+    const ln = s.nn.trim() ? this.loginName(s.nn) : '';
+    const create = () => {
+      if (s.newSt === 'busy' || s.newSt === 'checking' || s.newSt === 'unknown') return;
+      const e1 = this.nameErr(s.nn), e2 = this.pwErr(s.np);
+      if (e1 || e2 || s.np2 !== s.np) { this.setState({ newTried: true, newMsg: null, newErrAt: { nn: !!e1, np: !!e2, np2: !e2 && s.np2 !== s.np } }); return this.focusErr(); }
+      this.setState({ newSt: 'busy', newTried: false, newMsg: null });
+      setTimeout(() => {
+        const r = this.state.next;
+        if (r === 'ok' || r === 'pwwrong' || r === 'race') {
+          const nm = this.loginName(this.state.nn);
+          this.setState({ newSt: '', nn: '', np: '', np2: '', accts: this.state.accts.concat([{ id: 'n' + Date.now(), name: nm, admin: false, st: 'on', firstPw: true }]),
+            newMsg: ['계정을 만들었습니다. 로그인 이름: ' + nm + '. 초기 비밀번호는 직원에게 직접 전달하세요. 다시 볼 수 없습니다.', 'notice notice-success', 'status'] });
+        } else if (r === 'noauth') {
+          this.setState({ newSt: '', np: '', np2: '', newMsg: ['관리자 권한이 해제되어 처리하지 못했습니다. 계정을 만들지 않았습니다. 필요하면 다른 관리자에게 요청하세요.', 'notice notice-error', 'alert'] });
+        } else if (r === 'fail') {
+          this.setState({ newSt: '', np: '', np2: '', newMsg: ['계정을 만들지 못했습니다. 이름은 그대로 두었습니다. 초기 비밀번호를 다시 입력하고 만드세요. 문의 번호: U-20261011-1105', 'notice notice-error', 'alert'] });
+        } else newCheck();
+      }, 900);
+    };
+    // 응답이 끊기면 바로 원래 요청의 결과를 확인합니다(FS-10-01, 인터랙션 규칙 I-3)
+    const newCheck = () => {
+      if (this.state.newSt === 'checking') return;
+      this.setState({ newSt: 'checking', newMsg: ['응답이 끊겨 계정 만들기 결과를 확인 중입니다… 다시 만들지 말고 잠시 기다리세요.', 'notice notice-neutral', 'status'] });
+      setTimeout(() => {
+        const c = this.state.chk;
+        if (c === 'done') {
+          const nm = this.loginName(this.state.nn);
+          return this.setState({ newSt: '', nn: '', np: '', np2: '', accts: this.state.accts.concat([{ id: 'n' + Date.now(), name: nm, admin: false, st: 'on', firstPw: true }]),
+            newMsg: ['계정이 만들어진 것을 확인했습니다. 로그인 이름: ' + nm + '. 초기 비밀번호는 직원에게 직접 전달하세요. 다시 볼 수 없습니다.', 'notice notice-success', 'status'] });
+        }
+        if (c === 'none') return this.setState({ newSt: '', newMsg: ['확인해 보니 계정이 만들어지지 않았습니다. 입력은 그대로 두었습니다. "계정 만들기"를 다시 누르세요.', 'notice notice-error', 'alert'] });
+        this.setState({ newSt: 'unknown', newMsg: ['계정을 만들었는지 아직 확인하지 못했습니다. 다시 만들지 말고 잠시 뒤 다시 확인하세요. 문의 번호: U-20261011-1106', 'notice notice-warning', 'status', true] });
+        setTimeout(() => { const n = document.getElementById('new-msg'); if (n) n.focus(); }, 0);
+      }, 700);
+    };
+    const M = s.newMsg || [];
+    // dialog
+    const d = s.dlg || {};
+    const needPw = d.type === 'reset' || d.type === 'grant' || d.type === 'revoke';
+    const titles = { rename: '이름을 바꿀까요?', reset: '비밀번호를 재설정할까요?', stop: '계정 사용을 중지할까요?', resume: '계정을 다시 사용하게 할까요?', grant: '관리자 권한을 줄까요?', revoke: '관리자 권한을 해제할까요?' };
+    const okLabels = { rename: '이름 변경', reset: '재설정', stop: '사용 중지', resume: '다시 사용', grant: '관리자 권한 주기', revoke: '권한 해제' };
+    const tgt = accts.find((a) => a.id === d.id) || {};
+    const notes = {
+      rename: ['바뀐 이름은 목록과 다음 로그인에 씁니다.', '이미 저장한 문서 본문과 과거 저장자 표시는 당시 이름을 그대로 둡니다.', '사건 담당은 바뀌지 않습니다.'],
+      reset: ['이 직원의 모든 기기에서 로그인이 종료되고, 저장하지 않은 수정은 남지 않습니다.', '직원은 새 초기 비밀번호로 로그인한 뒤 본인 비밀번호로 바꿔야 업무를 시작합니다.', tgt.st === 'off' ? '이 계정은 사용 중지 상태라, 다시 사용하게 하기 전에는 로그인할 수 없습니다.' : '새 초기 비밀번호는 직원에게 직접 전달하세요. 다시 볼 수 없습니다.'],
+      stop: ['이 계정의 모든 로그인이 바로 종료되고, 열린 화면에서도 조회와 수정이 막힙니다.', '저장하지 않은 수정은 남지 않습니다. 정식 저장한 자료는 그대로입니다.', '담당 사건은 자동으로 넘어가지 않습니다. 필요하면 사건 상세에서 담당을 바꾸세요.'],
+      resume: ['다시 로그인해야 합니다. 이전 로그인은 되살아나지 않습니다.', '현재 권한과 담당을 그대로 적용합니다. 넘긴 사건이 돌아오거나 완료 사건이 다시 열리지는 않습니다.'],
+      grant: ['기존 관리자의 권한은 그대로입니다.', '이 직원이 다음 화면으로 이동하면 복구 이메일을 등록하고 인증해야 업무를 계속할 수 있습니다(이미 인증한 주소가 있으면 다시 하지 않습니다).'],
+      revoke: ['일반 직원으로 바뀝니다. 계정, 담당 사건, 사용 상태는 바뀌지 않습니다.', '다음 요청부터 관리자 메뉴가 사라집니다.']
+    }[d.type] || [];
+    const rn = d.type === 'rename' && !this.nameErr(s.dn) ? this.loginName(s.dn, d.id) : '';
+    const changes = { rename: rn ? (rn === d.name ? '바뀌는 내용이 없습니다 (' + rn + ')' : d.name + ' → ' + rn) : '', stop: '사용 중 → 사용 중지', resume: '사용 중지 → 사용 중', grant: '직원 → 관리자', revoke: '관리자 → 직원' };
+    const de = s.dTried ? {
+      dn: d.type === 'rename' ? this.nameErr(s.dn) : '',
+      rp: d.type === 'reset' ? this.pwErr(s.rp) : '', rp2: ''
+    } : { dn: '', rp: '', rp2: '' };
+    if (s.dTried && d.type === 'reset' && !de.rp && s.rp2 !== s.rp) de.rp2 = '비밀번호 확인이 맞지 않습니다. 같은 번호를 입력하세요.';
+    const apErr = s.apErr || (s.dTried && needPw && !s.ap ? '내 현재 비밀번호를 입력하세요.' : '');
+    const apply = () => {
+      const acc = this.state.accts.map((a) => {
+        if (a.id !== d.id) return a;
+        if (d.type === 'rename') return Object.assign({}, a, { name: this.loginName(this.state.dn, a.id) });
+        if (d.type === 'reset') return Object.assign({}, a, { firstPw: true });
+        if (d.type === 'stop') return Object.assign({}, a, { st: 'off' });
+        if (d.type === 'resume') return Object.assign({}, a, { st: 'on' });
+        if (d.type === 'grant') return Object.assign({}, a, { admin: true, noMail: true });
+        if (d.type === 'revoke') return Object.assign({}, a, { admin: false, noMail: false });
+        return a;
+      });
+      const msgs = { rename: '이름을 바꿨습니다.', reset: '비밀번호를 재설정했습니다. 새 초기 비밀번호를 직원에게 직접 전달하세요.', stop: '계정 사용을 중지했습니다.', resume: '계정을 다시 사용할 수 있게 했습니다.', grant: '관리자 권한을 줬습니다.', revoke: '관리자 권한을 해제했습니다.' };
+      this.setState({ accts: acc, dlg: null, dSt: '' });
+      this.flash(msgs[d.type]);
+    };
+    const dOk = () => {
+      if (s.dSt === 'busy' || s.dSt === 'unknown' || s.dSt === 'checking') return;
+      const e1 = d.type === 'rename' ? this.nameErr(s.dn) : '';
+      const e2 = d.type === 'reset' ? (this.pwErr(s.rp) || (s.rp2 !== s.rp ? 'x' : '')) : '';
+      if (e1 || e2 || (needPw && !s.ap)) { this.setState({ dTried: true, apErr: '' }); return this.focusErr(); }
+      this.setState({ dSt: 'busy', dErrText: '', apErr: '' });
+      setTimeout(() => {
+        const r = this.state.next;
+        if (r === 'ok') return apply();
+        if (r === 'pwwrong' && needPw) { this.setState({ dSt: '', ap: '', apErr: '내 현재 비밀번호가 맞지 않습니다. 다시 입력하세요. 대상 계정은 바뀌지 않았습니다.' }); return this.focusErr(); }
+        if (r === 'pwwrong') return apply();
+        if (r === 'race') {
+          if (d.type === 'stop' || d.type === 'revoke') return this.setState({ dSt: '', dErrText: '다른 관리자가 먼저 관리자 계정을 바꿔, 처리하면 사용 가능한 관리자가 남지 않습니다. 처리하지 않았습니다. 목록을 다시 확인하세요.' });
+          return this.setState({ dSt: '', dErrText: '다른 관리자가 이 계정을 먼저 바꿨습니다. 처리하지 않았습니다. 창을 닫고 목록에서 현재 상태를 확인하세요.' });
+        }
+        if (r === 'noauth') return this.setState({ dSt: '', dErrText: '관리자 권한이 해제되어 처리하지 못했습니다. 대상 계정은 바뀌지 않았습니다. 필요하면 다른 관리자에게 요청하세요.' });
+        if (r === 'fail') return this.setState({ dSt: '', dErrText: '처리하지 못했습니다. 이전 상태를 그대로 두었습니다. 다시 시도하세요. 문의 번호: U-20261011-1121' });
+        dCheck();
+      }, 900);
+    };
+    const dCheck = () => {
+      if (this.state.dSt === 'checking') return;
+      this.setState({ dSt: 'checking', dErrText: '' });
+      setTimeout(() => {
+        const c = this.state.chk;
+        if (c === 'done') return apply();
+        if (c === 'none') return this.setState({ dSt: '', dErrText: '확인해 보니 처리되지 않았습니다. 이전 상태를 그대로 두었습니다. 필요하면 다시 하세요.' });
+        this.setState({ dSt: 'unknown' });
+        setTimeout(() => { const n = document.getElementById('d-unk'); if (n) n.focus(); }, 0);
+      }, 700);
+    };
+    return {
+      role: s.role, admins: s.admins, listState: s.listState, next: s.next,
+      isAdmin, denied: !isAdmin, userLabel: isAdmin ? '이서준 · 관리자' : '박지현 · 직원', toast: s.toast,
+      loading: s.listState === 'loading', listErr: s.listState === 'error', listOk: s.listState === 'normal',
+      reload: () => this.setState({ listState: 'normal' }),
+      rows, countText: s.listState === 'normal' ? ' (' + rows.length + '명)' : '',
+      nn: s.nn, np: s.np, np2: s.np2, nnErr: ne.nn, npErr: ne.np, np2Err: ne.np2,
+      nnCls: ne.nn ? 'bad' : '', npCls: ne.np ? 'bad' : '', np2Cls: ne.np2 ? 'bad' : '',
+      nnInv: ne.nn ? 'true' : 'false', npInv: ne.np ? 'true' : 'false', np2Inv: ne.np2 ? 'true' : 'false',
+      dupHint: ln && ln !== s.nn.trim() ? '같은 이름이 있어 로그인 이름은 ' + ln + '이 됩니다.' : '',
+      onNn: (e) => this.setState({ nn: e.target.value }), onNp: (e) => this.setState({ np: e.target.value }), onNp2: (e) => this.setState({ np2: e.target.value }),
+      create, newBusy: ['busy', 'checking', 'unknown'].indexOf(s.newSt) >= 0, newLabel: s.newSt === 'busy' ? '만드는 중…' : '계정 만들기',
+      newKey: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') create(); },
+      newMsg: M[0] || '', newMsgCls: M[1] || 'notice notice-neutral', newMsgRole: M[2] || 'status',
+      dlgOn: !!s.dlg, dTitle: titles[d.type] || '', dTarget: d.name || '', dChange: changes[d.type] || '', dNotes: notes,
+      dRename: d.type === 'rename', dReset: d.type === 'reset', dNeedPw: needPw,
+      dn: s.dn, dnErr: de.dn, dnCls: de.dn ? 'bad' : '', dnInv: de.dn ? 'true' : 'false', onDn: (e) => this.setState({ dn: e.target.value }),
+      rp: s.rp, rp2: s.rp2, rpErr: de.rp, rp2Err: de.rp2, rpCls: de.rp ? 'bad' : '', rp2Cls: de.rp2 ? 'bad' : '', rpInv: de.rp ? 'true' : 'false', rp2Inv: de.rp2 ? 'true' : 'false',
+      onRp: (e) => this.setState({ rp: e.target.value }), onRp2: (e) => this.setState({ rp2: e.target.value }),
+      ap: s.ap, apErr, apCls: apErr ? 'bad' : '', apInv: apErr ? 'true' : 'false', onAp: (e) => this.setState({ ap: e.target.value, apErr: '' }),
+      dApFocus: d.type === 'grant' || d.type === 'revoke',
+      dCancelFocus: d.type === 'stop' || d.type === 'resume',
+      dBusy: s.dSt === 'busy', dUnknown: s.dSt === 'unknown', dChecking: s.dSt === 'checking', dErr: s.dErrText, dLock: s.dSt === 'busy' || s.dSt === 'unknown' || s.dSt === 'checking',
+      dOkCls: (d.type === 'stop' || d.type === 'revoke') ? 'btn btn-danger pri' : 'btn btn-primary pri',
+      dOkLabel: s.dSt === 'busy' ? '처리하는 중…' : (okLabels[d.type] || ''),
+      dOk, dCheck, chk: s.chk, onChk: (e) => this.setState({ chk: e.target.value }), newRecheck: M[3] ? newCheck : null, newCheckOn: !!M[3],
+      closeDlg: () => this.setState({ dlg: null, dSt: '' }),
+      dlgKey: (e) => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') dOk();
+      },
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onAdmins: (e) => this.setState({ admins: e.target.value }),
+      lock: s.lock, onLock: (e) => this.setState({ lock: e.target.value, unl: {} }),
+      onList: (e) => this.setState({ listState: e.target.value }),
+      onNext: (e) => this.setState({ next: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

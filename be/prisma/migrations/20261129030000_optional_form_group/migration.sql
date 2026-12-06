@@ -1,0 +1,1 @@
+ALTER TABLE "forms" ALTER COLUMN "group_code" DROP NOT NULL;

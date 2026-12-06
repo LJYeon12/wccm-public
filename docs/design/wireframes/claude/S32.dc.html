@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-32 사건 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.wf input,.wf select,.wf textarea{font:inherit;padding:6px 8px;border:1px solid #555;min-height:36px;background:#fff;color:#111;max-width:100%}
+.wf input:disabled,.wf select:disabled,.wf textarea:disabled{background:#eee;color:#555;border-color:#aaa}
+.wf input[readonly],.wf textarea[readonly]{background:#f2f2f2}
+.wf .bad{border:2px solid #b3261e}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.note{font-size:12px;color:#7a4b00}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid #111}
+.tabs button{font:inherit;padding:10px 16px;border:1px solid #999;border-bottom:none;background:#eee;cursor:pointer;margin-right:-1px;min-height:44px;color:#111}
+.tabs button[aria-selected=true]{background:#fff;border-color:#111;font-weight:bold;position:relative;top:1px}
+.panel{border:1px solid #111;border-top:none;padding:16px;display:flex;flex-direction:column;gap:14px}
+.gr{display:grid;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid #ddd}
+.gh{font-weight:bold;font-size:13px;background:#eee;padding:6px 4px}
+.rowsg{grid-template-columns:36px 150px 150px minmax(0,1fr) 84px}
+.progg{grid-template-columns:56px 130px 150px 170px minmax(0,1fr)}
+.docg{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 110px 150px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid #999;padding-top:12px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp pre{white-space:pre-wrap;font:inherit;margin:0;border:1px solid #999;padding:8px;background:#fafafa;max-height:220px;overflow:auto}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:30}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="other">직원 김민재 (담당 아님)</option>
+<option value="owner">직원 박지현 (현재 담당자)</option>
+<option value="admin">관리자 이서준</option>
+</select>
+</label>
+<label>사건 상태
+<select value="{{caseStatus}}" onChange="{{onCaseStatus}}">
+<option value="open">진행 중</option>
+<option value="done">완료</option>
+</select>
+</label>
+<label>들어온 경로
+<select value="{{origin}}" onChange="{{onOrigin}}">
+<option value="s10">S-10 마이페이지</option>
+<option value="s30">S-30 사건 검색</option>
+<option value="s21">S-21 환자 상세</option>
+</select>
+</label>
+<label>다음 저장 결과
+<select value="{{nextResult}}" onChange="{{onNext}}">
+<option value="ok">성공</option>
+<option value="fail">저장 실패</option>
+<option value="conflict">충돌 (다른 직원이 먼저 저장)</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+</select>
+</label>
+<label>특별 행동 결과
+<select value="{{spResult}}" onChange="{{onSp}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="race">다른 직원이 먼저 처리</option>
+<option value="lost">그사이 담당·권한이 바뀜</option>
+<option value="stopped">담당 변경: 고른 직원이 그사이 사용 중지됨</option>
+</select>
+</label>
+<label>불러오기 실패 영역
+<select value="{{loadFail}}" onChange="{{onLoadFail}}">
+<option value="none">없음</option>
+<option value="basic">기본정보</option>
+<option value="prog">진행정보</option>
+<option value="diary">재해일지</option>
+<option value="docs">작성 문서</option>
+</select>
+</label>
+<label>다른 직원의 동작
+<select value="{{event}}" onChange="{{onEvent}}">
+<option value="none">없음</option>
+<option value="doneByOther">이 화면을 연 사이 사건 완료</option>
+<option value="deleted">이 화면을 연 사이 사건 삭제</option>
+<option value="reopened">이 화면을 연 사이 완료됐다가 재개</option>
+</select>
+</label>
+<button type="button" class="btn sm" onClick="{{toggleEmpty}}">{{emptyLabel}}</button>
+</div>
+
+<div class="meta">
+<b>S-32 사건 상세 (작성 문서 영역 S-40 포함)</b>
+<span>근거 기능 명세: FS-02-02~09, FS-08-01~03, FS-10-01~03 · S-40 영역: FS-06-01, FS-07-01, FS-07-03, FS-07-07</span>
+<span>흐름: F-02, F-07, F-10, F-11</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guardLink}}">마이페이지</a>
+<a href="S20.dc.html" onClick="{{guardLink}}">환자</a>
+<a href="S30.dc.html" onClick="{{guardLink}}">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a href="S50.dc.html" onClick="{{guardLink}}">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html" onClick="{{guardLink}}">로그아웃</a>
+</nav>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="max-width: 1280px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+
+<div><a href="{{backHref}}" onClick="{{guardLink}}">← {{backLabel}}(으)로 돌아가기</a> <span class="hint">검색 조건·필터·목록 위치를 유지합니다.</span></div>
+
+<sc-if value="{{deleted}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert">
+<span>이 사건은 다른 직원이 삭제했습니다. 더 이상 보거나 저장할 수 없으며, 저장하지 않은 내용은 남지 않습니다.</span>
+<a class="btn sm" href="{{backHref}}">{{backLabel}}(으)로 돌아가기</a>
+</div>
+</sc-if>
+
+<sc-if value="{{notDeleted}}" hint-placeholder-val="{{true}}">
+<header style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; border: 1px solid #999; padding: 12px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 520px">
+<div>환자: <a href="S21.dc.html" onClick="{{guardLink}}">응우옌 티 투 흐엉</a> <span class="hint">(환자 상세로 이동)</span></div>
+<h1 style="margin: 0; font-size: 21px; overflow-wrap: anywhere">{{titleName}}</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 20px">
+<span>상태: <b>{{statusText}}</b></span>
+<span>현재 담당자: <b>{{assignee}}</b></span>
+<span>등록일: 2026-10-02</span>
+</div>
+</div>
+<section aria-labelledby="h-sp" style="display: flex; flex-direction: column; gap: 6px; flex: 0 1 380px">
+<h2 id="h-sp" style="margin: 0; font-size: 14px">사건 상태·담당 변경</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" disabled="{{spDisabled}}" aria-describedby="sp-why" onClick="{{askComplete}}">사건 완료</button></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" disabled="{{spDisabled}}" aria-describedby="sp-why" onClick="{{askReopen}}">사건 재개</button></sc-if>
+<button type="button" class="btn" disabled="{{spDisabled}}" aria-describedby="sp-why" onClick="{{askAssign}}">담당 변경</button>
+</div>
+<sc-if value="{{spDisabled}}" hint-placeholder-val="{{false}}"><span id="sp-why" class="hint">현재 담당자와 관리자만 할 수 있습니다. 현재 담당자: {{assignee}}</span></sc-if>
+<span class="hint">사건 삭제는 환자 상세(S-21)의 사건 목록에서 합니다.</span>
+</section>
+</header>
+
+<div class="tabs" role="tablist" aria-label="사건 영역">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" id="{{t.id}}" aria-selected="{{t.sel}}" onClick="{{t.go}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div class="panel" role="tabpanel" aria-labelledby="{{curTabId}}">
+
+<sc-if value="{{areaLoadFail}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 다른 영역은 그대로 쓸 수 있습니다. 문의 번호: R-20261011-0815</span><button type="button" class="btn sm" onClick="{{reloadArea}}">다시 불러오기</button></div>
+</sc-if>
+
+<sc-if value="{{areaReady}}" hint-placeholder-val="{{true}}">
+
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert"><span>저장하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: C-20261011-1152</span><button type="button" class="btn sm" onClick="{{saveCur}}">다시 저장</button></div>
+</sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}">
+<div class="ban w" role="status"><span>저장 결과를 확인 중입니다. 확인이 끝날 때까지 이 영역을 다시 저장하지 마세요.</span><button type="button" class="btn sm" onClick="{{recheck}}">다시 확인</button></div>
+</sc-if>
+<sc-if value="{{bnConflict}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert" style="flex-direction: column; align-items: stretch">
+<span>다른 직원이 먼저 저장했습니다. 최신 내용과 비교해 필요한 부분을 옮기세요. 내 입력은 이 화면에만 있습니다.</span>
+<div class="cmp">
+<div><b>내 입력</b><pre>{{cmpMine}}</pre></div>
+<div><b>최신 저장값</b> <span class="hint">{{cmpWho}}</span><pre>{{cmpLatest}}</pre></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="btn pri" onClick="{{loadLatest}}">최신 내용 불러오기</button>
+<button type="button" class="btn" onClick="{{closeCmp}}">비교 닫기</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{bnConflictMin}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert"><span>다른 직원이 먼저 저장해 지금 입력으로는 저장할 수 없습니다. 최신 내용을 불러온 뒤 저장하세요.</span><button type="button" class="btn sm" onClick="{{openCmp}}">비교 다시 보기</button></div>
+</sc-if>
+<sc-if value="{{reopenNote}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>다른 직원이 이 사건을 완료했다가 다시 재개했습니다. 진행정보 칸은 최신 저장값으로 바꿨습니다(FS-08-03).</span></div></sc-if>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}">
+<div class="ban w" role="status" style="flex-direction: column; align-items: stretch">
+<span>최신 내용을 불러왔습니다. 아래 내 입력에서 필요한 부분을 직접 옮긴 뒤 저장하세요. 저장하지 않으면 내 입력은 남지 않습니다.</span>
+<div><b>내 입력 (옮길 내용)</b><pre style="white-space: pre-wrap; font: inherit; margin: 4px 0 0; border: 1px solid #999; padding: 8px; background: #fafafa; max-height: 200px; overflow: auto">{{cmpMine}}</pre></div>
+</div>
+</sc-if>
+
+<!-- 기본정보 -->
+<sc-if value="{{tBasic}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 760px">
+<label for="cn"><b>사건 이름</b> <span class="hint">(선택 · 최대 100자)</span></label>
+<input id="cn" class="{{cnClass}}" value="{{caseName}}" onInput="{{onCaseName}}" disabled="{{basicLocked}}" aria-describedby="cn-h cn-e">
+<span id="cn-h" class="hint">{{cnCount}} · 비워 두면 목록에 "이름 없는 사건 · 등록일"로 보입니다.</span>
+<sc-if value="{{cnErr}}" hint-placeholder-val="{{false}}"><span id="cn-e" class="ferr">{{cnErr}}</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+<span>현재 담당자: <b>{{assignee}}</b> <span class="hint">(표시만 합니다. 바꾸려면 위의 담당 변경을 쓰세요.)</span></span>
+<span>등록일: 2026-10-02</span>
+</div>
+<section aria-labelledby="h-rows" style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="h-rows" style="margin: 0; font-size: 15px">병명·부위 <span class="hint">(선택 · 필요한 만큼 추가 · 추가한 순서대로 유지)</span></h2>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div class="ban">등록한 병명·부위가 없습니다. 필요하면 행 추가를 누르세요.</div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+<div role="table" aria-label="병명·부위 행">
+<div class="gr gh rowsg" role="row"><span role="columnheader">#</span><span role="columnheader">큰 분류</span><span role="columnheader">하위 카테고리</span><span role="columnheader">병명·부위 (자유 입력, 50자)</span><span role="columnheader">행</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div class="gr rowsg" role="row">
+<span role="cell">{{r.n}}</span>
+<span role="cell"><select aria-label="{{r.bigLabel}}" value="{{r.big}}" onChange="{{r.onBig}}" disabled="{{basicLocked}}" style="width: 100%">
+<option value="">선택하세요</option><option value="A">[큰 분류 A]</option><option value="B">[큰 분류 B]</option><option value="C">[큰 분류 C]</option><option value="기타">기타</option>
+</select></span>
+<span role="cell">
+<sc-if value="{{r.subNone}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>큰 분류 먼저</option></select></sc-if>
+<sc-if value="{{r.subEtc}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>해당 없음</option></select></sc-if>
+<sc-if value="{{r.subA}}" hint-placeholder-val="{{true}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{basicLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="A-1">[하위 A-1]</option><option value="A-2">[하위 A-2]</option><option value="A-3">[하위 A-3]</option></select></sc-if>
+<sc-if value="{{r.subB}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{basicLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="B-1">[하위 B-1]</option><option value="B-2">[하위 B-2]</option></select></sc-if>
+<sc-if value="{{r.subC}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{basicLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="C-1">[하위 C-1]</option><option value="C-2">[하위 C-2]</option></select></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 2px">
+<textarea rows="1" aria-label="{{r.textLabel}}" class="{{r.textClass}}" value="{{r.text}}" onInput="{{r.onText}}" disabled="{{basicLocked}}" style="resize: vertical; width: 100%"></textarea>
+<span class="hint">{{r.count}}</span>
+<sc-if value="{{r.err}}" hint-placeholder-val="{{false}}"><span class="ferr">{{r.err}}</span></sc-if>
+</span>
+<span role="cell"><button type="button" class="btn sm" onClick="{{r.del}}" disabled="{{basicLocked}}" aria-label="{{r.delLabel}}">행 삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div><button type="button" class="btn sm" onClick="{{addRow}}" disabled="{{basicLocked}}">행 추가</button></div>
+</section>
+<div class="foot">
+<button type="button" class="btn pri" onClick="{{saveCur}}" disabled="{{saveDisabled}}">{{saveLabel}}</button>
+<span>마지막 저장: {{lastBy}} · {{lastAt}}</span>
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="note">저장하지 않은 수정이 있습니다.</span></sc-if>
+</div>
+</sc-if>
+
+<!-- 진행정보 -->
+<sc-if value="{{tProg}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{progDoneBanner}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>{{progDoneText}}</span></div></sc-if>
+<div role="table" aria-label="진행정보 10개 구간">
+<div class="gr gh progg" role="row"><span role="columnheader">완료</span><span role="columnheader">구간</span><span role="columnheader">완료 날짜</span><span role="columnheader">구간 담당자</span><span role="columnheader">진행 내용·안내</span></div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<div role="row" class="gr" style="grid-template-columns: 1fr; background: #f5f5f5"><b role="rowheader">{{g.title}}</b></div>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<div class="gr progg" role="row">
+<span role="cell"><input type="checkbox" style="width: 22px; height: 22px; min-height: 0" checked="{{r.chk}}" onChange="{{r.onChk}}" disabled="{{progLocked}}" aria-label="{{r.chkLabel}}"></span>
+<span role="cell">{{r.name}}</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 2px"><input value="{{r.date}}" onInput="{{r.onDate}}" disabled="{{r.dateOff}}" readonly="{{progReadonly}}" class="{{r.dateClass}}" placeholder="YYYY-MM-DD" aria-label="{{r.dateLabel}}" style="width: 100%"><sc-if value="{{r.dateErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{r.dateErr}}</span></sc-if></span>
+<span role="cell">
+<sc-if value="{{r.whoStopped}}" hint-placeholder-val="{{false}}"><select aria-label="{{r.whoLabel}}" value="{{r.who}}" onChange="{{r.onWho}}" disabled="{{progLocked}}" style="width: 100%"><option value="최유진">최유진 (사용 중지)</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option></select></sc-if>
+<sc-if value="{{r.whoActive}}" hint-placeholder-val="{{true}}"><select aria-label="{{r.whoLabel}}" value="{{r.who}}" onChange="{{r.onWho}}" disabled="{{progLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option></select></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{r.isEtc}}" hint-placeholder-val="{{false}}"><textarea rows="2" aria-label="{{r.memoLabel}}" value="{{r.memo}}" onInput="{{r.onMemo}}" disabled="{{progLocked}}" readonly="{{progReadonly}}" style="width: 100%; resize: vertical"></textarea></sc-if>
+<sc-if value="{{r.notes}}" hint-placeholder-val="{{false}}"><span class="note">{{r.notes}}</span></sc-if>
+</span>
+</div>
+</sc-for>
+</sc-for>
+</div>
+<span class="hint">완료를 체크하면 오늘 날짜와 사건 담당자가 기본으로 들어가고, 바꿀 수 있습니다. 체크를 풀면 날짜만 비우고 담당자와 내용은 남깁니다. 앞 구간이 미완료여도 체크할 수 있습니다.</span>
+<div class="foot">
+<button type="button" class="btn pri" onClick="{{saveCur}}" disabled="{{saveDisabled}}">{{saveLabel}}</button>
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="note">저장하지 않은 수정이 있습니다.</span></sc-if>
+</div>
+</sc-if>
+
+<!-- 재해일지 -->
+<sc-if value="{{tDiary}}" hint-placeholder-val="{{false}}">
+<label for="dy"><b>재해일지</b> <span class="hint">(재해 경위, 날짜, 시간 등을 자유롭게 적습니다. 최대 1,000자)</span></label>
+<sc-if value="{{diaryEmpty}}" hint-placeholder-val="{{false}}"><span class="hint">아직 작성한 재해일지가 없습니다.</span></sc-if>
+<textarea id="dy" rows="14" class="{{dyClass}}" value="{{diary}}" onInput="{{onDiary}}" disabled="{{diaryLocked}}" aria-describedby="dy-c dy-e" style="width: 100%; max-width: 900px; resize: vertical"></textarea>
+<span id="dy-c" class="hint">{{dyCount}}</span>
+<sc-if value="{{dyErr}}" hint-placeholder-val="{{false}}"><span id="dy-e" class="ferr">{{dyErr}}</span></sc-if>
+<div class="foot">
+<button type="button" class="btn pri" onClick="{{saveCur}}" disabled="{{saveDisabled}}">{{saveLabel}}</button>
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="note">저장하지 않은 수정이 있습니다.</span></sc-if>
+</div>
+</sc-if>
+
+<!-- 작성 문서 (S-40) -->
+<sc-if value="{{tDocs}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<span>문서 {{docCount}}건 · 처음 저장한 날이 최근인 순서</span>
+<a class="btn pri" href="S41.dc.html">새 작성</a>
+</div>
+<sc-if value="{{docBanner}}" hint-placeholder-val="{{false}}"><div class="{{docBannerClass}}" role="alert"><span>{{docBanner}}</span><sc-if value="{{docRecheck}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm" onClick="{{recheckDel}}">다시 확인</button></sc-if></div></sc-if>
+<sc-if value="{{noDocs}}" hint-placeholder-val="{{false}}"><div class="ban">작성한 문서가 없습니다. 새 작성을 눌러 양식 묶음을 고르세요.</div></sc-if>
+<sc-if value="{{hasDocs}}" hint-placeholder-val="{{true}}">
+<div role="table" aria-label="작성 문서 목록">
+<div class="gr gh docg" role="row"><span role="columnheader">문서 이름</span><span role="columnheader">양식명</span><span role="columnheader">최초 저장일</span><span role="columnheader">작업</span></div>
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
+<div class="gr docg" role="row">
+<span role="cell" style="overflow-wrap: anywhere">{{d.name}}</span>
+<span role="cell" style="overflow-wrap: anywhere">{{d.form}}</span>
+<span role="cell">{{d.date}}</span>
+<span role="cell" style="display: flex; gap: 6px; flex-wrap: wrap"><a class="btn sm" href="S45.dc.html" aria-label="{{d.openLabel}}">열기</a><button type="button" class="btn sm" onClick="{{d.del}}" aria-label="{{d.delLabel}}">삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<span class="hint">문서 저장·다운로드·인쇄·삭제는 모든 직원이 할 수 있습니다. 다른 직원이 만든 문서도 포함합니다.</span>
+</sc-if>
+
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<!-- 확인 창 -->
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장하지 않은 수정이 있습니다</h2>
+<p style="margin: 0">{{curAreaName}} 영역에 저장하지 않은 수정이 있습니다. 저장하고 나갈까요?</p>
+<p class="hint" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 편집을 계속합니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" aria-label="닫기">X</button>
+<sc-if value="{{leaveIsLink}}" hint-placeholder-val="{{false}}"><a class="btn" href="{{leaveHref}}" onClick="{{discardForLink}}">그냥 나가기</a></sc-if>
+<sc-if value="{{leaveIsTab}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{leaveDiscard}}">그냥 나가기</button></sc-if>
+<button type="button" class="btn pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장했습니다</h2>
+<p style="margin: 0">이동하려면 아래 버튼을 누르세요. (시안 한계: 실제 화면은 저장 후 바로 이동합니다.)</p>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}">머무르기</button><a class="btn pri" href="{{leaveHref}}">이동</a></div>
+</sc-if>
+
+<sc-if value="{{dPre}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">{{preTitle}} 전에 확인하세요</h2>
+<p style="margin: 0">{{curAreaName}} 영역에 저장하지 않은 수정이 있습니다. 저장한 뒤 진행할까요, 수정을 버리고 진행할까요?</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn" onClick="{{preDiscard}}">버리고 진행</button>
+<button type="button" class="btn pri" onClick="{{preSave}}">저장하고 진행</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dRows}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">덜 입력한 병명·부위 행이 있습니다</h2>
+<sc-for list="{{incomplete}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="hint" style="margin: 0">그대로 저장하면 지금 상태로 저장합니다. 빈 행을 자동으로 지우지 않습니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 수정</button>
+<button type="button" class="btn pri" onClick="{{rowsOk}}">그대로 저장</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dEmptyDate}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">완료 날짜가 빈 구간이 있습니다</h2>
+<sc-for list="{{emptyDates}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="hint" style="margin: 0">빈칸으로 저장하면 완료 체크는 남고 날짜는 비어 있게 됩니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 입력</button>
+<button type="button" class="btn pri" onClick="{{dateOk}}">빈칸으로 저장</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dComplete}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">사건 완료 — 응우옌 티 투 흐엉 / {{titleName}}</h2>
+<p style="margin: 0">미완료 구간이 {{openStages}}개 있습니다. 미완료 구간이 있어도 완료할 수 있습니다.</p>
+<p style="margin: 0">완료하면 관리자를 포함한 모든 직원이 진행정보를 수정할 수 없습니다. 기본정보, 재해일지, 작성 문서는 계속 수정할 수 있습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">{{spMsg}}</div></sc-if>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn pri" onClick="{{doComplete}}" disabled="{{spBusy}}">{{completeLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dReopen}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">사건 재개 — 응우옌 티 투 흐엉 / {{titleName}}</h2>
+<p style="margin: 0">사건을 진행 중으로 바꿉니다. 기존 진행정보는 그대로 두고, 모든 직원이 다시 수정할 수 있습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">{{spMsg}}</div></sc-if>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn pri" onClick="{{doReopen}}" disabled="{{spBusy}}">{{reopenLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dAssign}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">담당 변경 — 응우옌 티 투 흐엉 / {{titleName}}</h2>
+<label for="ap">새 담당자 (사용 중인 직원)</label>
+<select id="ap" value="{{assignPick}}" onChange="{{onPick}}" autoFocus="{{true}}">
+<option value="">선택하세요</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option>
+</select>
+<sc-if value="{{pickSame}}" hint-placeholder-val="{{false}}"><span class="ferr">현재 담당자와 다른 직원을 고르세요.</span></sc-if>
+<div style="border: 1px solid #999; padding: 8px">현재 담당자 <b>{{assignee}}</b> → 새 담당자 <b>{{pickShow}}</b></div>
+<p class="hint" style="margin: 0">{{assignee}}의 내 담당 사건 목록에서 빠지고, 새 담당자의 목록에 들어갑니다. 문서, 재해일지, 진행정보와 구간 담당자는 그대로입니다. 새 담당자의 승인은 필요 없습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">{{spMsg}}</div></sc-if>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}">취소</button>
+<button type="button" class="btn pri" onClick="{{doAssign}}" disabled="{{assignOff}}">{{assignLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dDelDoc}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">문서 삭제 — {{delDocName}}</h2>
+<p style="margin: 0">이 문서만 삭제합니다. 환자, 사건, 다른 문서는 그대로입니다. 삭제하면 복구할 수 없습니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn pri" onClick="{{doDelDoc}}">삭제</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12 버튼 표시 (이번 시안의 선택)</b> 사건 완료·재개·담당 변경은 권한이 없어도 <b>보이되 비활성</b>으로 두고, 바로 아래에 "현재 담당자와 관리자만 할 수 있습니다. 현재 담당자: ○○○"를 적었습니다. 이유: 숨기면 직원이 기능이 있는지도, 누구에게 부탁해야 하는지도 알 수 없습니다. 일반 수정은 모든 직원이 하므로 같은 화면을 쓰는 사람끼리 화면 구성이 같아야 서로 설명하기 쉽습니다. ux-rules의 2026-10-10 확인과도 같습니다. 관리자 메뉴만 IA 결정대로 숨깁니다.</li>
+<li><b>IA-Q12 영역 배치 (이번 시안의 선택)</b> 네 영역을 탭으로 나눴습니다. FS-02-09가 "영역 간 이동"에도 미저장 확인을 요구하므로, 이동이 분명한 탭이 한 화면에 모두 펼친 배치보다 규칙과 잘 맞습니다. 1366×768에서도 한 영역이 한 화면에 들어갑니다. 한 화면 배치를 원하시면 바꾸겠습니다.</li>
+<li><b>IA-Q12 최상위 '기타'</b> 하위 카테고리 칸을 "해당 없음"으로 비활성 표시했습니다(FS-02-04). 큰 분류와 하위 카테고리의 실제 목록은 명세에 없어 [큰 분류 A] 같은 자리 표시로 둡니다(2026-10-11 사용자 확인). 목록 원본이 필요합니다.</li>
+<li><b>IA-Q05·Q08 충돌 (2026-10-11 사용자 확인)</b> "최신 내용 불러오기"는 입력 칸을 최신값으로 바꾸고, 내 입력은 옆에 계속 보입니다. 경합 시험은 기술·품질 검증에 남습니다.</li>
+<li><b>완료 날짜를 지운 경우 (2026-10-11 사용자 확인)</b> 완료로 체크한 구간의 날짜가 비어 있으면 저장할 때 확인 창("빈칸으로 저장 / 돌아가서 입력")을 띄웁니다. 버튼 문구는 제안입니다.</li>
+<li><b>기타 진행사항 글자 수</b> 기타 진행사항 내용의 최대 글자 수가 명세에 없습니다.</li>
+<li><b>날짜 입력</b> 날짜는 YYYY-MM-DD로 보이고 달력에서도 고를 수 있어야 합니다. 이번 시안은 글자 입력만 그렸고, 달력은 다음 단계에서 정합니다(2026-10-11 사용자 확인).</li>
+<li><b>문구 제안</b> 작성 문서 없음, 다른 직원의 완료·삭제 안내, 특별 행동 실패 문구, 기타 칸 옆 안내는 명세에 정해진 문구가 없어 copy.md 형식으로 썼습니다.</li>
+<li><b>상단 환자 정보 (2026-10-11 사용자 확인)</b> 개인정보는 필요한 곳에만 보이도록 환자 이름과 환자 상세 링크만 둡니다.</li>
+<li><b>시안 한계</b> 링크로 나갈 때 "저장하고 나가기"가 성공하면 이동 버튼을 한 번 더 누르게 했습니다. 실제 화면은 바로 이동합니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const basic = { caseName: '요양급여 청구 (요추·우측 어깨)', rows: this.rows0() };
+    const prog = this.prog0();
+    const diary = this.diary0();
+    this.state = {
+      role: 'owner', caseStatus: 'open', origin: 's10', nextResult: 'ok', spResult: 'ok', loadFail: 'none', event: 'none', empty: false,
+      tab: 'basic', basic, prog, diary,
+      saved: { basic: this.cp(basic), prog: this.cp(prog), diary },
+      st: { basic: 'idle', prog: 'idle', diary: 'idle' }, cmpOpen: { basic: true, prog: true, diary: true }, mine: {},
+      last: { by: '이서준', at: '2026-10-09 16:42:07' }, assignee: '박지현',
+      docs: this.docs0(), docState: '', dlg: null, assignPick: '', spMsg: '', spBusy: false, toast: '', tried: false
+    };
+  }
+  cp(o) { return JSON.parse(JSON.stringify(o)); }
+  rows0() { return [
+    { big: 'A', sub: 'A-2', text: '요추 추간판 탈출증 (L4-5)' },
+    { big: 'B', sub: 'B-1', text: '우측 회전근개 부분 파열' },
+    { big: '기타', sub: '', text: '작업 중 넘어지며 생긴 좌측 무릎 타박상' }
+  ]; }
+  prog0() { return [
+    { chk: true, date: '2026-10-05', who: '박지현', memo: '' },
+    { chk: true, date: '2026-10-08', who: '최유진', memo: '' },
+    { chk: false, date: '', who: '박지현', memo: '사업주 확인서 회신 대기. 10/14 다시 요청 예정.' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: true, date: '2026-10-10', who: '정하은', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' }
+  ]; }
+  diary0() { return '2026-09-29 오전 10시경, 물류창고 2층에서 15kg 상자를 옮기다 계단에서 미끄러짐.\n허리와 오른쪽 어깨 통증. 같은 날 오후 근처 정형외과 방문.\n\n2026-10-01 본인과 통화. 통증 계속되어 MRI 촬영 예정이라고 함.\n2026-10-06 사업주(물류팀 반장)와 통화. 사고 당시 목격자 1명 있음.'; }
+  docs0() { return [
+    { id: 'd3', name: '요양급여신청서 2026-10-08', form: '요양급여 신청 묶음 (신청서·소견서 안내)', date: '2026-10-08' },
+    { id: 'd2', name: '휴업급여 청구서 — 9월분 다시 작성', form: '휴업급여 청구 묶음', date: '2026-10-06' },
+    { id: 'd1', name: '소견서 발급 의뢰서', form: '소견서 발급 의뢰 묶음', date: '2026-10-03' }
+  ]; }
+  latest(a) {
+    if (a === 'basic') { const r = this.rows0(); r.push({ big: 'A', sub: 'A-1', text: '경추 염좌' }); return { caseName: '요양급여 청구 (요추·우측 어깨·경추)', rows: r }; }
+    if (a === 'prog') { const p = this.prog0(); p[3] = { chk: true, date: '2026-10-11', who: '정하은', memo: '' }; return p; }
+    return this.diary0() + '\n2026-10-11 정하은: 사업주와 통화. 목격자 진술서를 이번 주에 보내 주기로 함.';
+  }
+  stageNames() { return ['서류 발급','소견서 발급','기타 진행사항','특진 날짜','질판위 날짜','기타 진행사항','요양비 청구','휴업급여 청구','장해 청구','기타 진행사항']; }
+  summary(a, v) {
+    if (a === 'basic') return '사건 이름: ' + (v.caseName || '(비어 있음)') + '\n병명·부위:\n' + v.rows.map((r, i) => (i + 1) + '. [' + (r.big || '-') + (r.sub ? ' > ' + r.sub : '') + '] ' + (r.text || '(비어 있음)')).join('\n');
+    if (a === 'prog') { const n = this.stageNames(); return v.map((r, i) => n[i] + ': ' + (r.chk ? '완료 ' + (r.date || '(날짜 없음)') : '미완료') + ' · ' + (r.who || '담당 없음') + (r.memo ? ' · ' + r.memo : '')).join('\n'); }
+    return v;
+  }
+  validDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    const [y, m, dd] = d.split('-').map(Number);
+    const t = new Date(y, m - 1, dd);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === dd;
+  }
+  incomplete(rows) {
+    const out = [];
+    rows.forEach((r, i) => {
+      const miss = [];
+      if (!r.big) miss.push('큰 분류');
+      else if (r.big !== '기타' && !r.sub) miss.push('하위 카테고리');
+      if (!r.text.trim()) miss.push('병명·부위 내용');
+      if (miss.length) out.push((i + 1) + '번째 행: ' + miss.join(', ') + (miss.length === 3 ? '이(가) 모두 비어 있습니다.' : '이(가) 비어 있습니다.'));
+    });
+    return out;
+  }
+  emptyDates(prog) {
+    const n = this.stageNames();
+    const g = ['청구예정', '청구예정', '청구예정', '청구함', '청구함', '청구함', '승인 후', '승인 후', '승인 후', '승인 후'];
+    return prog.map((r, i) => (r.chk && !r.date ? g[i] + ' · ' + n[i] + ': 완료로 체크했지만 날짜가 비어 있습니다.' : '')).filter((x) => x);
+  }
+  isDirty(a) { const s = this.state; return JSON.stringify(s[a]) !== JSON.stringify(s.saved[a]); }
+  me() { return { other: '김민재', owner: '박지현', admin: '이서준' }[this.state.role]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  setSt(a, v) { this.setState({ st: Object.assign({}, this.state.st, { [a]: v }) }); }
+  commit(a) {
+    const s = this.state;
+    const patch = { saved: Object.assign({}, s.saved, { [a]: this.cp(s[a]) }), st: Object.assign({}, s.st, { [a]: 'idle' }), tried: false };
+    if (a === 'basic') { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); patch.last = { by: this.me(), at: '2026-10-11 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) }; }
+    this.setState(patch);
+    this.flash('저장했습니다.');
+  }
+  save(a, opts) {
+    const s = this.state;
+    if (a === 'prog' && s.caseStatus === 'done') return;
+    if (a === 'diary' && s.diary.length > 1000) return this.setState({ tried: true });
+    if (a === 'basic') {
+      if (s.basic.caseName.length > 100 || s.basic.rows.some((r) => r.text.length > 50)) return this.setState({ tried: true });
+      if (a === 'prog') {}
+      if (!(opts && opts.rowsOk) && this.incomplete(s.basic.rows).length) return this.setState({ dlg: { type: 'rows', then: opts && opts.then } });
+    }
+    if (a === 'prog' && s.prog.some((r) => r.chk && r.date && !this.validDate(r.date))) return this.setState({ tried: true });
+    if (a === 'prog' && !(opts && opts.dateOk) && this.emptyDates(s.prog).length) return this.setState({ dlg: { type: 'emptyDate', then: opts && opts.then } });
+    const merged = s.st[a] === 'merged';
+    this.setSt(a, 'saving');
+    setTimeout(() => {
+      const r = merged ? 'ok' : this.state.nextResult;
+      if (r === 'ok') { this.commit(a); if (opts && opts.then) opts.then(); }
+      else this.setState({ st: Object.assign({}, this.state.st, { [a]: r }), cmpOpen: Object.assign({}, this.state.cmpOpen, { [a]: true }) });
+    }, 900);
+  }
+  discard(a) {
+    const s = this.state;
+    this.setState({ [a]: this.cp(s.saved[a]), st: Object.assign({}, s.st, { [a]: 'idle' }), tried: false });
+  }
+  renderVals() {
+    const s = this.state;
+    const tab = s.tab;
+    const area = tab === 'docs' ? null : tab;
+    const me = this.me();
+    const isOpen = s.caseStatus === 'open';
+    const canSp = s.role === 'admin' || me === s.assignee;
+    const dirty = { basic: this.isDirty('basic'), prog: this.isDirty('prog'), diary: this.isDirty('diary') };
+    const curDirty = area ? dirty[area] : false;
+    const curSt = area ? s.st[area] : 'idle';
+    const saving = curSt === 'saving';
+    const areaNames = { basic: '기본정보', prog: '진행정보', diary: '재해일지', docs: '작성 문서' };
+    const tabs = ['basic', 'prog', 'diary', 'docs'].map((k) => ({
+      id: 'tab-' + k, sel: tab === k,
+      label: areaNames[k] + (k !== 'docs' && dirty[k] ? ' · 저장 안 함' : '') + (k === 'prog' && !isOpen ? ' (읽기 전용)' : ''),
+      go: () => {
+        if (k === tab) return;
+        if (curDirty && !(area === 'prog' && !isOpen)) return this.setState({ dlg: { type: 'leave', tab: k } });
+        this.setState({ tab: k });
+      }
+    }));
+    const guardLink = (e) => {
+      if (curDirty && !(area === 'prog' && !isOpen)) { e.preventDefault(); this.setState({ dlg: { type: 'leave', href: e.currentTarget.getAttribute('href') } }); }
+    };
+    // basic
+    const b = s.basic;
+    const basicLocked = saving && area === 'basic';
+    const cnLen = b.caseName.length;
+    const cnErr = cnLen > 100 ? '100자를 넘었습니다. ' + (cnLen - 100) + '자를 줄이세요.' : '';
+    const sub = (r) => ({ none: !r.big, etc: r.big === '기타', A: r.big === 'A', B: r.big === 'B', C: r.big === 'C' });
+    const rows = b.rows.map((r, i) => {
+      const k = sub(r);
+      const upd = (patch) => { const nr = this.cp(s.basic.rows); Object.assign(nr[i], patch); this.setState({ basic: Object.assign({}, s.basic, { rows: nr }) }); };
+      const len = r.text.length;
+      return {
+        n: i + 1, big: r.big, sub: r.sub, text: r.text,
+        bigLabel: (i + 1) + '번째 행 큰 분류', subLabel: (i + 1) + '번째 행 하위 카테고리', textLabel: (i + 1) + '번째 행 병명·부위', delLabel: (i + 1) + '번째 행 삭제',
+        subNone: k.none, subEtc: k.etc, subA: k.A, subB: k.B, subC: k.C,
+        count: len + ' / 50자', err: len > 50 ? '50자를 넘었습니다. ' + (len - 50) + '자를 줄이세요.' : '', textClass: len > 50 ? 'bad' : '',
+        onBig: (e) => upd({ big: e.target.value, sub: '' }),
+        onSub: (e) => upd({ sub: e.target.value }),
+        onText: (e) => upd({ text: e.target.value }),
+        del: () => { const nr = this.cp(s.basic.rows); nr.splice(i, 1); this.setState({ basic: Object.assign({}, s.basic, { rows: nr }) }); }
+      };
+    });
+    // progress
+    const progLocked = !isOpen || (saving && area === 'prog');
+    const progReadonly = !isOpen;
+    const names = this.stageNames();
+    const today = '2026-10-11';
+    const pr = s.prog.map((r, i) => {
+      const upd = (patch) => { const np = this.cp(s.prog); Object.assign(np[i], patch); this.setState({ prog: np }); };
+      const notes = [];
+      if (r.chk && s.prog.slice(0, i).some((x) => !x.chk)) notes.push('앞 구간에 미완료가 있습니다.');
+      if (r.chk && !r.date) notes.push('완료 날짜가 비어 있습니다. 저장할 때 한 번 더 확인합니다.');
+      if (r.chk && r.date && this.validDate(r.date) && r.date > today) notes.push('미래 날짜입니다. 이대로 저장할 수 있습니다.');
+      if (r.who === '최유진') notes.push('최유진은 사용 중지된 직원입니다. 기존 값은 그대로 둡니다.');
+      const dateErr = r.chk && r.date && !this.validDate(r.date) ? '없는 날짜입니다. YYYY-MM-DD로 입력하세요.' : '';
+      const isEtc = i === 2 || i === 5 || i === 9;
+      return {
+        name: names[i], chk: r.chk, date: r.date, who: r.who, memo: r.memo, isEtc,
+        chkLabel: names[i] + (isEtc ? ' (' + ['청구예정', '청구함', '승인 후'][i === 2 ? 0 : i === 5 ? 1 : 2] + ')' : '') + ' 완료',
+        dateLabel: names[i] + ' 완료 날짜', whoLabel: names[i] + ' 구간 담당자', memoLabel: names[i] + ' 내용',
+        dateOff: !r.chk || progLocked, dateErr, dateClass: dateErr ? 'bad' : '',
+        whoStopped: r.who === '최유진', whoActive: r.who !== '최유진',
+        notes: notes.join(' '),
+        onChk: (e) => { const c = e.target.checked; upd(c ? { chk: true, date: today, who: r.who || s.assignee } : { chk: false, date: '' }); },
+        onDate: (e) => upd({ date: e.target.value }),
+        onWho: (e) => upd({ who: e.target.value }),
+        onMemo: (e) => upd({ memo: e.target.value })
+      };
+    });
+    const groups = [{ title: '청구예정', rows: pr.slice(0, 3) }, { title: '청구함', rows: pr.slice(3, 6) }, { title: '승인 후', rows: pr.slice(6, 10) }];
+    const otherDone = s.event === 'doneByOther';
+    let progDoneText = '완료된 사건은 진행정보를 수정할 수 없습니다. 수정하려면 사건을 재개하세요.' + (canSp ? '' : ' 재개는 현재 담당자와 관리자만 할 수 있습니다.');
+    if (otherDone && dirty.prog) progDoneText = '다른 직원이 이 사건을 완료해 진행정보를 저장할 수 없습니다. 저장하지 않은 내 입력은 아래에 읽기 전용으로 남아 있으며, 화면을 닫으면 남지 않습니다. 사건이 재개되면 최신 저장값과 비교해 직접 옮길 수 있습니다.';
+    // diary
+    const dl = s.diary.length;
+    const dyErr = dl > 1000 ? '1,000자를 넘었습니다. ' + (dl - 1000) + '자를 줄이세요. 자동으로 자르지 않습니다.' : '';
+    // docs
+    const docs = s.docs.map((d) => ({
+      name: d.name, form: d.form, date: d.date, openLabel: d.name + ' 열기', delLabel: d.name + ' 삭제',
+      del: () => this.setState({ dlg: { type: 'delDoc', id: d.id, name: d.name } })
+    }));
+    const docB = { fail: ['문서를 삭제하지 못했습니다. 문서는 그대로 있습니다. 다시 시도하세요. 문의 번호: D-20261011-1203', 'ban e'], unknown: ['삭제 결과를 확인 중입니다. 확인이 끝나면 목록을 고칩니다.', 'ban w'] }[s.docState] || ['', ''];
+    // conflict
+    const cmpMine = area && s.mine[area] !== undefined ? this.summary(area, s.mine[area]) : '';
+    const cmpLatest = area ? this.summary(area, this.latest(area)) : '';
+    // dialog
+    const d = s.dlg || {};
+    const leaveHref = d.href || '';
+    const openStages = s.prog.filter((r) => !r.chk).length;
+    const backMap = { s10: ['S10.dc.html', 'S-10 마이페이지'], s30: ['S30.dc.html', 'S-30 사건 검색'], s21: ['S21.dc.html', 'S-21 환자 상세'] };
+    const spRun = (kind, apply) => {
+      this.setState({ spBusy: true, spMsg: '' });
+      setTimeout(() => {
+        const r = this.state.spResult;
+        if (r === 'ok') { apply(); this.setState({ spBusy: false, dlg: null }); }
+        else if (r === 'fail') this.setState({ spBusy: false, spMsg: kind === 'assign' ? '담당자를 바꾸지 못했습니다. 기존 담당자가 그대로입니다. 다시 시도하세요.' : '사건 상태를 바꾸지 못했습니다. 상태는 그대로입니다. 다시 시도하세요.' });
+        else if (r === 'lost') this.setState({ spBusy: false, spMsg: this.state.role === 'admin' ? '관리자 권한이 해제되어 처리하지 않았습니다. 사건 상태와 담당자는 그대로입니다.' : '그사이 담당자가 바뀌어 이 행동을 할 수 없습니다. 처리하지 않았습니다. 필요하면 현재 담당자나 관리자에게 요청하세요.' });
+        else if (r === 'stopped' && kind === 'assign') this.setState({ spBusy: false, spMsg: '고른 직원의 계정이 그사이 사용 중지되어 담당자를 바꾸지 않았습니다. 다른 직원을 고르세요.' });
+        else if (r === 'stopped') { apply(); this.setState({ spBusy: false, dlg: null }); }
+        else if (kind === 'assign') this.setState({ spBusy: false, assignee: '정하은', spMsg: '다른 직원이 먼저 담당자를 바꿨습니다. 현재 담당자: 정하은. 담당 변경을 멈췄습니다.' });
+        else this.setState({ spBusy: false, caseStatus: this.state.caseStatus === 'open' ? 'done' : 'open', spMsg: '다른 직원이 먼저 사건 상태를 바꿨습니다. 화면을 최신 상태로 바꿨습니다.' });
+      }, 800);
+    };
+    const preOrOpen = (type) => {
+      if (curDirty && !(area === 'prog' && !isOpen)) return this.setState({ dlg: { type: 'pre', next: type }, spMsg: '' });
+      this.setState({ dlg: { type }, spMsg: '', assignPick: '' });
+    };
+    const titleName = (s.saved.basic.caseName || '이름 없는 사건 · 2026-10-02');
+    const loadFail = s.loadFail === tab;
+    return {
+      role: s.role, caseStatus: s.caseStatus, origin: s.origin, nextResult: s.nextResult, spResult: s.spResult, loadFail: s.loadFail, event: s.event,
+      emptyLabel: s.empty ? '빈 상태 끄기' : '빈 상태 보기 (행·일지·문서 없음)',
+      isAdmin: s.role === 'admin', userLabel: me + (s.role === 'admin' ? ' (관리자)' : ' (직원)'),
+      toast: s.toast, guardLink,
+      backHref: backMap[s.origin][0], backLabel: backMap[s.origin][1],
+      deleted: s.event === 'deleted', notDeleted: s.event !== 'deleted',
+      titleName, statusText: isOpen ? '진행 중' : '완료', assignee: s.assignee,
+      isOpen, isDone: !isOpen, spDisabled: !canSp,
+      askComplete: () => preOrOpen('complete'), askReopen: () => preOrOpen('reopen'), askAssign: () => this.setState({ dlg: { type: 'assign' }, spMsg: '', assignPick: '' }),
+      tabs, curTabId: 'tab-' + tab,
+      areaLoadFail: loadFail, areaReady: !loadFail, reloadArea: () => this.setState({ loadFail: 'none' }),
+      bnFail: curSt === 'fail', bnUnknown: curSt === 'unknown',
+      bnConflict: curSt === 'conflict' && area && s.cmpOpen[area], bnConflictMin: curSt === 'conflict' && area && !s.cmpOpen[area], bnMerged: curSt === 'merged',
+      cmpMine, cmpLatest, cmpWho: '정하은 · 2026-10-11 10:14:52',
+      loadLatest: () => { const L = this.latest(area); this.setState({ [area]: this.cp(L), saved: Object.assign({}, s.saved, { [area]: this.cp(L) }), st: Object.assign({}, s.st, { [area]: 'merged' }) }); },
+      closeCmp: () => this.setState({ cmpOpen: Object.assign({}, s.cmpOpen, { [area]: false }) }),
+      openCmp: () => this.setState({ cmpOpen: Object.assign({}, s.cmpOpen, { [area]: true }) }),
+      recheck: () => { this.setSt(area, 'saving'); setTimeout(() => this.commit(area), 700); },
+      saveCur: () => {
+        if (!area) return;
+        if (s.st[area] === 'conflict') return;
+        if (s.st[area] !== 'merged' && s.st[area] !== 'fail') this.setState({ mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) });
+        this.save(area);
+      },
+      saveDisabled: saving || curSt === 'unknown' || curSt === 'conflict' || (area === 'prog' && !isOpen),
+      saveLabel: saving ? '저장 중…' : (curSt === 'fail' ? '다시 저장' : areaNames[area || 'basic'] + ' 저장'),
+      curDirty, curAreaName: areaNames[area || 'basic'],
+      tBasic: tab === 'basic', tProg: tab === 'prog', tDiary: tab === 'diary', tDocs: tab === 'docs',
+      caseName: b.caseName, cnErr, cnClass: cnErr ? 'bad' : '', cnCount: cnLen + ' / 100자',
+      onCaseName: (e) => this.setState({ basic: Object.assign({}, s.basic, { caseName: e.target.value }) }),
+      basicLocked, rows, noRows: rows.length === 0, hasRows: rows.length > 0,
+      addRow: () => this.setState({ basic: Object.assign({}, s.basic, { rows: s.basic.rows.concat([{ big: '', sub: '', text: '' }]) }) }),
+      lastBy: s.last.by, lastAt: s.last.at,
+      groups, progLocked, progReadonly, progDoneBanner: !isOpen, progDoneText, reopenNote: s.event === 'reopened' && tab === 'prog' && s.st.prog === 'merged',
+      diary: s.diary, diaryEmpty: !s.saved.diary, diaryLocked: saving && area === 'diary', dyErr, dyClass: dyErr ? 'bad' : '', dyCount: dl.toLocaleString('ko-KR') + ' / 1,000자',
+      onDiary: (e) => this.setState({ diary: e.target.value }),
+      docs, docCount: docs.length, noDocs: docs.length === 0, hasDocs: docs.length > 0,
+      docBanner: docB[0], docBannerClass: docB[1], docRecheck: s.docState === 'unknown',
+      recheckDel: () => { const id = s.pendingDel; this.setState({ docs: s.docs.filter((x) => x.id !== id), docState: '' }); this.flash('문서를 삭제했습니다.'); },
+      // dialogs
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dNav: d.type === 'nav', dPre: d.type === 'pre', dRows: d.type === 'rows',
+      dComplete: d.type === 'complete', dReopen: d.type === 'reopen', dAssign: d.type === 'assign', dDelDoc: d.type === 'delDoc',
+      leaveIsLink: !!d.href, leaveIsTab: !d.href, leaveHref,
+      closeDlg: () => this.setState({ dlg: null, spMsg: '' }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null, spMsg: '' }); },
+      leaveDiscard: () => { this.discard(area); this.setState({ dlg: null, tab: d.tab }); },
+      discardForLink: () => this.discard(area),
+      leaveSave: () => {
+        const target = d;
+        this.setState({ dlg: null, mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) });
+        this.save(area, { then: () => { if (target.tab) this.setState({ tab: target.tab }); else this.setState({ dlg: { type: 'nav', href: target.href } }); } });
+      },
+      preTitle: d.next === 'reopen' ? '사건 재개' : '사건 완료',
+      preDiscard: () => { this.discard(area); this.setState({ dlg: { type: d.next } }); },
+      preSave: () => { const nx = d.next; this.setState({ dlg: null, mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) }); this.save(area, { then: () => this.setState({ dlg: { type: nx } }) }); },
+      incomplete: this.incomplete(b.rows),
+      rowsOk: () => { const th = d.then; this.setState({ dlg: null }); this.save('basic', { rowsOk: true, then: th }); },
+      dEmptyDate: d.type === 'emptyDate', emptyDates: this.emptyDates(s.prog),
+      dateOk: () => { const th = d.then; this.setState({ dlg: null }); this.save('prog', { dateOk: true, then: th }); },
+      openStages, spMsg: s.spMsg, spBusy: s.spBusy,
+      completeLabel: s.spBusy ? '완료하는 중…' : '완료', reopenLabel: s.spBusy ? '재개하는 중…' : '재개',
+      doComplete: () => spRun('complete', () => { this.setState({ caseStatus: 'done' }); this.flash('사건을 완료했습니다.'); }),
+      doReopen: () => spRun('reopen', () => { this.setState({ caseStatus: 'open', event: 'none' }); this.flash('사건을 재개했습니다.'); }),
+      assignPick: s.assignPick, pickShow: s.assignPick || '(선택 전)', pickSame: !!s.assignPick && s.assignPick === s.assignee,
+      assignOff: !s.assignPick || s.assignPick === s.assignee || s.spBusy,
+      assignLabel: s.spBusy ? '바꾸는 중…' : '담당 변경',
+      onPick: (e) => this.setState({ assignPick: e.target.value, spMsg: '' }),
+      doAssign: () => { const pick = s.assignPick; spRun('assign', () => { this.setState({ assignee: pick }); this.flash('담당자를 ' + pick + '(으)로 바꿨습니다.'); }); },
+      delDocName: d.name || '',
+      doDelDoc: () => {
+        const id = d.id;
+        this.setState({ dlg: null });
+        const r = s.nextResult;
+        if (r === 'fail') return this.setState({ docState: 'fail' });
+        if (r === 'unknown') return this.setState({ docState: 'unknown', pendingDel: id });
+        this.setState({ docs: s.docs.filter((x) => x.id !== id), docState: '' });
+        this.flash('문서를 삭제했습니다.');
+      },
+      // review controls
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onCaseStatus: (e) => this.setState({ caseStatus: e.target.value, event: 'none' }),
+      onOrigin: (e) => this.setState({ origin: e.target.value }),
+      onNext: (e) => this.setState({ nextResult: e.target.value }),
+      onSp: (e) => this.setState({ spResult: e.target.value }),
+      onLoadFail: (e) => { const v = e.target.value; this.setState(v === 'none' ? { loadFail: v } : { loadFail: v, tab: v }); },
+      onEvent: (e) => {
+        const v = e.target.value;
+        if (v === 'doneByOther') {
+          const np = this.cp(s.prog); np[4] = { chk: true, date: '2026-10-11', who: '박지현', memo: '' };
+          return this.setState({ event: v, caseStatus: 'done', tab: 'prog', prog: np, st: Object.assign({}, s.st, { prog: 'idle' }) });
+        }
+        if (v === 'reopened') {
+          const mine = this.cp(s.prog); mine[3] = { chk: false, date: '', who: '박지현', memo: '(내 입력, 저장 안 함) 심사 서류 제출 준비 중' };
+          const L = this.cp(s.prog); L[4] = { chk: true, date: '2026-10-11', who: '정하은', memo: '' };
+          return this.setState({ event: v, caseStatus: 'open', tab: 'prog', dlg: null, prog: this.cp(L), mine: Object.assign({}, s.mine, { prog: mine }), saved: Object.assign({}, s.saved, { prog: this.cp(L) }), st: Object.assign({}, s.st, { prog: 'merged' }) });
+        }
+        this.setState({ event: v, dlg: null });
+      },
+      toggleEmpty: () => {
+        if (s.empty) {
+          const basic = { caseName: '요양급여 청구 (요추·우측 어깨)', rows: this.rows0() };
+          return this.setState({ empty: false, basic, diary: this.diary0(), docs: this.docs0(), saved: Object.assign({}, s.saved, { basic: this.cp(basic), diary: this.diary0() }) });
+        }
+        const basic = { caseName: '', rows: [] };
+        this.setState({ empty: true, basic, diary: '', docs: [], saved: Object.assign({}, s.saved, { basic: this.cp(basic), diary: '' }) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

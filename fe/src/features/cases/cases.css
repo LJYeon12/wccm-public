@@ -1,0 +1,423 @@
+/* S-21과 S-31의 표와 등록 양식. 부품은 디자인 시스템 클래스를 함께 씁니다. */
+
+/* S-32 머리말, 탭과 저장 영역 */
+.case-detail {
+  min-height: calc(100vh - var(--size-top-nav));
+  background: var(--color-surface-1);
+}
+
+.case-detail > .page {
+  padding: var(--space-lg);
+}
+
+.case-detail .page-header {
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+
+.case-detail .page-header-inner {
+  max-width: var(--size-page-max);
+  margin-inline: auto;
+  padding: var(--space-md) var(--space-lg) 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.case-detail .crumbs {
+  display: flex;
+  gap: var(--space-xs);
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+
+.case-detail .meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxs) var(--space-lg);
+  margin: 0;
+}
+
+.case-detail .meta-list > div {
+  display: flex;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.case-detail .meta-list dt {
+  color: var(--color-ink-muted);
+  flex-shrink: 0;
+}
+
+.case-detail .meta-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-detail .page-header a:not(.case-detail-tab) {
+  color: var(--color-primary);
+}
+
+.case-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.case-detail-heading > div {
+  min-width: 0;
+}
+
+.case-detail-heading .page-header-actions {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.case-detail-title,
+.case-detail-section-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.case-detail-title h1 {
+  margin: 0;
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+  overflow-wrap: anywhere;
+}
+
+.case-detail-section-head {
+  margin-bottom: var(--space-md);
+}
+
+.case-detail-section-head .btn {
+  margin-inline-start: auto;
+}
+
+.case-detail-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-md);
+}
+
+.case-detail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--size-border) solid transparent;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+}
+
+.case-detail-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-semibold);
+}
+
+.case-detail-tab:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: calc(-1 * var(--size-focus));
+}
+
+.case-tab-dirty {
+  width: var(--space-xxs);
+  height: var(--space-xxs);
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.case-detail-name {
+  max-width: calc(var(--space-xxl) * 13 + var(--space-md));
+}
+
+.case-detail .case-diary,
+.case-progress-table :is(.select, .input, .textarea) {
+  width: 100%;
+}
+
+.case-progress-table .case-progress-group th {
+  color: var(--color-ink);
+  background: var(--color-surface-1);
+}
+
+.case-progress-table th:first-child {
+  width: calc(var(--space-xxl) * 1.5);
+}
+
+.case-progress-table th:nth-child(2) {
+  width: calc(var(--space-xxl) * 3);
+}
+
+.case-progress-table th:nth-child(3),
+.case-progress-table th:nth-child(4) {
+  width: calc(var(--space-xxl) * 4);
+}
+
+.case-progress-table th[scope='row'] {
+  font-weight: var(--font-weight-regular);
+}
+
+.case-progress-table .hint-inline {
+  display: block;
+}
+
+.case-progress-date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.case-progress-date .input {
+  min-width: 0;
+}
+
+.case-date-picker {
+  width: var(--space-xl);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.case-date-picker::-webkit-datetime-edit {
+  display: none;
+}
+
+.case-area-save {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-1);
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+
+.case-detail .case-form {
+  min-width: 0;
+}
+
+.case-detail .case-form-section {
+  min-width: 0;
+}
+
+.case-area-split,
+.case-detail .compare-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.case-area-split {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.case-area-mine,
+.case-area-conflict {
+  padding: var(--space-md);
+  border: var(--size-border) solid var(--color-hairline);
+}
+
+.case-area-mine {
+  margin: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+  background: var(--color-surface-1);
+}
+
+.case-area-conflict {
+  border-color: var(--color-error);
+}
+
+.case-detail pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: var(--color-surface-1);
+  padding: var(--space-md);
+}
+.patient-cases-grid .grid-row {
+  grid-template-columns:
+    minmax(0, 1fr) calc(var(--space-xxl) * 4 - var(--space-md))
+    repeat(2, calc(var(--space-xxl) * 2 + var(--space-xs)))
+    calc(var(--space-xxl) * 3 + var(--space-lg)) calc(var(--space-xxl) * 2 + var(--space-md));
+}
+
+.patient-cases-grid .grid-row > :last-child {
+  justify-self: end;
+}
+
+.case-progress {
+  display: grid;
+  gap: var(--space-xxs);
+  justify-items: start;
+}
+
+.case-lock {
+  width: var(--space-md);
+  height: var(--space-md);
+  vertical-align: middle;
+}
+
+.case-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-xxs) var(--space-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-1);
+}
+
+.case-facts dt {
+  color: var(--color-ink-muted);
+}
+
+.case-list > .data-table > .notice {
+  margin: 0 var(--space-md) var(--space-sm);
+}
+
+.case-facts dd,
+.case-create-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.case-create-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-xl);
+  margin: 0;
+}
+
+.case-create-meta div {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.case-create-meta dt {
+  color: var(--color-ink-muted);
+}
+
+.case-create-body > :is(.notice, .case-form) {
+  max-width: calc(var(--space-xxl) * 22 - var(--space-md));
+}
+
+.case-form {
+  background: var(--color-canvas);
+  border: var(--size-border) solid var(--color-hairline);
+}
+
+.case-form-section {
+  display: grid;
+  gap: var(--space-md) var(--space-xl);
+  padding: var(--space-lg);
+}
+
+.case-name-section {
+  grid-template-columns: minmax(0, calc(var(--space-xxl) * 5)) minmax(0, 1fr);
+}
+
+.case-form-section + .case-form-section {
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+
+.case-form-section > .table-state {
+  border: var(--size-border) solid var(--color-hairline);
+}
+
+.case-form-section h2 {
+  margin: 0;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.case-form-section p {
+  margin: var(--space-xxs) 0 0;
+}
+
+.case-name-field {
+  max-width: calc(var(--space-xxl) * 12 - var(--space-md));
+}
+
+.diagnosis-grid {
+  border: var(--size-border) solid var(--color-hairline);
+}
+
+.diagnosis-grid .grid-row {
+  grid-template-columns:
+    var(--space-xl) minmax(0, calc(var(--space-xxl) * 4 - var(--space-xs)))
+    minmax(0, calc(var(--space-xxl) * 4 + var(--space-xs))) minmax(0, 1fr)
+    calc(var(--space-xxl) + var(--space-lg));
+  align-items: start;
+}
+
+.diagnosis-grid .field :is(.select, .textarea) {
+  width: 100%;
+  font-size: var(--type-body-sm-size);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.diagnosis-grid .field .select {
+  padding-inline-end: var(--space-xl);
+  background-position: right var(--space-xs) center;
+  text-overflow: ellipsis;
+}
+
+.diagnosis-grid .textarea {
+  min-height: 0;
+  field-sizing: content;
+}
+
+.case-form :is(input, select, textarea, button, a) {
+  scroll-margin-bottom: calc(var(--space-xxl) * 2);
+}
+
+.case-form-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-1);
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+
+.patient-cases-grid ~ .table-note {
+  margin: 0;
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+
+@media (max-width: 960px) {
+  .case-name-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .patient-cases-grid .grid-row > [role='cell'] {
+    overflow-wrap: anywhere;
+  }
+
+  .patient-cases-grid .grid-row {
+    grid-template-columns:
+      minmax(0, 2.2fr) minmax(0, 1.55fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr)
+      auto;
+  }
+
+  .diagnosis-grid .grid-row {
+    grid-template-columns:
+      var(--space-lg) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr)
+      calc(var(--space-xxl) + var(--space-lg));
+  }
+}

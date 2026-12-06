@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-23 환자 정보 수정</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px}
+.wf input{font:inherit;padding:8px;border:1px solid #555;min-height:40px;background:#fff;color:#111;max-width:100%}
+.wf input:disabled{background:#eee;color:#555}
+.wf input.bad{border:2px solid #b3261e}
+.req{font-size:12px;font-weight:normal}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.note{font-size:12px;color:#7a4b00}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.cmp pre{white-space:pre-wrap;font:inherit;margin:0;border:1px solid #999;padding:8px;background:#fafafa}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>다음 저장 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">저장 실패</option>
+<option value="conflict">충돌 (다른 직원이 먼저 저장)</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+</select>
+</label>
+<label>미리 채우기
+<select value="{{preset}}" onChange="{{onPreset}}">
+<option value="saved">저장된 값 그대로</option>
+<option value="edited">주소를 고친 상태</option>
+<option value="dupRrn">다른 환자의 주민번호로 고친 상태</option>
+<option value="errs">필수 빈칸 상태</option>
+</select>
+</label>
+<label>불러오기
+<select value="{{load}}" onChange="{{onLoad}}">
+<option value="ok">정상</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-23 환자 정보 수정</b>
+<span>근거 기능 명세: FS-01-02, FS-01-03, FS-10-01, FS-10-02</span>
+<span>흐름: F-01</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="on" href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="sp"></span>
+<span>박지현 (직원)</span>
+<a href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<div style="max-width: 900px; padding: 16px; display: flex; flex-direction: column; gap: 14px" onKeyDown="{{enterKey}}">
+<div><a href="S21.dc.html" onClick="{{guard}}">← 박성호 환자 상세로 돌아가기</a></div>
+<h1 style="margin: 0; font-size: 20px">환자 정보 수정 — 박성호</h1>
+<span class="hint">여기서 고친 값은 환자 원본입니다. 이미 저장한 문서의 내용은 자동으로 바뀌지 않습니다.</span>
+
+<sc-if value="{{loadErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: U-20261011-1102</span><button type="button" class="btn sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status" style="flex-direction: column; align-items: flex-start">
+<span>저장했습니다. 환자 상세로 돌아갑니다.</span>
+<a class="btn pri" href="S21.dc.html">환자 상세로 이동</a>
+<span class="hint">시안 한계: 실제 화면은 저장 뒤 바로 환자 상세(S-21)로 이동합니다.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{formOn}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>저장하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: U-20261011-1110</span><button type="button" class="btn sm" onClick="{{save}}">다시 저장</button></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>저장 결과를 확인 중입니다. 확인이 끝날 때까지 다시 저장하지 마세요.</span><button type="button" class="btn sm" onClick="{{recheck}}">다시 확인</button></div></sc-if>
+<sc-if value="{{bnDup}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>다른 환자와 주민번호가 같습니다. 이번 수정 전체를 저장하지 않았습니다. 입력 내용은 유지되어 있습니다.</span><a class="btn sm" href="S21.dc.html">그 환자 보기</a></div></sc-if>
+<sc-if value="{{bnConflict}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert" style="flex-direction: column; align-items: stretch">
+<span>다른 직원이 먼저 저장했습니다. 최신 내용과 비교해 필요한 부분을 옮기세요. 내 입력은 이 화면에만 있습니다.</span>
+<div class="cmp">
+<div><b>내 입력</b><pre>{{mineText}}</pre></div>
+<div><b>최신 저장값</b> <span class="hint">정하은 · 2026-10-11 10:21:40</span><pre>{{latestText}}</pre></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn pri" onClick="{{loadLatest}}">최신 내용 불러오기</button><button type="button" class="btn" onClick="{{closeCmp}}">비교 닫기</button></div>
+</div>
+</sc-if>
+<sc-if value="{{bnConflictMin}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>다른 직원이 먼저 저장해 지금 입력으로는 저장할 수 없습니다. 최신 내용을 불러온 뒤 저장하세요.</span><button type="button" class="btn sm" onClick="{{openCmp}}">비교 다시 보기</button></div></sc-if>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status" style="flex-direction: column; align-items: stretch"><span>최신 내용을 불러왔습니다. 아래 내 입력에서 필요한 부분을 직접 옮긴 뒤 저장하세요.</span><pre style="white-space: pre-wrap; font: inherit; margin: 0; border: 1px solid #999; padding: 8px; background: #fafafa">{{mineText}}</pre></div></sc-if>
+
+<div class="fld">
+<label for="f-nm">이름 <span class="req">(필수)</span></label>
+<input id="f-nm" class="{{c.name}}" value="{{v.name}}" onInput="{{on.name}}" disabled="{{busy}}">
+<span class="hint">{{n.name}} / 100자</span>
+<sc-if value="{{e.name}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.name}}</span></sc-if>
+</div>
+<fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<legend style="padding: 0 0 4px">연락처 <span class="req">(필수)</span></legend>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div class="fld" style="width: 110px"><label for="f-cc" class="hint">국가번호</label><input id="f-cc" value="{{v.cc}}" onInput="{{on.cc}}" disabled="{{busy}}"></div>
+<div class="fld" style="flex: 1 1 260px"><label for="f-ph" class="hint">전화번호</label><input id="f-ph" class="{{c.phone}}" value="{{v.phone}}" onInput="{{on.phone}}" disabled="{{busy}}"></div>
+</div>
+<sc-if value="{{e.phone}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.phone}}</span></sc-if>
+</fieldset>
+<div class="fld">
+<label for="f-ad">주소 <span class="req">(필수)</span></label>
+<input id="f-ad" class="{{c.addr}}" value="{{v.addr}}" onInput="{{on.addr}}" disabled="{{busy}}">
+<span class="hint">{{n.addr}} / 300자</span>
+<sc-if value="{{e.addr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.addr}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="f-jb">직업 <span class="req">(필수)</span></label>
+<input id="f-jb" class="{{c.job}}" value="{{v.job}}" onInput="{{on.job}}" disabled="{{busy}}">
+<span class="hint">{{n.job}} / 100자</span>
+<sc-if value="{{e.job}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.job}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="f-rr">주민번호 <span class="req">(필수)</span></label>
+<sc-if value="{{rrnMasked}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<input id="f-rr" value="{{rrnMask}}" readonly="{{true}}" aria-describedby="rr-h" style="max-width: 260px">
+<button type="button" class="btn sm" onClick="{{openRrn}}" disabled="{{busy}}">번호 수정</button>
+</div>
+<span id="rr-h" class="hint">주민번호는 가려져 있습니다. 고칠 때만 "번호 수정"을 눌러 전체 번호를 보세요. (제안)</span>
+</sc-if>
+<sc-if value="{{rrnOpen}}" hint-placeholder-val="{{false}}">
+<input id="f-rr" class="{{c.rrn}}" value="{{v.rrn}}" onInput="{{on.rrn}}" disabled="{{busy}}" style="max-width: 260px" autoFocus="{{true}}">
+<span class="hint">전체 번호를 보고 있습니다. 저장하거나 취소하면 다시 가려집니다.</span>
+</sc-if>
+<sc-if value="{{e.rrn}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.rrn}}</span></sc-if>
+</div>
+
+<div style="display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; border-top: 1px solid #999; padding-top: 12px">
+<button type="button" class="btn pri" onClick="{{save}}" disabled="{{lock}}">{{saveLabel}}</button>
+<a class="btn" href="S21.dc.html" onClick="{{cancel}}">취소</a>
+<sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><span class="note">저장하지 않은 수정이 있습니다.</span></sc-if>
+<span class="hint">취소하면 이번 수정을 버리고 마지막 저장값으로 돌아갑니다.</span>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{true}}">
+<h2 id="dlg-t">저장하지 않은 수정이 있습니다</h2>
+<p style="margin: 0">박성호 환자 정보에 저장하지 않은 수정이 있습니다. 저장하고 나갈까요?</p>
+<p class="hint" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 편집을 계속합니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" aria-label="닫기">X</button>
+<a class="btn" href="{{leaveHref}}">그냥 나가기</a>
+<button type="button" class="btn pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 저장 뒤 바로 이동합니다.</p>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}">머무르기</button><a class="btn pri" href="{{leaveHref}}" autoFocus="{{true}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 모든 직원이 같은 기능을 씁니다. 권한에 따라 달라지는 버튼이 없습니다.</li>
+<li><b>수정 화면의 주민번호 (제안, 2026-10-11 사용자 확인)</b> 처음에는 가린 채로 두고, "번호 수정"을 눌렀을 때만 전체 번호를 보여 주고 고칠 수 있습니다. 저장하거나 취소하면 다시 가립니다.</li>
+<li><b>고객 확인 질문: 권한 있는 직원</b> FS-01-02의 "권한 있는 직원"이 누구인지, 그리고 "번호 수정" 버튼을 누가 쓸 수 있는지 정해지지 않았습니다. S-21의 전체 번호 확인과 같은 질문입니다. 이번 시안은 모든 직원에게 버튼을 보입니다.</li>
+<li><b>마지막 저장자</b> FS-10-03과 IA에 따라 마지막 저장자와 시각은 환자 상세(S-21)에만 보이고, 이 화면에는 넣지 않았습니다.</li>
+<li><b>IA-Q05 충돌</b> S-32와 같은 방식입니다. 최신 내용을 불러오면 칸은 최신값이 되고 내 입력은 위에 남습니다.</li>
+<li><b>문구 제안</b> 주민번호 중복 차단과 결과 확인 문구는 명세에 정한 문구가 없어 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const saved = this.saved0();
+    this.state = { result: 'ok', preset: 'saved', load: 'ok', saved, v: Object.assign({}, saved), st: 'idle', tried: false, dup: false, mine: null, cmpOpen: true, dlg: null };
+  }
+  saved0() { return { name: '박성호', cc: '+82', phone: '010-4418-2075', addr: '경기도 성남시 중원구 둔촌대로 [번지 생략] 3층', job: '물류센터 상하차 작업원', rrn: '770925-1234567' }; }
+  latest() { return { name: '박성호', cc: '+82', phone: '010-4418-2075', addr: '경기도 광주시 오포읍 [번지 생략] 101동', job: '물류센터 상하차 작업원', rrn: '770925-1234567' }; }
+  text(v) { return '이름: ' + v.name + '\n연락처: ' + v.cc + ' ' + v.phone + '\n주소: ' + v.addr + '\n직업: ' + v.job + '\n주민번호: ' + v.rrn.replace(/[\s-]/g, '').slice(0, 7).replace(/^(\d{6})(\d)$/, '$1-$2') + '******'; }
+  errors(v) {
+    const e = {};
+    const len = (k, max, lab) => { const t = v[k].trim(); if (!t) e[k] = lab + ' 입력하세요.'; else if (t.length > max) e[k] = max + '자를 넘었습니다. ' + (t.length - max) + '자를 줄이세요.'; };
+    len('name', 100, '이름을'); len('addr', 300, '주소를'); len('job', 100, '직업을');
+    if (!v.phone.trim()) e.phone = '연락처를 입력하세요.';
+    if (!/^\d{13}$/.test(v.rrn.replace(/[\s-]/g, ''))) e.rrn = '주민번호 13자리를 입력하세요.';
+    return e;
+  }
+  renderVals() {
+    const s = this.state;
+    const v = s.v;
+    const busy = s.st === 'busy';
+    const dirty = JSON.stringify(v) !== JSON.stringify(s.saved);
+    const all = this.errors(v);
+    const e = {}; ['name', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { e[k] = s.tried ? (all[k] || '') : ''; });
+    if (s.dup) e.rrn = '다른 환자와 주민번호가 같습니다.';
+    const c = {}; Object.keys(e).forEach((k) => { c[k] = e[k] ? 'bad' : ''; });
+    const on = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { on[k] = (ev) => this.setState({ v: Object.assign({}, this.state.v, { [k]: ev.target.value }), dup: k === 'rrn' ? false : this.state.dup }); });
+    const doSave = (then) => {
+      const cur = this.state;
+      if (cur.st === 'busy' || cur.st === 'unknown' || cur.st === 'conflict') return;
+      if (Object.keys(this.errors(cur.v)).length) return this.setState({ tried: true });
+      if (cur.v.rrn.replace(/[\s-]/g, '') === '8503121234567') return this.setState({ tried: true, dup: true });
+      const merged = cur.st === 'merged';
+      this.setState({ st: 'busy', tried: true, mine: merged ? cur.mine : Object.assign({}, cur.v) });
+      setTimeout(() => {
+        const r = merged ? 'ok' : this.state.result;
+        if (r === 'ok') { this.setState({ st: then ? 'idle' : 'done', saved: Object.assign({}, this.state.v), rrnOpen: false }); if (then) then(); }
+        else this.setState({ st: r, cmpOpen: true });
+      }, 900);
+    };
+    const d = s.dlg || {};
+    return {
+      result: s.result, preset: s.preset, load: s.load,
+      loadErr: s.load === 'error', reload: () => this.setState({ load: 'ok' }),
+      done: s.st === 'done', formOn: s.st !== 'done' && s.load === 'ok',
+      v, e, c, on, n: { name: v.name.trim().length, addr: v.addr.trim().length, job: v.job.trim().length },
+      rrnOpen: !!s.rrnOpen || !!e.rrn, rrnMasked: !(s.rrnOpen || e.rrn),
+      rrnMask: v.rrn.replace(/[\s-]/g, '').slice(0, 6) + '-' + v.rrn.replace(/[\s-]/g, '').slice(6, 7) + '******',
+      openRrn: () => this.setState({ rrnOpen: true }),
+      busy, lock: busy || s.st === 'unknown' || s.st === 'conflict',
+      saveLabel: busy ? '저장 중…' : (s.st === 'fail' ? '다시 저장' : '저장'),
+      dirty: dirty && s.st !== 'done',
+      bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown', bnDup: s.dup,
+      bnConflict: s.st === 'conflict' && s.cmpOpen, bnConflictMin: s.st === 'conflict' && !s.cmpOpen, bnMerged: s.st === 'merged',
+      mineText: s.mine ? this.text(s.mine) : '', latestText: this.text(this.latest()),
+      loadLatest: () => { const L = this.latest(); this.setState({ v: Object.assign({}, L), saved: Object.assign({}, L), st: 'merged' }); },
+      closeCmp: () => this.setState({ cmpOpen: false }), openCmp: () => this.setState({ cmpOpen: true }),
+      recheck: () => this.setState({ st: 'done', saved: Object.assign({}, s.v) }),
+      save: () => doSave(),
+      enterKey: (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') doSave(); },
+      cancel: () => this.setState({ v: Object.assign({}, s.saved), rrnOpen: false }),
+      guard: (ev) => { if (dirty && s.st !== 'done') { ev.preventDefault(); this.setState({ dlg: { type: 'leave', href: ev.currentTarget.getAttribute('href') } }); } },
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dNav: d.type === 'nav', leaveHref: d.href || '',
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (ev) => { if (ev.key === 'Escape') this.setState({ dlg: null }); },
+      leaveSave: () => { const href = d.href; this.setState({ dlg: null }); doSave(() => this.setState({ dlg: { type: 'nav', href } })); },
+      onResult: (ev) => this.setState({ result: ev.target.value }),
+      onLoad: (ev) => this.setState({ load: ev.target.value }),
+      onPreset: (ev) => {
+        const k = ev.target.value; const b = this.saved0();
+        const map = { saved: b, edited: Object.assign({}, b, { addr: '경기도 성남시 수정구 [번지 생략] 5층' }), dupRrn: Object.assign({}, b, { rrn: '850312-1234567' }), errs: Object.assign({}, b, { name: ' ', job: '' }) };
+        this.setState({ preset: k, saved: b, v: map[k], st: 'idle', tried: k === 'errs', dup: false, rrnOpen: k === 'dupRrn' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

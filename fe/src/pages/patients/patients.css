@@ -1,0 +1,495 @@
+/* S-20 환자 찾기(S20.dc.html:16-28)와 S-21 환자 상세(S21.dc.html:22-40) 배치.
+   공통 틀(app.css)을 건드리지 않도록 모든 규칙을 .patient-page-root 범위 안으로 좁히고 토큰만 씁니다(FR-UI-02, R8). */
+.patient-page-root {
+  min-height: calc(100vh - var(--size-top-nav));
+  background: var(--color-surface-1);
+}
+.patient-page-root > .page {
+  padding: var(--space-lg);
+}
+.patient-page-root .t-card-title {
+  margin: 0;
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+  overflow-wrap: anywhere;
+}
+.patient-page-root .page-header {
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+.patient-page-root .page-header-inner {
+  max-width: var(--size-page-max);
+  margin-inline: auto;
+  padding: var(--space-md) var(--space-lg) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.patient-page-root .page-header-inner:not(:has(.tabs-header)) {
+  padding-bottom: var(--space-lg);
+}
+.patient-page-root .page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+}
+.patient-page-root .page-header-main {
+  /* ui.css:223 — 480px에서 줄바꿈 기준 유지 */
+  flex: 1 1 calc(var(--space-xxl) * 10);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.patient-page-root .page-header-actions {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xxs);
+  max-width: calc(var(--space-xxl) * 8 + var(--space-xl));
+  text-align: right;
+}
+.patient-page-root .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: var(--type-caption-track);
+  color: var(--color-ink-muted);
+}
+.patient-page-root .crumbs a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.patient-page-root .crumbs a:hover {
+  text-decoration: underline;
+}
+.patient-page-root .crumbs a:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: var(--size-border);
+}
+.patient-page-root .data-table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xxs) var(--space-sm);
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+.patient-page-root .data-table-bar .progress-text {
+  margin-left: auto;
+}
+.patient-page-root .bar-end {
+  margin-left: auto;
+  align-self: center;
+}
+.patient-page-root .data-table .table-state {
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+.patient-page-root .data-table .grid-body.is-stale .grid-row:not(.grid-head),
+.patient-page-root .data-table .grid-body.is-stale .grid-row:not(.grid-head) [role='cell'],
+.patient-page-root .data-table .grid-body.is-stale .grid-row:not(.grid-head) a {
+  color: var(--color-ink-muted);
+}
+.patient-page-root .grid-row.is-selected {
+  background: var(--color-surface-1);
+  box-shadow: inset var(--size-focus) 0 0 var(--color-primary);
+}
+.patient-page-root .is-num {
+  text-align: right;
+}
+.patient-page-root .cell-wrap {
+  overflow-wrap: anywhere;
+}
+.patient-page-root .cell-muted {
+  color: var(--color-ink-muted);
+}
+.patient-page-root .save-info {
+  color: var(--color-ink-muted);
+}
+.patient-page-root .t-caption.save-info {
+  display: block;
+}
+.patient-page-root .search-single {
+  max-width: calc(var(--space-xxl) * 13 + var(--space-md));
+}
+.patient-page-root .search-single .input-group .btn {
+  min-width: calc(var(--space-xxl) * 2);
+}
+
+/* S20.dc.html:21 — 제목 한 줄을 고정하고 아래에 검색 줄을 둡니다 */
+.find-header .page-header-inner > .page-header-main {
+  flex: 0 0 auto;
+}
+/* S20.dc.html:19-20, 22-23 — 검색과 새 환자 등록을 한 줄에, 결과 표와 같은 폭(960px) */
+.find-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm) var(--space-md);
+  max-width: calc(var(--space-xxl) * 20);
+}
+.find-row .search-single {
+  flex: 1 1 calc(var(--space-xxl) * 10);
+  max-width: calc(var(--space-xl) * 20);
+}
+.find-new {
+  margin-left: auto;
+  margin-top: calc(var(--type-body-sm-size) * var(--type-body-sm-line) + var(--space-xxs));
+}
+.find-page .data-table {
+  max-width: calc(var(--space-xxl) * 20);
+}
+/* 2026-11-28 사용자 지시(ROOT8.7.2.4.13): 제목, 찾기 줄, 결과 표(960px) 묶음을 창 가운데에 둡니다.
+   머리와 본문의 폭을 960px + 좌우 여백으로 맞춰 시작선을 같게 합니다. */
+.patient-page-root .find-header .page-header-inner,
+.patient-page-root:has(> .find-header) > .page {
+  max-width: calc(var(--space-xxl) * 20 + var(--space-lg) * 2);
+}
+/* S20.dc.html:16 — 결과 표 열: 이름, 연락처, 주민번호, 진행 중 사건(104px), 최근 사건(112px) */
+.find-cols {
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    calc(var(--space-xl) * 3 + var(--space-xs))
+    calc(var(--space-xxl) * 2 + var(--space-md));
+}
+.find-page .cell-none {
+  color: var(--color-ink-muted);
+}
+.find-page .before-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-top: var(--size-border) solid var(--color-hairline);
+  color: var(--color-ink-muted);
+}
+.find-page .before-state svg {
+  width: var(--space-md);
+  height: var(--space-md);
+  fill: currentColor;
+  flex: 0 0 auto;
+}
+.find-page .grid-body.is-stale .hit {
+  background: transparent;
+  font-weight: inherit;
+}
+.find-page .grid-body.is-stale a {
+  cursor: progress;
+}
+/* S21.dc.html:22-28, 40 — 환자 정보 한곳: 이름 아래 네 항목(168px 168px 2fr 1fr, 최대 폭 1040px) */
+.pt-info {
+  display: grid;
+  grid-template-columns:
+    calc(var(--space-xxl) * 3 + var(--space-lg))
+    calc(var(--space-xxl) * 3 + var(--space-lg))
+    minmax(0, 2fr)
+    minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-lg);
+  margin: var(--space-xs) 0 0;
+  max-width: calc(var(--space-xl) * 32 + var(--space-md));
+}
+.pt-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+.pt-info dt {
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.pt-info dd {
+  margin: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.pt-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* S21.dc.html:40 — CSS @media 조건에는 var()를 쓸 수 없어 시안 기준 폭(960px)을 유지합니다. */
+@media (max-width: 960px) {
+  .pt-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* S-22 환자 등록·S-23 환자 정보 수정 입력 양식(ui.css:357-373, 545, 603-605, 631-640, 660-665, 690-693).
+   전역 CSS를 바꾸지 않고 .patient-page-root 범위 안에서 토큰만 씁니다(FR-UI-02). */
+.patient-page-root .page-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.patient-page-root .form-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+/* role="status"(sr-only)를 항상 DOM에 살려 두되, 보이는 notice가 없을 때는 flex 간격을 상쇄합니다(FR-UI-12). */
+.patient-page-root .form-notices:not(:has(.notice)) {
+  margin-bottom: calc(var(--space-md) * -1);
+}
+/* 880px = 48px * 18 + 16px */
+.patient-page-root .patient-notices,
+.patient-page-root .patient-form {
+  max-width: calc(var(--space-xxl) * 18 + var(--space-md));
+}
+.patient-page-root .form-sheet {
+  background: var(--color-canvas);
+  border: var(--size-border) solid var(--color-hairline);
+}
+.patient-page-root .patient-form .form-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+.patient-page-root .patient-form .form-sec:first-child {
+  border-top: 0;
+}
+.patient-page-root .patient-form .form-sec-head {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xxs) var(--space-sm);
+}
+.patient-page-root .patient-form .form-sec-head h2 {
+  margin: 0;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-semibold);
+}
+.patient-page-root .patient-form .form-sec-head p {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+}
+.patient-page-root .patient-form .form-sec-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md) var(--space-lg);
+  align-items: start;
+  min-width: 0;
+}
+.patient-page-root .patient-form .form-sec-body > .field-span {
+  grid-column: 1 / -1;
+}
+.patient-page-root .patient-form .form-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+.patient-page-root .patient-form .form-fieldset > legend {
+  padding: 0 0 var(--space-xxs);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+}
+/* 112px = 48px * 2 + 16px */
+.patient-page-root .patient-form .form-pair {
+  display: grid;
+  grid-template-columns: calc(var(--space-xxl) * 2 + var(--space-md)) minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+/* 검토 R9: z-index 토큰이 없어 숫자를 두지 않습니다. 붙박이 줄은 위치가 정해진 요소라 앞에 오는 일반 칸보다
+   늘 위에 그려집니다(양식 안에 다른 위치 지정 요소는 화면에 보이지 않는 sr-only뿐입니다). */
+.patient-page-root .patient-form .form-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-1);
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+.patient-page-root .patient-form .form-foot .btn-row {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-xs);
+}
+.patient-page-root .patient-form .rrn-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.patient-page-root .patient-form .rrn-row > .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.patient-page-root .patient-form .rrn-row > .btn {
+  flex: 0 0 auto;
+}
+.patient-page-root .patient-form .rrn-input {
+  font-variant-numeric: tabular-nums;
+}
+.patient-page-root .patient-form .rrn-readback {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.patient-page-root .patient-form .rrn-readback b,
+.patient-page-root .patient-form .pre-note .pre-act b,
+.patient-page-root .patient-notices b {
+  font-weight: var(--font-weight-semibold);
+}
+.patient-page-root .patient-form .notice-compact {
+  padding: var(--space-xs) var(--space-sm);
+  gap: var(--space-xs);
+  font-size: var(--type-body-sm-size);
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.patient-page-root .patient-form .notice.pre-note {
+  margin-top: var(--space-xs);
+}
+.patient-page-root .patient-form .notice.pre-note > span:first-of-type:not(.notice-mark),
+.patient-page-root .patient-form .notice.pre-note > span:last-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.patient-page-root .patient-form .notice.pre-note .pre-act {
+  display: inline-block;
+  white-space: nowrap;
+}
+.patient-page-root .patient-form .notice.pre-note a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.patient-page-root .patient-form .notice.pre-note a:hover {
+  color: var(--color-blue-60);
+  text-decoration: underline;
+}
+.patient-page-root .patient-form .notice.pre-note a:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: var(--size-border);
+}
+.patient-page-root .patient-notices .notice[tabindex='-1']:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: var(--size-focus);
+}
+.patient-page-root .patient-notices .notice[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+/* ui.css:613 — 붙박이 등록 버튼 줄이 키보드로 옮긴 칸을 가리지 않게 여유를 둡니다.
+   붙박이 줄이 있는 입력 양식에만 둡니다(검토 R9, S-20·S-21에는 걸지 않음). */
+.patient-page-root .patient-form :is(input, select, textarea, button, a):focus {
+  scroll-margin-bottom: calc(var(--space-xxl) * 2);
+}
+
+/* S-23 시안. 충돌을 해결할 때만 폼 옆에 내 입력을 표시합니다. */
+.patient-edit-layout.has-mine {
+  display: grid;
+  grid-template-columns:
+    minmax(0, calc(var(--space-xxl) * 18 + var(--space-md)))
+    minmax(calc(var(--space-xxl) * 5), calc(var(--space-xxl) * 6 + var(--space-xl)));
+  align-items: start;
+  gap: var(--space-md);
+}
+.patient-edit-layout .patient-form {
+  min-width: 0;
+}
+.patient-edit-layout .field-count {
+  white-space: nowrap;
+}
+.patient-edit-layout .rrn-input[readonly] {
+  background-color: var(--color-surface-1);
+  border-bottom-color: var(--color-ink-subtle);
+}
+.patient-edit-mine,
+.patient-edit-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-1);
+  border: var(--size-border) solid var(--color-hairline);
+  overflow-wrap: anywhere;
+}
+.patient-edit-result {
+  align-items: start;
+  max-width: calc(var(--space-xxl) * 13 + var(--space-md));
+  background: var(--color-canvas);
+  padding: var(--space-lg);
+  gap: var(--space-sm);
+}
+.patient-edit-mine h2 {
+  margin: 0;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-semibold);
+}
+.patient-edit-result h2 {
+  margin: 0;
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+}
+.patient-edit-conflict.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-sm);
+  overflow-wrap: anywhere;
+}
+.patient-edit-conflict > :not(.notice-mark) {
+  grid-column: 2;
+}
+.patient-edit-conflict > .btn {
+  justify-self: start;
+}
+.patient-edit-conflict h2 {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.patient-edit-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+.patient-edit-conflict-actions .field-help {
+  flex: 1 1 calc(var(--space-xxl) * 5);
+}
+.patient-edit-mine p,
+.patient-edit-result p,
+.patient-edit-conflict p {
+  margin: 0;
+}
+.patient-edit-conflict table {
+  table-layout: fixed;
+  width: 100%;
+}
+.patient-edit-conflict th:first-child {
+  width: calc(var(--space-xxl) * 3);
+}
+/* ui.css 771·773행: 내 입력 열은 스크롤해도 보이게 붙여 두고, "읽기 전용"은 작은 회색 글자입니다. */
+.patient-edit-mine {
+  position: sticky;
+  top: var(--space-md);
+}
+.patient-edit-mine-ro {
+  margin-left: var(--space-xxs);
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--font-weight-regular);
+}

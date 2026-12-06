@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DB 설계 ERD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+  body { margin: 0; background: #ffffff; color: #161616; font-family: "IBM Plex Sans", "IBM Plex Sans KR", "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.5; letter-spacing: 0.16px; }
+  header { padding: 24px 32px; border-bottom: 1px solid #e0e0e0; }
+  h1 { font-size: 32px; font-weight: 400; margin: 0 0 8px; }
+  p.meta { font-size: 14px; color: #525252; margin: 0; }
+  nav { display: flex; border-bottom: 1px solid #e0e0e0; padding: 0 32px; }
+  nav button { background: #ffffff; border: 0; border-bottom: 2px solid transparent; padding: 16px 20px; font: inherit; font-size: 14px; color: #525252; cursor: pointer; }
+  nav button[aria-selected="true"] { color: #161616; font-weight: 600; border-bottom-color: #0f62fe; }
+  nav button:focus-visible { outline: 2px solid #0f62fe; outline-offset: -2px; }
+  section { display: none; padding: 24px 32px 48px; }
+  section.on { display: block; }
+  h2 { font-size: 24px; font-weight: 400; margin: 0 0 8px; }
+  section > p { font-size: 14px; color: #525252; margin: 0 0 16px; max-width: 900px; }
+  .box { border: 1px solid #e0e0e0; padding: 16px; overflow: auto; background: #ffffff; }
+  .zoom { margin-bottom: 12px; font-size: 14px; }
+  .zoom button { background: #ffffff; border: 1px solid #0f62fe; color: #0f62fe; padding: 6px 12px; font: inherit; cursor: pointer; margin-right: 4px; }
+  .mermaid svg { max-width: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DB 설계 ERD</h1>
+  <p class="meta">설계 초안입니다. 구현 허가나 고객 승인이 아닙니다. 원본은 같은 폴더의 01~04 문서입니다. 열은 핵심만 적었습니다. 공통 저장 기록 열(처음 만든 계정과 시각, 마지막 저장 계정과 이름, 마지막 저장 시각)은 생략했습니다.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-t="a">계정과 로그인</button>
+  <button role="tab" aria-selected="false" data-t="b">환자와 사건</button>
+  <button role="tab" aria-selected="false" data-t="c">양식과 문서</button>
+  <button role="tab" aria-selected="false" data-t="d">전체 (모든 열)</button>
+</nav>
+
+<section id="a" class="on">
+  <h2>계정과 로그인</h2>
+  <p>직원 계정 하나에 로그인 세션 여러 개, 진행 중인 이메일 인증 하나, 비밀번호 찾기 링크 여러 개, 인증 메일 발송 기록 여러 개가 딸립니다. 최초 설정 기록은 한 행만 들어갑니다. 로그인 시도 기록은 없는 이름도 세므로 계정과 연결하지 않습니다(2026-11-05 인증·권한 설계에서 추가).</p>
+  <div class="zoom"><button data-z="-">작게</button><button data-z="+">크게</button></div>
+  <div class="box"><pre class="mermaid">
+erDiagram
+  installation |o--|| staff_accounts : "최초 관리자"
+  staff_accounts ||--o{ sessions : "로그인"
+  staff_accounts ||--o| email_verifications : "이메일 인증"
+  staff_accounts ||--o{ password_reset_tokens : "비밀번호 찾기"
+  staff_accounts ||--o{ auth_mail_sends : "인증 메일 발송"
+  installation {
+    bool id PK "항상 참, 한 행만"
+    timestamptz initialized_at
+    uuid first_admin_id FK
+  }
+  staff_accounts {
+    uuid id PK
+    text base_name "1~50자"
+    text login_name UK "구분 이름, 예 홍길동(1)"
+    text password_hash
+    bool must_change_password
+    text role "staff 또는 admin"
+    text status "active 또는 suspended"
+    text recovery_email "인증 마친 주소만"
+    timestamptz recovery_email_verified_at
+    timestamptz password_changed_at
+  }
+  sessions {
+    uuid id PK
+    bytea token_hash UK
+    uuid account_id FK
+    timestamptz last_seen_at "미사용 30분"
+    timestamptz expires_at "최대 12시간"
+    timestamptz password_verified_at "최근 5분 확인"
+    timestamptz revoked_at
+    text revoke_reason
+  }
+  email_verifications {
+    uuid account_id PK
+    text email
+    bytea code_hash "6자리"
+    timestamptz sent_at "재발송 60초"
+    timestamptz expires_at "10분"
+    int attempt_count "최대 5"
+  }
+  password_reset_tokens {
+    uuid id PK
+    uuid account_id FK
+    bytea token_hash UK
+    timestamptz expires_at "15분"
+    timestamptz used_at
+    timestamptz replaced_at
+  }
+  auth_mail_sends {
+    uuid id PK
+    uuid account_id FK
+    text kind "인증번호, 링크, 변경 알림"
+    timestamptz sent_at
+  }
+  login_throttles {
+    text name_key PK "정리한 로그인 이름"
+    int failed_count
+    timestamptz locked_until
+    int lock_level "15분부터 두 배, 최대 24시간"
+    timestamptz updated_at
+  }
+  </pre></div>
+</section>
+
+<section id="b">
+  <h2>환자와 사건</h2>
+  <p>환자 하나에 사건 여러 개가 딸립니다. 사건마다 병명 행 여러 개, 진행정보 하나(10개 구간), 재해일지 하나가 있습니다. 사건 등록 때 진행정보, 10개 구간, 빈 재해일지를 함께 만듭니다. 버전 번호가 있는 곳이 저장 충돌을 따로 검사하는 단위입니다.</p>
+  <div class="zoom"><button data-z="-">작게</button><button data-z="+">크게</button></div>
+  <div class="box"><pre class="mermaid">
+erDiagram
+  patients ||--o{ cases : "환자의 사건"
+  staff_accounts ||--o{ cases : "사건 담당자"
+  cases ||--o{ case_diagnoses : "병명과 부위 행"
+  diagnosis_categories ||--o{ case_diagnoses : "하위 분류"
+  cases ||--|| case_progress : "진행정보"
+  case_progress ||--|{ case_stages : "10개 구간"
+  staff_accounts ||--o{ case_stages : "구간 담당자"
+  cases ||--|| disaster_logs : "재해일지"
+  patients {
+    uuid id PK
+    text name "1~100자"
+    text phone "국가번호 포함"
+    text phone_country "국가번호"
+    text phone_last4 "계산 열"
+    text address "1~300자"
+    text occupation "1~100자"
+    bytea rrn_ciphertext "암호문"
+    bytea rrn_hmac UK "중복 확인"
+    text rrn_head7 "가린 번호 표시"
+    text birth6 "계산 열"
+    int version "충돌 단위"
+  }
+  cases {
+    uuid id PK
+    uuid patient_id FK
+    text name "0~100자"
+    text status "in_progress 또는 completed"
+    uuid assignee_id FK
+    int basic_version "기본정보 충돌 단위"
+    timestamptz last_changed_at "마지막 변경일"
+  }
+  case_diagnoses {
+    uuid id PK
+    uuid case_id FK
+    int position "추가 순서"
+    text major_code "injury disease other"
+    text sub_code
+    text free_text "0~50자"
+  }
+  diagnosis_categories {
+    text major_code PK
+    text code PK
+    text label
+    int sort_order
+  }
+  case_progress {
+    uuid case_id PK
+    int version "진행정보 충돌 단위"
+  }
+  case_stages {
+    uuid case_id PK
+    text stage_code PK "10개 값"
+    bool is_done
+    date done_date
+    uuid stage_assignee_id FK
+    text note "기타 세 구간만, 50 50 200자"
+  }
+  disaster_logs {
+    uuid case_id PK
+    text body "0~1000자"
+    int version "재해일지 충돌 단위"
+  }
+  staff_accounts {
+    uuid id PK
+    text login_name
+  }
+  </pre></div>
+</section>
+
+<section id="c">
+  <h2>양식과 문서</h2>
+  <p>양식의 칸 설정은 판으로 굳힙니다. 적용한 판은 고치지 않습니다. 작성 작업과 문서는 시작할 때의 판을 가리켜서, 나중에 설정이 바뀌어도 당시 설정을 씁니다. 아래 오른쪽 세 표는 다른 표와 연결선 없이 모든 저장이 함께 씁니다.</p>
+  <div class="zoom"><button data-z="-">작게</button><button data-z="+">크게</button></div>
+  <div class="box"><pre class="mermaid">
+erDiagram
+  form_groups ||--o{ forms : "양식 그룹"
+  forms ||--o{ form_revisions : "설정 판"
+  form_revisions ||--o{ form_fields : "칸 설정"
+  common_items ||--o{ form_fields : "공통 항목 연결"
+  cases ||--o{ document_jobs : "작성 작업"
+  document_jobs ||--|{ document_job_forms : "고른 양식"
+  form_revisions ||--o{ document_job_forms : "시작 때의 판"
+  document_jobs ||--o{ document_job_items : "시작 때 공통 항목"
+  common_items ||--o{ document_job_items : ""
+  cases ||--o{ documents : "작성 문서"
+  form_revisions ||--o{ documents : "문서가 쓴 판"
+  documents ||--o{ document_common_values : "저장 당시 공통값"
+  cases ||--o| case_last_common_values : "지난 공통 입력값"
+  case_last_common_values ||--o{ case_last_common_value_items : "항목별 값"
+  forms {
+    uuid id PK
+    text name "1~20자"
+    int group_code FK
+    text edition_label "1~30자"
+    text file_key "바꾸지 않음"
+    text file_format "hwp 또는 hwpx"
+    bytea file_sha256
+    int page_count
+    bool is_suspended
+    uuid applied_revision_id "적용 중인 판"
+    uuid draft_revision_id "고치는 중인 판"
+    timestamptz deleted_at "삭제 표시"
+  }
+  form_revisions {
+    uuid id PK
+    uuid form_id FK
+    int revision_no
+    timestamptz applied_at "있으면 고치지 않음"
+    timestamptz check_preview_at
+    timestamptz check_hwp_at
+    timestamptz check_pdf_at
+    timestamptz check_print_at
+    int version
+  }
+  form_fields {
+    uuid revision_id PK
+    text field_ref PK "칸 위치"
+    text field_label "칸 이름"
+    int page_no
+    text mode "value fixed check manual"
+    text source_key "값의 출처"
+    uuid common_item_id FK
+    text fixed_text
+    bool default_checked
+  }
+  common_item_list {
+    int id PK "항상 1"
+    int version "목록 충돌 단위"
+  }
+  common_items {
+    uuid id PK
+    text kind "text 또는 date"
+    text name "1~10자"
+    int sort_order
+    timestamptz deleted_at "삭제 표시"
+  }
+  document_jobs {
+    uuid id PK
+    uuid case_id FK
+    uuid session_id FK
+    uuid started_by FK
+    timestamptz started_at
+  }
+  documents {
+    uuid id PK
+    uuid case_id FK
+    uuid form_revision_id FK "바꾸지 않음"
+    uuid created_job_id "작업 지우면 비움"
+    text name "1~30자"
+    text name_key UK "사건 안 중복 금지"
+    text author_value "문서 담당자"
+    date write_date "작성 날짜"
+    text file_key
+    bytea file_sha256
+    int version "문서 충돌 단위"
+  }
+  document_common_values {
+    uuid document_id PK
+    uuid common_item_id PK
+    text item_name "당시 이름"
+    text value "0~100자"
+  }
+  case_last_common_values {
+    uuid case_id PK
+    uuid job_id "작업 지우면 비움"
+    text saved_by_name
+    timestamptz saved_at
+  }
+  save_requests {
+    uuid request_id PK "트랜잭션 맨 앞"
+    uuid account_id
+    text kind
+    json result
+  }
+  released_files {
+    text file_key PK "트리거가 넣음"
+    timestamptz released_at "8일 뒤 지움"
+  }
+  deleted_ids {
+    uuid id PK "지운 문서 번호"
+    timestamptz deleted_at "12시간 기억"
+  }
+  </pre></div>
+</section>
+
+<section id="d">
+  <h2>전체 (모든 열)</h2>
+  <p>표 29개의 모든 열과 연결입니다. 영역 탭에서 생략한 공통 저장 기록 열(created_by, created_at, last_saved_by, last_saved_by_name, last_saved_at)도 넣었습니다. 저장 요청 기록, 놓은 파일 기록, 지운 번호 기록, 로그인 시도 기록은 연결선 없이 따로 놓입니다. 크게, 작게 버튼과 스크롤로 보세요.</p>
+  <div class="zoom"><button data-z="-">작게</button><button data-z="+">크게</button></div>
+  <div class="box"><pre class="mermaid">
+erDiagram
+  installation |o--|| staff_accounts : ""
+  staff_accounts ||--o{ sessions : ""
+  staff_accounts ||--o| email_verifications : ""
+  staff_accounts ||--o{ password_reset_tokens : ""
+  staff_accounts ||--o{ auth_mail_sends : ""
+  patients ||--o{ cases : ""
+  staff_accounts ||--o{ cases : "담당"
+  cases ||--o{ case_diagnoses : ""
+  diagnosis_categories ||--o{ case_diagnoses : ""
+  cases ||--|| case_progress : ""
+  case_progress ||--|{ case_stages : ""
+  staff_accounts ||--o{ case_stages : "구간 담당"
+  cases ||--|| disaster_logs : ""
+  form_groups ||--o{ forms : ""
+  forms ||--o{ form_revisions : ""
+  form_revisions ||--o{ form_fields : ""
+  common_items ||--o{ form_fields : ""
+  cases ||--o{ document_jobs : ""
+  sessions ||--o{ document_jobs : ""
+  document_jobs ||--|{ document_job_forms : ""
+  form_revisions ||--o{ document_job_forms : ""
+  document_jobs ||--o{ document_job_items : ""
+  common_items ||--o{ document_job_items : ""
+  cases ||--o{ documents : ""
+  form_revisions ||--o{ documents : ""
+  documents ||--o{ document_common_values : ""
+  common_items ||--o{ document_common_values : ""
+  cases ||--o| case_last_common_values : ""
+  case_last_common_values ||--o{ case_last_common_value_items : ""
+  common_items ||--o{ case_last_common_value_items : ""
+  installation {
+    bool id PK "항상 참, 한 행만"
+    timestamptz initialized_at
+    uuid first_admin_id FK
+  }
+  staff_accounts {
+    uuid id PK
+    text base_name "1~50자"
+    text login_name UK "구분 이름"
+    text password_hash "숫자 4~10자의 해시"
+    bool must_change_password
+    text role "staff, admin"
+    text status "active, suspended"
+    text recovery_email "인증 마친 주소"
+    timestamptz recovery_email_verified_at
+    timestamptz password_changed_at
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  sessions {
+    uuid id PK
+    bytea token_hash UK "쿠키 값의 해시"
+    uuid account_id FK
+    timestamptz created_at
+    timestamptz last_seen_at "미사용 30분"
+    timestamptz expires_at "최대 12시간"
+    timestamptz password_verified_at "최근 5분 확인"
+    timestamptz revoked_at
+    text revoke_reason "종료 사유"
+  }
+  email_verifications {
+    uuid account_id PK, FK "계정당 하나"
+    text email "새 주소"
+    bytea code_hash "6자리"
+    timestamptz sent_at "재발송 60초"
+    timestamptz expires_at "10분"
+    int attempt_count "0~5"
+  }
+  password_reset_tokens {
+    uuid id PK
+    uuid account_id FK
+    bytea token_hash UK
+    timestamptz created_at
+    timestamptz expires_at "15분"
+    timestamptz used_at "한 번만"
+    timestamptz replaced_at "새 링크로 무효"
+  }
+  auth_mail_sends {
+    uuid id PK
+    uuid account_id FK
+    text kind "verification_code, reset_link, email_changed_notice"
+    timestamptz sent_at
+  }
+  login_throttles {
+    text name_key PK "정리한 로그인 이름"
+    int failed_count
+    timestamptz locked_until
+    int lock_level
+    timestamptz updated_at
+  }
+  patients {
+    uuid id PK
+    text name "1~100자"
+    text phone "국가번호 포함, 16자 이하"
+    text phone_country "국가번호, 예 +82"
+    text phone_last4 "계산 열"
+    text address "1~300자"
+    text occupation "1~100자"
+    bytea rrn_ciphertext "암호문"
+    bytea rrn_hmac UK "중복 확인"
+    text rrn_head7 "앞 7자리"
+    text birth6 "계산 열"
+    text name_compact "공백 뺀 이름, 계산 열"
+    int version "충돌 단위"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  cases {
+    uuid id PK
+    uuid patient_id FK "바꾸지 않음"
+    text name "0~100자"
+    text status "in_progress, completed"
+    timestamptz status_changed_at
+    uuid status_changed_by FK
+    uuid assignee_id FK "사건 담당자"
+    timestamptz assignee_changed_at
+    uuid assignee_changed_by FK
+    int basic_version "기본정보 충돌 단위"
+    timestamptz last_changed_at "마지막 변경일"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  case_diagnoses {
+    uuid id PK
+    uuid case_id FK "함께 지움"
+    int position "추가 순서"
+    text major_code "injury, disease, other"
+    text sub_code FK "하위 분류"
+    text free_text "0~50자"
+    text free_text_compact "공백 뺀 값, 계산 열"
+  }
+  diagnosis_categories {
+    text major_code PK "injury, disease"
+    text code PK
+    text label "화면 이름"
+    int sort_order
+  }
+  case_progress {
+    uuid case_id PK, FK "함께 지움"
+    int version "진행정보 충돌 단위"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  case_stages {
+    uuid case_id PK, FK "함께 지움"
+    text stage_code PK "10개 값"
+    bool is_done
+    date done_date "미완료면 없음"
+    uuid stage_assignee_id FK "구간 담당자"
+    text note "기타 구간만, 50 50 200자"
+  }
+  disaster_logs {
+    uuid case_id PK, FK "함께 지움"
+    text body "0~1000자"
+    int version "재해일지 충돌 단위"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  form_groups {
+    int code PK "1~8"
+    text label
+    int sort_order
+  }
+  forms {
+    uuid id PK
+    text name "1~20자"
+    int group_code FK
+    text edition_label "1~30자"
+    text file_key "바꾸지 않음"
+    text file_format "hwp, hwpx"
+    int file_size "한도는 설정값"
+    bytea file_sha256 "중복 확인"
+    int page_count
+    bool is_suspended
+    uuid applied_revision_id FK "적용 중인 판"
+    uuid draft_revision_id FK "고치는 중인 판"
+    timestamptz deleted_at "삭제 표시"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  form_revisions {
+    uuid id PK
+    uuid form_id FK
+    int revision_no
+    timestamptz applied_at "있으면 고치지 않음"
+    uuid applied_by FK
+    timestamptz check_preview_at "미리보기 대조"
+    timestamptz check_hwp_at "HWP 대조"
+    timestamptz check_pdf_at "PDF 대조"
+    timestamptz check_print_at "인쇄 대조"
+    int version "설정 충돌"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  form_fields {
+    uuid revision_id PK, FK
+    text field_ref PK "칸 위치"
+    text field_label "칸 이름"
+    int page_no
+    int sort_order
+    text mode "value, fixed, check, manual"
+    text source_key "값의 출처"
+    uuid common_item_id FK
+    text fixed_text
+    bool default_checked
+  }
+  common_item_list {
+    int id PK "항상 1"
+    int version "목록 충돌 단위"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  common_items {
+    uuid id PK
+    text kind "text, date"
+    text name "1~10자"
+    int sort_order
+    timestamptz deleted_at "삭제 표시"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  document_jobs {
+    uuid id PK "화면이 만듦"
+    uuid case_id FK "함께 지움"
+    uuid session_id FK
+    uuid started_by FK
+    timestamptz started_at
+  }
+  document_job_forms {
+    uuid job_id PK, FK
+    uuid form_id PK, FK
+    uuid revision_id FK "시작 때의 판"
+  }
+  document_job_items {
+    uuid job_id PK, FK
+    uuid common_item_id PK, FK
+    text name "시작 때 이름"
+    int sort_order "시작 때 순서"
+  }
+  documents {
+    uuid id PK "화면이 만듦"
+    uuid case_id FK "함께 지움"
+    uuid form_id FK
+    uuid form_revision_id FK "바꾸지 않음"
+    uuid created_job_id FK "작업 지우면 비움"
+    text name "1~30자"
+    text name_key UK "사건 안 중복 금지"
+    text author_value "문서 담당자"
+    date write_date "작성 날짜"
+    text file_key "지금 파일"
+    text file_format
+    int file_size
+    bytea file_sha256
+    int version "문서 충돌 단위"
+    uuid created_by FK "처음 만든 계정"
+    timestamptz created_at "처음 만든 시각"
+    uuid last_saved_by FK "마지막 저장 계정"
+    text last_saved_by_name "저장 당시 구분 이름"
+    timestamptz last_saved_at "초까지"
+  }
+  document_common_values {
+    uuid document_id PK, FK "함께 지움"
+    uuid common_item_id PK, FK
+    text item_name "당시 이름"
+    int sort_order
+    text value "0~100자"
+  }
+  case_last_common_values {
+    uuid case_id PK, FK "함께 지움"
+    uuid job_id FK "작업 지우면 비움"
+    uuid saved_by FK
+    text saved_by_name
+    timestamptz saved_at
+  }
+  case_last_common_value_items {
+    uuid case_id PK, FK
+    uuid common_item_id PK, FK
+    text value
+  }
+  save_requests {
+    uuid request_id PK "맨 앞에 넣음"
+    uuid account_id FK
+    text kind
+    uuid target_id
+    json result "처음 답"
+    timestamptz created_at
+  }
+  released_files {
+    text file_key PK "트리거가 넣음"
+    timestamptz released_at "8일 뒤 지움"
+    timestamptz deleted_from_storage_at
+  }
+  deleted_ids {
+    uuid id PK "지운 문서 번호"
+    timestamptz deleted_at "12시간 기억"
+  }
+  </pre></div>
+</section>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "base", er: { useMaxWidth: false },
+    themeVariables: { fontFamily: "IBM Plex Sans, IBM Plex Sans KR, sans-serif", fontSize: "14px",
+      primaryColor: "#f4f4f4", primaryBorderColor: "#8c8c8c", primaryTextColor: "#161616", lineColor: "#525252" } });
+  const scale = {};
+  async function render(id) {
+    const sec = document.getElementById(id);
+    const el = sec.querySelector(".mermaid");
+    if (!el.dataset.done) { await mermaid.run({ nodes: [el] }); el.dataset.done = "1"; scale[id] = 1; }
+  }
+  document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", async () => {
+    document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+    await render(b.dataset.t);
+  }));
+  document.querySelectorAll(".zoom button").forEach(b => b.addEventListener("click", () => {
+    const sec = b.closest("section"); const svg = sec.querySelector("svg"); if (!svg) return;
+    scale[sec.id] = Math.max(0.4, Math.min(3, (scale[sec.id] || 1) + (b.dataset.z === "+" ? 0.2 : -0.2)));
+    svg.style.transformOrigin = "0 0"; svg.style.transform = `scale(${scale[sec.id]})`;
+  }));
+  render("a");
+</script>
+</body>
+</html>

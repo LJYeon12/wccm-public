@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-03 관리자 복구 이메일 등록·인증</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-bottom:2px solid #111;padding:10px 16px}
+.top a{padding:6px 12px;color:#111}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld input{font:inherit;padding:8px;border:1px solid #555;min-height:40px}
+.fld input.bad{border:2px solid #b3261e}
+.fld input:disabled{background:#eee;color:#555}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.steps{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#555;margin:0;padding:0;list-style:none}
+.steps .on{color:#111;font-weight:bold;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>들어온 경로
+<select value="{{entry}}" onChange="{{onEntry}}">
+<option value="s00">최초 관리자 설정(S-00) 뒤</option>
+<option value="login">로그인·첫 비밀번호 변경 뒤</option>
+<option value="granted">사용 중 관리자 권한을 받음</option>
+</select>
+</label>
+<label>로그인 후 지난 시간
+<select value="{{elapsed}}" onChange="{{onElapsed}}">
+<option value="in5">5분 안</option>
+<option value="over5">5분 지남</option>
+</select>
+</label>
+<label>다음 발송 결과
+<select value="{{sendRes}}" onChange="{{onSendRes}}">
+<option value="ok">성공</option>
+<option value="fail">발송 실패</option>
+</select>
+</label>
+<label>인증번호 시간
+<select value="{{codeTime}}" onChange="{{onCodeTime}}">
+<option value="valid">10분 안</option>
+<option value="expired">10분 지남</option>
+</select>
+</label>
+<label>다시 보내기
+<select value="{{resend}}" onChange="{{onResend}}">
+<option value="wait">60초 대기 중</option>
+<option value="ready">보낼 수 있음</option>
+</select>
+</label>
+<span>시안의 비밀번호 2580, 인증번호 135790</span>
+</div>
+
+<div class="meta">
+<b>S-03 관리자 복구 이메일 등록·인증</b>
+<span>근거 기능 명세: FS-09-08 · 함께 반영: FS-09-01, FS-09-05</span>
+<span>흐름: F-00, F-08 · 업무 진입 전 화면</span>
+</div>
+
+<div class="app">
+<div class="top" aria-label="상단 영역">
+<b>산재 노무 관리</b>
+<span class="hint">업무 메뉴는 복구 이메일 인증을 마친 뒤 열립니다.</span>
+<span class="sp"></span>
+<span>이서준 (관리자)</span>
+<a href="Main.dc.html">로그아웃</a>
+</div>
+
+<div style="display: flex; justify-content: center; padding: 40px 16px 56px">
+<div style="width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px" onKeyDown="{{enterKey}}">
+<h1 style="margin: 0; font-size: 22px">복구 이메일 등록</h1>
+<sc-if value="{{granted}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status">관리자 권한을 받았습니다. 복구 이메일을 등록하고 인증해야 업무 화면을 계속 쓸 수 있습니다. 인증을 마치면 업무를 이어서 할 수 있습니다.</div></sc-if>
+<p style="margin: 0">관리자는 비밀번호를 잊었을 때 이 이메일로 되찾습니다. 인증번호로 주소를 확인해야 업무를 시작할 수 있습니다.</p>
+<ol class="steps" aria-label="단계">
+<sc-if value="{{needPw}}" hint-placeholder-val="{{false}}"><li class="{{c1}}">본인 확인</li></sc-if>
+<li class="{{c2}}">주소 입력</li>
+<li class="{{c3}}">인증번호 입력</li>
+<li class="{{c4}}">완료</li>
+</ol>
+
+<sc-if value="{{banner}}" hint-placeholder-val="{{false}}"><div class="{{bannerCls}}" role="{{bannerRole}}">{{banner}}</div></sc-if>
+
+<sc-if value="{{stepPw}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0">로그인한 지 5분이 지났습니다. 본인 확인을 위해 현재 비밀번호를 다시 입력하세요.</p>
+<div class="fld">
+<label for="cp">현재 비밀번호</label>
+<input id="cp" type="password" inputmode="numeric" class="{{cpCls}}" value="{{cp}}" onInput="{{onCp}}" autocomplete="current-password" autoFocus="{{true}}">
+<sc-if value="{{cpErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{cpErr}}</span></sc-if>
+</div>
+<div class="row"><button type="button" class="btn pri" onClick="{{checkPw}}">확인</button></div>
+</sc-if>
+
+<sc-if value="{{stepMail}}" hint-placeholder-val="{{true}}">
+<div class="fld">
+<label for="ma">복구 이메일 주소</label>
+<input id="ma" type="email" class="{{maCls}}" value="{{ma}}" onInput="{{onMa}}" disabled="{{busy}}" autocomplete="email" autoFocus="{{true}}">
+<span class="hint">예: name@example.com</span>
+<sc-if value="{{maErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{maErr}}</span></sc-if>
+</div>
+<div class="row"><button type="button" class="btn pri" onClick="{{send}}" disabled="{{busy}}">{{sendLabel}}</button></div>
+</sc-if>
+
+<sc-if value="{{stepCode}}" hint-placeholder-val="{{false}}">
+<div class="fld">
+<label for="mc">인증번호 6자리</label>
+<input id="mc" inputmode="numeric" class="{{mcCls}}" value="{{mc}}" onInput="{{onMc}}" disabled="{{locked}}" autocomplete="one-time-code" autoFocus="{{true}}">
+<span class="hint">{{codeHint}}</span>
+<sc-if value="{{mcErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{mcErr}}</span></sc-if>
+</div>
+<div class="row">
+<button type="button" class="btn pri" onClick="{{verify}}" disabled="{{locked}}">인증</button>
+<button type="button" class="btn" onClick="{{doResend}}" disabled="{{resendWait}}" aria-describedby="rs-h">인증번호 다시 보내기</button>
+<button type="button" class="btn" onClick="{{changeMail}}">주소 바꾸기</button>
+</div>
+<span id="rs-h" class="hint">{{resendHint}}</span>
+</sc-if>
+
+<sc-if value="{{stepDone}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status"><span><b>복구 이메일을 등록했습니다.</b> 등록한 주소로 알림을 보냈습니다. 이제 업무를 시작할 수 있습니다.</span><a id="go" class="btn pri" href="S10.dc.html" autoFocus="{{true}}">업무 시작 (마이페이지)</a></div>
+</sc-if>
+</div>
+</div>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>업무 메뉴 숨김 (2026-10-11 사용자 확인)</b> S-02와 같이, 인증을 마치기 전에는 업무 메뉴를 숨기고 이유 한 줄과 로그아웃만 둡니다. 미완료나 인증 실패면 이 화면에 머뭅니다(F-00).</li>
+<li><b>사용 중 권한을 받은 경우 (제안, 2026-10-11 사용자 확인)</b> 작업 중인 화면을 끊지 않고, 다음 화면으로 이동할 때(다음 요청) 이 화면을 보입니다(IA). 저장하지 않은 수정이 있으면 평소처럼 미저장 이동 확인이 먼저 뜨고, 그다음 이 화면으로 옵니다. 검토용 조작의 "들어온 경로"에서 이 경우를 볼 수 있습니다.</li>
+<li><b>고객·보안 확인 질문: 인증번호 발송 제한</b> 계정·접속 경로별 발송 제한 수치가 정해지지 않아 제한에 걸린 상태는 그리지 않았습니다. S-10과 같습니다.</li>
+<li><b>주소 바꾸기 (제안)</b> 인증번호를 받은 뒤 주소를 잘못 쓴 것을 알면 주소 입력으로 돌아갈 수 있게 했습니다. 이전 인증번호는 쓸 수 없게 됩니다.</li>
+<li><b>남은 시도 표시 (제안)</b> 번호당 확인 5회 규칙에 따라 틀릴 때 남은 횟수를 보입니다.</li>
+<li><b>저장 상태</b> 인증 결과는 서버 확인으로 정해져, 충돌 상태는 없습니다. 발송 실패, 번호 오류, 만료, 시도 초과를 구분해 보입니다(FS-09-08).</li>
+<li><b>문구 제안</b> 안내와 오류 문구는 명세에 정한 문구가 없어 S-10의 복구 이메일 변경과 같은 문구를 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { entry: 's00', elapsed: 'in5', sendRes: 'ok', codeTime: 'valid', resend: 'wait',
+      step: 'mail', cp: '', cpErr: '', ma: '', maErr: '', mc: '', mcErr: '', left: 5, busy: false, banner: null };
+  }
+  componentDidUpdate() { const a = document.getElementById('go'); if (a && this._gf !== a) { this._gf = a; a.focus(); } else if (!a) { this._gf = null; } }
+  renderVals() {
+    const s = this.state;
+    const needPw = s.elapsed === 'over5';
+    const order = ['pw', 'mail', 'code', 'done'];
+    const idx = order.indexOf(s.step);
+    const cls = (i) => (i === idx ? 'on' : '');
+    const masked = (m) => { const at = m.indexOf('@'); return at > 1 ? m.slice(0, 2) + '*****' + m.slice(at) : m; };
+    const B = s.banner || [];
+    const send = () => {
+      if (s.busy) return;
+      const m = s.ma.trim();
+      if (!m) return this.setState({ maErr: '이메일 주소를 입력하세요.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return this.setState({ maErr: '이메일 주소 형식이 맞지 않습니다. 예: name@example.com' });
+      this.setState({ busy: true, maErr: '', banner: null });
+      setTimeout(() => {
+        if (this.state.sendRes === 'fail') return this.setState({ busy: false, banner: ['인증번호를 보내지 못했습니다. 주소를 확인하고 다시 보내세요. 문의 번호: M-20261011-0951', 'ban e', 'alert'] });
+        this.setState({ busy: false, step: 'code', mc: '', mcErr: '', left: 5, resend: 'wait', banner: [masked(m) + '으로 인증번호를 보냈습니다. 10분 안에 입력하세요.', 'ban', 'status'] });
+      }, 800);
+    };
+    const verify = () => {
+      if (s.left <= 0) return;
+      if (s.codeTime === 'expired') return this.setState({ mcErr: '인증번호의 유효 시간 10분이 지났습니다. 인증번호를 다시 보내세요.' });
+      if (!/^\d{6}$/.test(s.mc)) return this.setState({ mcErr: '인증번호 숫자 6자리를 입력하세요.' });
+      if (s.mc !== '135790') {
+        const left = s.left - 1;
+        return this.setState({ left, mcErr: left > 0 ? '인증번호가 맞지 않습니다. 남은 시도 ' + left + '회.' : '인증번호를 5회 틀려 이 번호는 쓸 수 없습니다. 인증번호를 다시 보내세요.' });
+      }
+      this.setState({ step: 'done', banner: null });
+    };
+    const checkPw = () => {
+      if (!s.cp) return this.setState({ cpErr: '현재 비밀번호를 입력하세요.' });
+      if (s.cp !== '2580') return this.setState({ cpErr: '현재 비밀번호가 맞지 않습니다. 다시 입력하세요.' });
+      this.setState({ step: 'mail', cpErr: '', cp: '' });
+    };
+    const reset = (patch) => this.setState(Object.assign({ step: (patch.elapsed || s.elapsed) === 'over5' ? 'pw' : 'mail', cp: '', cpErr: '', mc: '', mcErr: '', left: 5, banner: null, busy: false }, patch));
+    return {
+      entry: s.entry, elapsed: s.elapsed, sendRes: s.sendRes, codeTime: s.codeTime, resend: s.resend,
+      granted: s.entry === 'granted', needPw,
+      c1: cls(0), c2: cls(1), c3: cls(2), c4: cls(3),
+      banner: s.step === 'done' ? '' : (B[0] || ''), bannerCls: B[1] || 'ban', bannerRole: B[2] || 'status',
+      stepPw: s.step === 'pw', stepMail: s.step === 'mail', stepCode: s.step === 'code', stepDone: s.step === 'done',
+      cp: s.cp, cpErr: s.cpErr, cpCls: s.cpErr ? 'bad' : '', checkPw,
+      onCp: (e) => this.setState({ cp: e.target.value }),
+      ma: s.ma, maErr: s.maErr, maCls: s.maErr ? 'bad' : '', busy: s.busy, sendLabel: s.busy ? '보내는 중…' : '인증번호 보내기', send,
+      onMa: (e) => this.setState({ ma: e.target.value }),
+      mc: s.mc, mcErr: s.mcErr, mcCls: s.mcErr ? 'bad' : '', locked: s.left <= 0, verify,
+      codeHint: '유효 시간 10분. 번호당 5회까지 확인할 수 있습니다.',
+      onMc: (e) => this.setState({ mc: e.target.value }),
+      resendWait: s.resend === 'wait',
+      resendHint: s.resend === 'wait' ? '인증번호는 60초가 지나야 다시 보낼 수 있습니다. 다시 보내면 이전 번호는 쓸 수 없습니다.' : '다시 보내면 이전 번호는 쓸 수 없습니다.',
+      doResend: () => { this.setState({ step: 'mail' }); setTimeout(send, 0); },
+      changeMail: () => this.setState({ step: 'mail', mc: '', mcErr: '', banner: null }),
+      enterKey: (e) => {
+        if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+        if (s.step === 'pw') checkPw(); else if (s.step === 'mail') send(); else if (s.step === 'code') verify();
+      },
+      onEntry: (e) => reset({ entry: e.target.value }),
+      onElapsed: (e) => reset({ elapsed: e.target.value }),
+      onSendRes: (e) => this.setState({ sendRes: e.target.value }),
+      onCodeTime: (e) => this.setState({ codeTime: e.target.value }),
+      onResend: (e) => this.setState({ resend: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>한결</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="components.css" />
+    <link rel="stylesheet" href="splash.css" />
+  </head>
+  <body class="ds" data-startup="waiting">
+    <div class="sr-only" id="startup-announcement" role="alert"></div>
+    <main class="splash">
+      <div class="splash-brand">
+        <!-- 현재 BrandMark의 두 조각입니다. -->
+        <svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false">
+          <path d="M0 0H135V39H38V125H0Z" />
+          <path d="M139 44H178V168H43V130H139Z" />
+        </svg>
+        <span class="splash-name">한결</span>
+      </div>
+      <div class="splash-failure" id="failure" hidden>
+        <p id="connection-message" class="t-body">
+          서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.
+        </p>
+        <div class="splash-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="retry"
+            aria-describedby="connection-message"
+          >
+            다시 시도
+          </button>
+          <button type="button" class="btn btn-secondary" id="close">닫기</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

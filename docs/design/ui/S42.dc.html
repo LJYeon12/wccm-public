@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-42 값 확인·입력</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 공통 입력 항목: 넣을 양식 표시와 쓰이지 않는 항목 접기 */
+.use-forms { color: var(--color-ink-muted); }
+.unused-common { margin-top: var(--space-md); border-top: var(--size-border) solid var(--color-hairline); padding-top: var(--space-sm); }
+.unused-common > summary { cursor: pointer; color: var(--color-ink-muted); font-size: var(--type-body-sm-size); padding: var(--space-xxs) 0; }
+.unused-common > summary:focus-visible { outline: var(--size-focus) solid var(--color-primary); outline-offset: 2px; }
+.unused-common > p { margin: var(--space-xs) 0 var(--space-sm); }
+.unused-common .is-unused .field-label { color: var(--color-ink-muted); }
+.unused-common .is-unused .input { background: var(--color-surface-1); }
+.summary-step-actions { display: flex; align-items: flex-start; gap: var(--space-xs); }
+.summary .summary-step-actions > .btn { flex: none; width: auto; }
+.summary-step-actions .summary-acts { flex: 1; }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>작업 종류
+<select value="{{mode}}" onChange="{{onMode}}">
+<option value="new">새 작성 (S-41에서 옴)</option>
+<option value="reopen">보관 문서 첫 수정 (S-45에서 옴)</option>
+</select>
+</label>
+<label>지난 공통 입력값
+<select value="{{prev}}" onChange="{{onPrev}}">
+<option value="has">있음</option>
+<option value="none">없음</option>
+</select>
+</label>
+<label>다음 채우기 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">모두 성공</option>
+<option value="partial">일부 실패</option>
+<option value="caseDel">그사이 다른 직원이 사건 삭제</option>
+</select>
+</label>
+<label>생년월일
+<select value="{{birth}}" onChange="{{onBirth}}">
+<option value="ok">주민번호에서 구함</option>
+<option value="fail">구할 수 없음</option>
+</select>
+</label>
+<label>불러오기
+<select value="{{load}}" onChange="{{onLoad}}">
+<option value="ok">정상</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>번호 수정 권한
+<select value="{{rrnAcc}}" onChange="{{onRrnAcc}}">
+<option value="yes">있음 (관리자, 또는 이 환자 사건의 현재 담당자)</option>
+<option value="no">없음</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-42 값 확인·입력</b>
+<span>근거 기능 명세: FS-05-01~05, FS-04-03~05, FS-06-02, FS-07-03 · 함께 반영: FS-01-03(보관 문서 반영)</span>
+<span>흐름: F-03</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a class="shell-link" href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="shell-spacer"></span>
+<span class="shell-user">박지현 · 직원</span>
+<a class="shell-link" href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<header class="page-header">
+<div class="page-header-inner">
+<sc-if value="{{isNew}}" hint-placeholder-val="{{true}}">
+<nav class="crumbs" aria-label="위치"><a href="S30.dc.html" onClick="{{guard}}">사건 검색</a><span aria-hidden="true">/</span><a href="S32.dc.html" onClick="{{guard}}">응우옌 티 투 흐엉 · 요양급여 청구 (요추·우측 어깨)</a><span aria-hidden="true">/</span><span>새 문서 작성</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title">새 문서 작성</h1>
+<ol class="steps flow-steps" aria-label="작성 단계">
+<li class="step is-done"><svg class="step-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 10.6 3.9 8 3 8.9l3.5 3.5L13 5.9 12.1 5z"/></svg><a href="S41.dc.html" onClick="{{guard}}">양식 묶음 선택</a></li>
+<li class="step is-current" aria-current="step">값 확인·입력</li>
+<li class="step">미리보기와 저장</li>
+</ol>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isReopen}}" hint-placeholder-val="{{false}}">
+<nav class="crumbs" aria-label="위치"><a href="S32.dc.html" onClick="{{guard}}">응우옌 티 투 흐엉 · 요양급여 청구 (요추·우측 어깨)</a><span aria-hidden="true">/</span><a href="S45.dc.html" onClick="{{guard}}">요양급여신청서 20261008</a><span aria-hidden="true">/</span><span>값 다시 반영</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title">보관 문서 수정</h1>
+<span class="field-help">요양급여신청서 20261008 · 만들 때의 항목과 칸 연결을 그대로 씁니다.</span>
+</div>
+</div>
+</sc-if>
+</div>
+</header>
+
+<div class="page" role="main" aria-label="본문">
+<sc-if value="{{loadErr}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: V-20261011-1340</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+
+<sc-if value="{{loadOk}}" hint-placeholder-val="{{true}}">
+<div class="page-split">
+<div class="split-main page-form">
+<sc-if value="{{caseGone}}" hint-placeholder-val="{{false}}"><div id="case-gone" tabIndex="-1" class="notice notice-error" role="alert"><span id="case-gone-t">이 사건은 다른 직원이 삭제했습니다. 문서를 만들지 않았고 문서 작업을 끝냈습니다. 입력한 내용은 남지 않습니다.</span><a class="btn btn-secondary btn-sm" href="S20.dc.html">환자 찾기로</a></div></sc-if>
+
+<sc-if value="{{notGone}}" hint-placeholder-val="{{true}}">
+<div class="form-sheet">
+<sc-if value="{{isReopen}}" hint-placeholder-val="{{false}}">
+<section class="form-sec form-sec-wide" aria-labelledby="h-chg">
+<div class="form-sec-head"><h2 id="h-chg">바뀐 값</h2><p>문서에 들어 있는 값과 아래 칸의 지금 값이 다른 항목입니다. 아래 칸을 고치면 이 표도 바뀝니다. "반영"을 누르면 이 표의 칸만 바꾸고 문서의 다른 수기 편집은 그대로 둡니다.</p></div>
+<div class="form-sec-body">
+<sc-if value="{{chgAny}}" hint-placeholder-val="{{true}}">
+<div class="grid-table change-table" role="table" aria-label="바뀐 값 {{chgN}}개">
+<div class="grid-row grid-head" role="row"><span role="columnheader">항목</span><span role="columnheader">문서의 값</span><span role="columnheader">반영할 값</span></div>
+<sc-for list="{{chgRows}}" as="r" hint-placeholder-count="2">
+<div class="grid-row" role="row"><span role="cell">{{r.label}}</span><span role="cell" class="cell-muted">{{r.docVal}}</span><span role="cell">{{r.newVal}} <span class="field-help chg-src">({{r.src}})</span></span></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{chgNone}}" hint-placeholder-val="{{false}}"><p class="field-help" style="margin: 0">문서와 다른 값이 없습니다. 지금 반영해도 문서는 바뀌지 않습니다.</p></sc-if>
+<span class="field-help">문서에서 이 칸을 직접 고쳤더라도 반영하면 새 값으로 바뀝니다. 환자와 사건 값은 최신 원본에서 가져왔고, 공통값, 작성자, 작성 날짜는 이 문서의 기존 값입니다.</span>
+<span class="hint-inline">이 문서를 만든 뒤 삭제된 공통 항목 "현장 책임자"도 이 문서에서는 당시 값 그대로 씁니다.</span>
+</div>
+</section>
+</sc-if>
+
+<section class="form-sec" aria-labelledby="h-pt">
+<div class="form-sec-head"><h2 id="h-pt">환자 정보</h2><p>이번 문서에만 씁니다. 환자 원본은 바뀌지 않습니다.</p></div>
+<div class="form-sec-body form-grid">
+<div class="field"><label class="field-label" for="p-nm">이름 <span class="field-req">(필수)</span><sc-if value="{{chg.name}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input {{ce.name}}" id="p-nm" value="{{p.name}}" readOnly="{{caseGone}}" onInput="{{onP.name}}" aria-invalid="{{ie.name}}" aria-describedby="{{de.name}}"><sc-if value="{{ke.name}}" hint-placeholder-val="{{false}}"><span class="field-error" id="err-p-nm">{{ke.name}}</span></sc-if></div>
+<div class="field"><label class="field-label" for="p-ph">연락처<sc-if value="{{chg.phone}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input" id="p-ph" value="{{p.phone}}" readOnly="{{caseGone}}" onInput="{{onP.phone}}"></div>
+<div class="field span-2"><label class="field-label" for="p-ad">주소<sc-if value="{{chg.addr}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input" id="p-ad" value="{{p.addr}}" readOnly="{{caseGone}}" onInput="{{onP.addr}}"></div>
+<div class="field"><label class="field-label" for="p-jb">직업<sc-if value="{{chg.job}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input" id="p-jb" value="{{p.job}}" readOnly="{{caseGone}}" onInput="{{onP.job}}"></div>
+<div class="field">
+<label class="field-label" for="p-rr">주민번호 <span class="field-req">(필수)</span><sc-if value="{{chg.rrn}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label>
+<sc-if value="{{rrnReadOnly}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: var(--space-xs); align-items: center"><input class="input" id="p-rr" value="{{rrnDisplay}}" readOnly="{{true}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{openRrn}}" disabled="{{rrnLocked}}" aria-describedby="rr-h0">번호 수정</button></div>
+<span class="field-help" id="rr-h0">{{rrnHelp}}</span>
+</sc-if>
+<sc-if value="{{rrnOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: var(--space-xs); align-items: center"><input class="input {{ce.rrn}}" id="p-rr" value="{{rrn}}" readOnly="{{caseGone}}" onInput="{{onRrn}}" autoFocus="{{true}}" aria-invalid="{{ie.rrn}}" aria-describedby="{{de.rrn}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{finishRrn}}" disabled="{{rrnBad}}">수정 완료</button></div>
+<span class="field-help" id="rr-h">이번 문서에만 씁니다.</span>
+<sc-if value="{{ke.rrn}}" hint-placeholder-val="{{false}}"><span class="field-error" id="err-p-rr">{{ke.rrn}}</span></sc-if>
+</sc-if>
+<sc-if value="{{birthOk}}" hint-placeholder-val="{{true}}"><span class="field-help">생년월일 {{birthText}} · 문서의 생년월일 칸에 넣습니다</span></sc-if>
+</div>
+<sc-if value="{{birthFail}}" hint-placeholder-val="{{false}}"><span class="field-error span-2">주민번호에서 생년월일을 구할 수 없습니다. 임의 날짜는 넣지 않습니다. "번호 수정"으로 이번 문서용 번호를 고친 뒤 다시 채우거나, 원본은 환자 정보 수정에서 고치세요.</span></sc-if>
+</div>
+</section>
+
+<section class="form-sec" aria-labelledby="h-cs">
+<div class="form-sec-head"><h2 id="h-cs">사건 정보</h2><p>이번 문서에만 씁니다. 원본은 사건 상세에서 고칩니다.</p></div>
+<div class="form-sec-body form-grid">
+<div class="field span-2"><label class="field-label" for="c-nm">사건 이름 <span class="field-req">(필수)</span><sc-if value="{{chg.cName}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input {{ce.cName}}" id="c-nm" value="{{cName}}" readOnly="{{caseGone}}" onInput="{{onCName}}" aria-invalid="{{ie.cName}}" aria-describedby="{{de.cName}}"><sc-if value="{{ke.cName}}" hint-placeholder-val="{{false}}"><span class="field-error" id="err-c-nm">{{ke.cName}}</span></sc-if></div>
+<div class="field span-2"><label class="field-label" for="c-dx">병명·부위<sc-if value="{{chg.cDx}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input" id="c-dx" value="{{cDx}}" readOnly="{{caseGone}}" onInput="{{onCDx}}"></div>
+</div>
+</section>
+
+<section class="form-sec" aria-labelledby="h-wr">
+<div class="form-sec-head"><h2 id="h-wr">작성 정보</h2></div>
+<div class="form-sec-body form-grid">
+<div class="field"><label class="field-label" for="w-by">담당자<sc-if value="{{chg.writer}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label><input class="input" id="w-by" value="{{writer}}" readOnly="{{caseGone}}" onInput="{{onWriter}}"><span class="field-help">{{writerHint}}</span></div>
+<fieldset class="form-fieldset">
+<legend>작성 날짜 <span class="field-req">(필수)</span><sc-if value="{{chg.date}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></legend>
+<div class="date-row">
+<label class="sr-only" for="d-y">연</label><input id="d-y" inputmode="numeric" class="input {{dateClass}}" aria-invalid="{{dateInvalid}}" aria-describedby="{{dateDesc}}" value="{{dy}}" readOnly="{{caseGone}}" onInput="{{onDy}}" style="width: 72px"><span>년</span>
+<label class="sr-only" for="d-m">월</label><input id="d-m" inputmode="numeric" class="input {{dateClass}}" aria-invalid="{{dateInvalid}}" aria-describedby="{{dateDesc}}" value="{{dm}}" readOnly="{{caseGone}}" onInput="{{onDm}}" style="width: 56px"><span>월</span>
+<label class="sr-only" for="d-d">일</label><input id="d-d" inputmode="numeric" class="input {{dateClass}}" aria-invalid="{{dateInvalid}}" aria-describedby="{{dateDesc}}" value="{{dd}}" readOnly="{{caseGone}}" onInput="{{onDd}}" style="width: 56px"><span>일</span>
+</div>
+<span class="field-help" id="d-help">{{dateHint}}</span>
+<sc-if value="{{dateErr}}" hint-placeholder-val="{{false}}"><span class="field-error" id="d-err">{{dateErr}}</span></sc-if>
+</fieldset>
+</div>
+</section>
+
+<section class="form-sec" aria-labelledby="h-cm">
+<div class="form-sec-head">
+<h2 id="h-cm">공통 입력 항목</h2>
+<p>관리자가 정한 항목입니다. 고른 양식에 해당 칸이 없으면 넣지 않습니다. 비워 두어도 되고, 항목마다 100자까지입니다.</p>
+<sc-if value="{{canPrev}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{askLoadPrev}}">지난 입력값 불러오기</button><span class="field-help">{{prevInfo}}</span></sc-if>
+</div>
+<div class="form-sec-body">
+<sc-if value="{{prevMsg}}" hint-placeholder-val="{{false}}"><div class="notice notice-neutral" role="status"><span>{{prevMsg}}</span></div></sc-if>
+<div class="form-grid">
+<sc-for list="{{commonUsed}}" as="c" hint-placeholder-count="6">
+<div class="field">
+<label class="field-label" for="{{c.id}}">{{c.name}}<sc-if value="{{c.chg}}" hint-placeholder-val="{{false}}"> <span class="status status-warning chg-tag">바뀜</span></sc-if></label>
+<input id="{{c.id}}" class="input {{c.cls}}" value="{{c.val}}" readOnly="{{caseGone}}" onInput="{{c.on}}" aria-invalid="{{c.inv}}" aria-describedby="{{c.desc}}">
+<span class="field-help use-forms" id="{{c.useId}}">넣을 양식: {{c.forms}}</span>
+<sc-if value="{{c.err}}" hint-placeholder-val="{{false}}"><span class="field-error" id="{{c.errId}}">{{c.err}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{hasUnused}}" hint-placeholder-val="{{true}}">
+<details class="unused-common">
+<summary>이번 양식에는 쓰이지 않는 항목 {{unusedCount}}개</summary>
+<p class="field-help">고른 양식에 이 칸이 없어 문서에 넣지 않습니다. 값을 적어 두면 다음에 이 칸이 있는 양식을 채울 때 씁니다.</p>
+<div class="form-grid">
+<sc-for list="{{commonUnused}}" as="c" hint-placeholder-count="1">
+<div class="field is-unused">
+<label class="field-label" for="{{c.id}}">{{c.name}}</label>
+<input id="{{c.id}}" class="input" value="{{c.val}}" readOnly="{{caseGone}}" onInput="{{c.on}}" aria-describedby="{{c.useId}}">
+<span class="field-help" id="{{c.useId}}">이번 양식에는 쓰이지 않음</span>
+</div>
+</sc-for>
+</div>
+</details>
+</sc-if>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+
+<aside class="split-side summary">
+<section class="section section-pad" aria-labelledby="h-sum">
+<sc-if value="{{isNew}}" hint-placeholder-val="{{true}}">
+<h2 id="h-sum">{{resTitle}}</h2>
+<ul class="summary-list doc-results" aria-label="양식별 결과">
+<sc-for list="{{docRows}}" as="r" hint-placeholder-count="2">
+<li><span>{{r.name}}</span><sc-if value="{{r.pages}}" hint-placeholder-val="{{true}}"><span class="t-num">{{r.pages}}</span></sc-if><sc-if value="{{r.st}}" hint-placeholder-val="{{false}}"><span class="{{r.cls}}">{{r.st}}</span></sc-if></li>
+</sc-for>
+</ul>
+<sc-if value="{{fillBusy}}" hint-placeholder-val="{{false}}"><div class="notice notice-info" role="status"><span class="notice-mark" aria-hidden="true"></span><span class="notice-text">{{busyText}} 버튼을 다시 누르지 않아도 됩니다.</span></div></sc-if>
+<sc-if value="{{fillOkFresh}}" hint-placeholder-val="{{false}}"><div class="notice notice-success" role="status"><span>선택한 양식 2개를 채웠습니다. 미리보기에서 확인하고 저장하세요.</span></div></sc-if>
+<sc-if value="{{okStale}}" hint-placeholder-val="{{false}}"><div class="notice notice-warning" role="status"><span class="notice-mark" aria-hidden="true"></span><span class="notice-text"><span class="notice-title">문서와 다른 값이 있습니다</span><span>채운 뒤에 고친 값은 아직 문서에 없습니다. "값 바뀜" 양식은 다시 채워야 고친 값이 들어갑니다.</span></span></div></sc-if>
+<sc-if value="{{partialFresh}}" hint-placeholder-val="{{false}}"><div class="notice notice-error notice-stack" role="alert">
+<span><b>2개 중 1개를 채우지 못했습니다.</b> 입력한 값은 그대로 있고, 채운 양식은 그대로 둡니다.</span>
+<span>장해급여 청구 묶음: 양식의 칸 연결에 문제가 있습니다. 다시 해도 안 되면 관리자에게 양식 설정 확인을 요청하세요.</span>
+</div></sc-if>
+<sc-if value="{{partialStale}}" hint-placeholder-val="{{false}}"><div class="notice notice-error notice-stack" role="alert">
+<span><b>장해급여 청구 묶음은 채우지 못했고, 요양·급여 신청 묶음은 고치기 전 값으로 채워져 있습니다.</b></span>
+<span>아래 버튼은 두 양식을 모두 지금 값으로 다시 채웁니다. 이미 채운 문서는 새로 만들지 않고 같은 문서를 고친 값으로 바꿉니다. 칸 연결 문제가 계속되면 관리자에게 양식 설정 확인을 요청하세요.</span>
+</div></sc-if>
+<sc-if value="{{caseGone}}" hint-placeholder-val="{{false}}"><p class="field-help" id="gone-sum" style="margin: 0">사건이 삭제되어 문서를 만들지 않았습니다. 저장된 문서와 입력값은 없습니다. 이 화면에서는 더 할 수 있는 일이 없습니다.</p></sc-if>
+<div class="summary-step-actions">
+<sc-if value="{{canQuit}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-secondary" onClick="{{previousStage}}">이전</button></sc-if>
+<div class="summary-acts">
+<sc-if value="{{caseGone}}" hint-placeholder-val="{{false}}"><a class="btn btn-primary pri" href="S20.dc.html">환자 찾기로</a></sc-if>
+<sc-if value="{{showFillBtn}}" hint-placeholder-val="{{true}}"><button type="button" class="{{fillCls}}" onClick="{{fillAct}}" disabled="{{fillOffS}}" aria-disabled="{{fillOffB}}" aria-busy="{{fillOffB}}" aria-describedby="{{fillDesc}}">{{fillLabel}} <span aria-hidden="true">→</span></button></sc-if>
+<sc-if value="{{fillOkFresh}}" hint-placeholder-val="{{false}}"><a class="btn btn-primary pri" href="{{previewHref}}">미리보기로 이동</a></sc-if>
+<sc-if value="{{previewLabel}}" hint-placeholder-val="{{false}}"><a class="btn btn-secondary" href="{{previewHref}}" onClick="{{guardVals}}">{{previewLabel}}</a></sc-if>
+<sc-if value="{{canQuit}}" hint-placeholder-val="{{true}}"><a class="btn btn-ghost" href="S32.dc.html" onClick="{{guard}}">작성 그만두기</a></sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isReopen}}" hint-placeholder-val="{{false}}">
+<h2 id="h-sum">바뀐 값 반영</h2>
+<p class="field-help" style="margin: 0" role="status">{{chgSum}}</p>
+<div class="summary-step-actions">
+<button type="button" class="btn btn-secondary" onClick="{{previousStage}}">이전</button>
+<div class="summary-acts">
+<button type="button" class="btn btn-primary pri" onClick="{{reflect}}" disabled="{{chgNone}}">반영</button>
+<a class="btn btn-ghost" href="S45.dc.html" onClick="{{guard}}">취소</a>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{errSum}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{errSum}}</span></div></sc-if>
+<sc-if value="{{reflectDone}}" hint-placeholder-val="{{false}}"><div class="notice notice-success" role="status"><span>바뀐 값을 반영했습니다. 편집기에서 이어서 수정하세요.</span></div><a class="btn btn-primary pri" href="S43.dc.html">편집기로 이동</a></sc-if>
+<sc-if value="{{canQuit}}" hint-placeholder-val="{{true}}"><p class="field-help" style="margin: 0">{{keepHint}}</p></sc-if>
+</section>
+</aside>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dPrev}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">지난 입력값으로 바꿀까요?</h2>
+<p style="margin: 0">현재 입력한 공통값을 이 사건의 지난 입력값({{prevWho}})으로 바꿉니다. 담당자와 작성 날짜는 바꾸지 않습니다.</p>
+<div class="dialog-acts"><button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button><button type="button" class="btn btn-primary pri" onClick="{{loadPrev}}">불러오기</button></div>
+</sc-if>
+<sc-if value="{{dCleared}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">입력했다가 지운 항목이 있습니다</h2>
+<p style="margin: 0">다음 항목이 비어 있습니다: <b>{{clearedNames}}</b></p>
+<p style="margin: 0">빈칸으로 채울까요?</p>
+<div class="dialog-acts"><button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 입력</button><button type="button" class="btn btn-primary pri" onClick="{{fillAnyway}}">빈칸으로 채우기</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{leaveOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-l">
+<span class="dialog-kicker">{{leaveKicker}}</span>
+<sc-if value="{{leaveDocs}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-l">{{leaveDocVerb}} 문서 {{leaveDocN}}건이 아직 저장되지 않았습니다</h2>
+<p style="margin: 0">{{leaveDocNames}}</p>
+<p style="margin: 0">{{leaveDocWhere}} <b>"그냥 나가기"를 고르면 {{leaveDocVerb}} 문서 {{leaveDocN}}건과 이번에 입력하거나 고친 값은 남지 않습니다.</b></p>
+<p class="field-help" style="margin: 0">계속 입력하려면 "계속 입력"(Enter)이나 Esc를 누르세요. {{leaveDocGo}}</p>
+</sc-if>
+<sc-if value="{{leaveVals}}" hint-placeholder-val="{{true}}">
+<h2 id="dlg-l">입력한 값이 저장되지 않습니다</h2>
+<p style="margin: 0">이 화면에는 저장할 곳이 없습니다. <b>"그냥 나가기"를 고르면 이번에 입력하거나 고친 값은 남지 않습니다.</b></p>
+<p class="field-help" style="margin: 0">계속 입력하려면 "계속 입력"(Enter)이나 Esc를 누르세요. 값은 "{{leaveAct}}"를 눌러야 문서에 쓰입니다.</p>
+</sc-if>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeLeave}}" autoFocus="{{true}}">계속 입력</button>
+<a class="btn btn-secondary" href="{{leaveHref}}">그냥 나가기</a>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":2000}}'>
+class Component extends DCLogic {
+  // 대화상자: 열린 동안 뒤 화면 inert, Tab 가두기, 문서 수준 Esc, 닫으면 연 버튼으로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState(this.state.leave ? { leave: null } : { dlg: null }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+  }
+  componentDidUpdate() {
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+  }
+  constructor(p) {
+    super(p);
+    const mode = new URLSearchParams(location.search).get('mode') === 'reopen' ? 'reopen' : 'new';
+    this.state = this.init(mode);
+    Object.assign(this.state, { mode, prev: 'has', result: 'ok', birth: 'ok', load: 'ok', rrnAcc: 'yes' });
+  }
+  items() { return [['k1', '사업장명'], ['k2', '사업장번호'], ['k3', '재해 장소'], ['k4', '대리인'], ['k5', '은행명'], ['k6', '계좌번호'], ['k7', '비고']]; }
+  // 공통 항목이 들어가는 양식 묶음(시안 값). 고른 묶음 어디에도 칸이 없으면 이번에는 쓰이지 않는다.
+  usage() { const A = '요양·급여 신청 묶음', B = '장해급여 청구 묶음'; return { k1: [A, B], k2: [A], k3: [A], k4: [A, B], k5: [B], k6: [B], k7: [] }; }
+  picked(mode) { return mode === 'reopen' ? ['요양·급여 신청 묶음'] : ['요양·급여 신청 묶음', '장해급여 청구 묶음']; }
+  usedIds(mode) { const u = this.usage(), pk = this.picked(mode); return this.items().map(([id]) => id).filter((id) => u[id].some((f) => pk.indexOf(f) >= 0)); }
+  init(mode) {
+    const p = { name: '응우옌 티 투 흐엉', phone: '010-1234-5678', addr: mode === 'reopen' ? '경기도 광주시 오포읍 [번지 생략] 101동' : '경기도 성남시 중원구 둔촌대로 [번지 생략] 3층', job: '물류센터 분류 작업원' };
+    const vals = mode === 'reopen'
+      ? { k1: '(주)한빛물류 성남센터', k2: '123-45-67890', k3: '2층 상하차장 계단', k4: '노무법인 [법인명]', k5: '', k6: '', k7: '' }
+      : { k1: '(주)한빛물류 성남센터', k2: '123-45-67890', k3: '', k4: '', k5: '', k6: '', k7: '' };
+    return { p, cName: '요양급여 청구 (요추·우측 어깨)', cDx: '요추 추간판 탈출증 (L4-5) 외 2개', writer: mode === 'reopen' ? '정하은' : '박지현',
+      dy: mode === 'reopen' ? '2026' : '2026', dm: mode === 'reopen' ? '10' : '10', dd: mode === 'reopen' ? '08' : '11',
+      rrn: '880214-6234567', rrnOpen: false, leave: null, filledSnap: '', vals, touched: Object.assign({}, Object.keys(vals).reduce((a, k) => { a[k] = !!vals[k]; return a; }, {})), fillSt: '', docSt: {}, busyDocs: [], prevMsg: '', dlg: null, tried: false, reflected: false, docBase: null };
+  }
+  // 보관 문서에 들어 있는 값(시안 값). 환자·사건 칸은 문서를 만들 때의 값, 나머지는 이 문서의 기존 값.
+  docVals() { const st = this.init('reopen'); return Object.assign(this.cur(st), { addr: '경기도 성남시 중원구 둔촌대로 [번지 생략] 3층', cName: '요양급여 청구 (요추)' }); }
+  rrnText(value) { const digits = value.replace(/[\s-]/g, ''); return /^\d{13}$/.test(digits) ? digits.slice(0, 6) + '-' + digits.slice(6) : value; }
+  // 문서의 변수 칸에 들어가는 지금 값. 이번 양식에 쓰이지 않는 공통 항목은 문서에 칸이 없어 넣지 않는다.
+  cur(s) {
+    const o = { name: s.p.name, phone: s.p.phone, addr: s.p.addr, job: s.p.job, rrn: this.rrnText(s.rrn), cName: s.cName, cDx: s.cDx, writer: s.writer, date: s.dy.trim() + '-' + s.dm.trim().padStart(2, '0') + '-' + s.dd.trim().padStart(2, '0') };
+    this.usedIds('reopen').forEach((id) => { o[id] = s.vals[id] || ''; });
+    return o;
+  }
+  dateErr(s) {
+    if (!s.dy.trim() || !s.dm.trim() || !s.dd.trim()) return '작성 날짜는 꼭 입력해야 합니다. 연, 월, 일을 모두 입력하세요.';
+    const y = Number(s.dy), m = Number(s.dm), d = Number(s.dd);
+    const t = new Date(y, m - 1, d);
+    if (!/^\d{4}$/.test(s.dy) || t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return '없는 날짜입니다. 다시 확인하세요.';
+    return '';
+  }
+  snap(s) { return JSON.stringify([s.p, s.rrn, s.cName, s.cDx, s.writer, s.dy, s.dm, s.dd, s.vals]); }
+  birthOf(rrn) {
+    const d = rrn.replace(/[\s-]/g, '');
+    if (!/^\d{13}$/.test(d)) return '';
+    const g = d[6];
+    const cent = '1256'.indexOf(g) >= 0 ? 1900 : ('3478'.indexOf(g) >= 0 ? 2000 : ('90'.indexOf(g) >= 0 ? 1800 : 0));
+    if (!cent) return '';
+    const y = cent + Number(d.slice(0, 2)), m = Number(d.slice(2, 4)), dd = Number(d.slice(4, 6));
+    const t = new Date(y, m - 1, dd);
+    if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== dd) return '';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (t > today) return '';
+    return y + '-' + d.slice(2, 4) + '-' + d.slice(4, 6);
+  }
+  coreErr(s) {
+    const e = {};
+    if (!s.p.name.trim()) e.name = '이름을 입력하세요. 문서의 성명 칸에 들어갑니다.';
+    if (s.rrnAcc !== 'no' && !/^\d{6}-\d{7}$/.test(this.rrnText(s.rrn))) e.rrn = '주민번호 13자리를 입력하세요.';
+    if (!s.cName.trim()) e.cName = '사건 이름을 입력하세요.';
+    return e;
+  }
+  focusErr() {
+    setTimeout(() => { const el = document.querySelector('.app [aria-invalid="true"], .app .input.bad, .app .bad'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }, 0);
+  }
+  renderVals() {
+    // I-1 처리 중(2026-11-03 통합 검토 B2): 요청을 처리하는 동안 버튼은 disabled 대신 aria-disabled·aria-busy로 막아 키보드 초점을 유지하고,
+    // 같은 요청의 입력 칸은 readOnly로 잠급니다. 처리 중의 누름은 무시합니다. 다른 이유(결과 모름, 충돌 등)의 막힘은 disabled 그대로입니다.
+    const v = this.renderVals0(), st = this.state, inS = (x, l) => l.indexOf(x) >= 0;
+    const B = {
+      fillOff: [st.fillSt === 'busy', st.fillSt === 'caseDel', ['fillAct']],
+    };
+    Object.keys(B).forEach((k) => { const [b, x, hs] = B[k]; v[k + 'S'] = !!x; v[k + 'B'] = b ? 'true' : undefined; if (b) (hs || []).forEach((h) => { v[h] = () => {}; }); });
+    return v;
+  }
+  renderVals0() {
+    const s = this.state;
+    if (this._base === undefined || this._baseMode !== s.mode + s.rev) { this._base = this.snap(s); this._baseMode = s.mode + s.rev; }
+    const filled = s.fillSt === 'ok' || s.fillSt === 'partial';
+    const stale = filled && !!s.filledSnap && this.snap(s) !== s.filledSnap;
+    const dirty = this.snap(s) !== this._base && !s.reflected && s.fillSt !== 'caseDel' && (!filled || stale);
+    // 채우기(또는 반영)로 만든 문서는 S-45·S-43에서 저장하기 전까지 미저장 문서다(FS-07-04). 이 화면을 떠나면 함께 사라진다.
+    const docNames = s.mode === 'new' ? (s.fillSt === 'ok' ? ['요양·급여 신청 묶음', '장해급여 청구 묶음'] : (s.fillSt === 'partial' ? ['요양·급여 신청 묶음'] : [])) : (s.reflected ? ['요양급여신청서 20261008'] : []);
+    const ask = (docs) => (e) => { e.preventDefault(); this.setState({ leave: { href: e.currentTarget.getAttribute('href'), docs } }); };
+    const birth = s.birth === 'fail' ? '' : this.birthOf(s.rrn);
+    const rrnOpen = s.rrnAcc !== 'no' && (s.rrnOpen || !!(s.tried && this.coreErr(s).rrn));
+    const L = s.leave || {};
+    const isNew = s.mode === 'new';
+    const forms = encodeURIComponent(new URLSearchParams(location.search).get('forms') || 'f3,f7');
+    const previousHref = isNew ? 'S41.dc.html?forms=' + forms : 'S45.dc.html?entry=reopen';
+    const onP = {}; ['name', 'phone', 'addr', 'job'].forEach((k) => { onP[k] = (e) => this.setState({ p: Object.assign({}, this.state.p, { [k]: e.target.value }) }); });
+    const used = this.usedIds(s.mode), pk = this.picked(s.mode), use = this.usage();
+    const commonAll = this.items().map(([id, name]) => {
+      const val = s.vals[id] || '';
+      const isUsed = used.indexOf(id) >= 0;
+      const err = isUsed && val.length > 100 ? '100자를 넘었습니다. ' + (val.length - 100) + '자를 줄이세요.' : '';
+      const errId = 'err-' + id, useId = 'use-' + id;
+      return { id, name, val, err, errId, useId, isUsed, forms: use[id].filter((f) => pk.indexOf(f) >= 0).join(', '), inv: err ? 'true' : undefined, desc: useId + (err ? ' ' + errId : ''), cls: err ? 'bad' : '', on: (e) => { const v = e.target.value; this.setState({ vals: Object.assign({}, this.state.vals, { [id]: v }), touched: Object.assign({}, this.state.touched, { [id]: this.state.touched[id] || !!v }) }); } };
+    });
+    // 보관 문서 수정: 바뀐 값은 문서의 값과 지금 폼 값의 차이로 매번 다시 계산한다(FS-07-03). 반영한 뒤에는 반영한 값이 문서의 값이 된다.
+    const chg = {}, chgRows = [];
+    if (!isNew) {
+      const docV = s.docBase || this.docVals(), now = this.cur(s), src = this.cur(this.init('reopen'));
+      const names = { name: '환자 이름', phone: '연락처', addr: '환자 주소', job: '직업', rrn: '주민번호', cName: '사건 이름', cDx: '병명·부위', writer: '담당자', date: '작성 날짜' };
+      this.items().forEach(([id, n]) => { names[id] = n; });
+      const show = (v) => v === '' ? '(빈칸)' : v;
+      Object.keys(now).forEach((k) => {
+        if (now[k] === docV[k]) return;
+        chg[k] = true;
+        chgRows.push({ label: names[k], docVal: show(docV[k]), newVal: show(now[k]), src: !s.docBase && now[k] === src[k] && ['name', 'phone', 'addr', 'job', 'rrn', 'cName', 'cDx'].indexOf(k) >= 0 ? '최신 원본' : '여기서 고침' });
+      });
+    }
+    commonAll.forEach((c) => { c.chg = !!chg[c.id]; });
+    const common = commonAll.filter((c) => c.isUsed);
+    const commonUnused = commonAll.filter((c) => !c.isUsed);
+    const cleared = this.items().filter(([id]) => used.indexOf(id) >= 0 && s.touched[id] && !(s.vals[id] || '').trim()).map(([, n]) => n);
+    const dErr = s.tried ? this.dateErr(s) : '';
+    const ke = s.tried ? this.coreErr(s) : {};
+    const rrnBad = !!this.coreErr(s).rrn;
+    const ce = {}, ie = {}, de = {};
+    [['name', 'err-p-nm', ''], ['rrn', 'err-p-rr', 'rr-h'], ['cName', 'err-c-nm', '']].forEach(([k, id, h]) => { ce[k] = ke[k] ? 'bad' : ''; ie[k] = ke[k] ? 'true' : undefined; de[k] = [h, ke[k] ? id : ''].filter(Boolean).join(' ') || undefined; });
+    const coreNames = { name: '이름', rrn: '주민번호', cName: '사건 이름' };
+    const DA = '요양·급여 신청 묶음', DB = '장해급여 청구 묶음';
+    // 채우기·다시 채우기: 이미 채운 문서는 같은 문서에 결과를 연결해 새로 만들지 않는다(FS-06-02). 시안에서 다시 채우기는 성공으로 둔다.
+    const doFill = () => {
+      const refill = filled;
+      this.setState({ dlg: null, fillSt: 'busy', busyDocs: [DA, DB] });
+      setTimeout(() => {
+        const r = this.state.result, st = r === 'caseDel' ? 'caseDel' : (r === 'ok' || refill ? 'ok' : 'partial');
+        this.setState({ fillSt: st, docSt: st === 'ok' ? { [DA]: 'ok', [DB]: 'ok' } : (st === 'partial' ? { [DA]: 'ok', [DB]: 'fail' } : {}), busyDocs: [], filledSnap: this.snap(this.state), rrnOpen: false, tried: st === 'caseDel' ? false : this.state.tried, prevMsg: st === 'caseDel' ? '' : this.state.prevMsg });
+        // 사건 삭제로 작업이 끝나면 미저장 내용은 버린다(FS-08-04, FS-10-01). 끝났다는 안내로 초점을 옮긴다.
+        if (st === 'caseDel') setTimeout(() => { const n = document.getElementById('case-gone'); if (n) { n.focus(); n.scrollIntoView({ block: 'nearest' }); } }, 0);
+      }, 1000);
+    };
+    const partialFresh = s.fillSt === 'partial' && !stale;
+    const docRows = [[DA, '5쪽'], [DB, '7쪽']].map(([name, pg]) => {
+      const st0 = s.docSt[name];
+      if (s.fillSt === 'busy' && s.busyDocs.indexOf(name) >= 0) return { name, pages: '', st: '채우는 중', cls: 'status status-progress' };
+      if (s.fillSt === 'caseDel') return { name, pages: '', st: '만들지 않음', cls: 'status status-neutral' };
+      if (!st0) return { name, pages: pg, st: '' };
+      if (st0 === 'fail') return { name, pages: '', st: '실패', cls: 'status status-error' };
+      if (stale) return { name, pages: '', st: '값 바뀜', cls: 'status status-warning' };
+      return { name, pages: '', st: '채움', cls: 'status status-done' };
+    });
+    const refillAll = '양식 2개 모두 고친 값으로 다시 채우기', retryOne = '실패한 ' + DB + '만 다시 채우기';
+    const fillLabel = s.fillSt === 'busy' ? '채우는 중…' : (stale ? refillAll : (partialFresh ? retryOne : '채우기'));
+    const d = s.dlg || {};
+    const hasCommon = this.items().some(([id]) => (s.vals[id] || '').trim());
+    const loadPrevNow = () => {
+      const pv = { k1: '(주)한빛물류 성남센터', k2: '123-45-67890', k3: '2층 상하차장 계단', k4: '노무법인 [법인명]', k5: '[은행명]', k6: '[계좌번호 가림]', k7: '' };
+      const t = {}; Object.keys(pv).forEach((k) => { t[k] = !!pv[k] || s.touched[k]; });
+      this.setState({ vals: pv, touched: t, dlg: null, prevMsg: '' });
+    };
+    const out = {
+      mode: s.mode, prev: s.prev, result: s.result, birth: s.birth, load: s.load,
+      isNew, isReopen: !isNew, loadErr: s.load === 'error', loadOk: s.load === 'ok', reload: () => this.setState({ load: 'ok' }),
+      p: s.p, onP, cName: s.cName, cDx: s.cDx,
+      onCName: (e) => this.setState({ cName: e.target.value }), onCDx: (e) => this.setState({ cDx: e.target.value }),
+      writer: s.writer, onWriter: (e) => this.setState({ writer: e.target.value }),
+      writerHint: isNew ? '로그인한 사람으로 채웠습니다. 사건 담당자는 바뀌지 않습니다.' : '이 문서의 기존 작성자입니다.',
+      dy: s.dy, dm: s.dm, dd: s.dd,
+      onDy: (e) => this.setState({ dy: e.target.value }), onDm: (e) => this.setState({ dm: e.target.value }), onDd: (e) => this.setState({ dd: e.target.value }),
+      dateHint: '예: 2026년 10월 11일 · ' + (isNew ? '오늘 날짜로 채웠습니다. 재해일, 진료일, 청구 기간에는 넣지 않습니다.' : '이 문서의 기존 작성 날짜입니다.'),
+      dateErr: dErr, dateClass: dErr ? 'bad' : '', dateInvalid: dErr ? 'true' : undefined, dateDesc: dErr ? 'd-help d-err' : 'd-help',
+      birthOk: !!birth, birthFail: !birth, birthText: birth,
+      ke, ce, ie, de, rrnBad, finishRrn: () => { this.setState({ rrn: this.rrnText(s.rrn), rrnOpen: false }); setTimeout(() => { const b = document.querySelector('.app #p-rr + button'); if (b) b.focus(); }, 0); },
+      rrn: s.rrn, rrnOpen, rrnReadOnly: !rrnOpen, rrnDisplay: this.rrnText(s.rrn),
+      // 2026-11-27 결정: 모든 직원이 전체 번호를 봅니다. 이번 문서용 수정 권한은 canAccessRrn으로 따집니다.
+      // 이전 문구: '가리기', '이번 문서에만 씁니다. 채우면 다시 가려집니다.'
+      // 이전 권한 안내: '전체 번호는 그대로 문서에 채웁니다. 번호를 보고 고치는 일은 이 환자 사건의 담당자와 관리자만 할 수 있습니다.'
+      // 이전 읽기 안내: '뒷자리를 가려 두었습니다. 이번 문서에 다른 번호를 써야 할 때만 "번호 수정"을 누르세요.'
+      openRrn: () => { if (s.rrnAcc !== 'no') this.setState({ rrnOpen: true }); },
+      rrnAcc: s.rrnAcc, onRrnAcc: (ev) => this.setState({ rrnAcc: ev.target.value, rrnOpen: false }),
+      rrnLocked: s.fillSt === 'caseDel' || s.rrnAcc === 'no',
+      rrnHelp: s.rrnAcc === 'no' ? '번호를 고치는 일은 이 환자 사건의 담당자와 관리자만 할 수 있습니다.' : '이번 문서에 다른 번호를 써야 할 때만 "번호 수정"을 누르세요.',
+      onRrn: (e) => this.setState({ rrn: e.target.value }),
+      guard: (e) => { if (docNames.length) ask(true)(e); else if (dirty) ask(false)(e); },
+      previousStage: () => {
+        if (docNames.length || dirty) this.setState({ leave: { href: previousHref, docs: !!docNames.length } });
+        else location.href = previousHref;
+      },
+      previewHref: 'S45.dc.html?forms=' + forms,
+      guardVals: (e) => { if (dirty) ask(false)(e); },
+      leaveOn: !!s.leave, leaveDocs: !!L.docs && docNames.length > 0, leaveVals: !(L.docs && docNames.length > 0),
+      leaveKicker: isNew ? '새 문서 작성' : '보관 문서 수정',
+      leaveDocVerb: isNew ? '채운' : '값을 반영한', leaveDocN: docNames.length,
+      leaveDocNames: (isNew ? '채운 문서: ' : '반영한 문서: ') + docNames.join(', '),
+      leaveDocWhere: isNew ? '채운 문서는 미리보기에서 저장해야 사건에 남습니다.' : '반영한 내용은 편집기에서 저장해야 문서에 남습니다.',
+      leaveDocGo: !isNew ? (chgRows.length ? '고친 값까지 넣으려면 "반영"을 누른 뒤 편집기에서 저장하세요.' : '저장하려면 "편집기로 이동"을 누르세요.') : (stale ? '고친 값까지 넣으려면 "' + refillAll + '"를 누른 뒤 미리보기에서 저장하세요.' : (s.fillSt === 'partial' ? '저장하려면 "채운 문서 미리보기"를 누르세요.' : '저장하려면 "미리보기로 이동"을 누르세요.')), leaveHref: L.href || '', leaveAct: isNew ? '채우기' : '반영',
+      closeLeave: () => this.setState({ leave: null }),
+      leaveKey: (e) => { if (e.key === 'Escape') this.setState({ leave: null }); },
+      common, commonUsed: common, commonUnused, hasUnused: commonUnused.length > 0, unusedCount: commonUnused.length,
+      prevInfo: s.prev === 'has' ? '지난 값: 정하은 · 2026-10-08 15:20:11' : '',
+      prevWho: '정하은 · 2026-10-08 15:20:11',
+      prevMsg: s.prevMsg,
+      askLoadPrev: () => {
+        if (s.prev === 'none') return this.setState({ prevMsg: '이 사건에 저장된 지난 공통 입력값이 없습니다' });
+        if (hasCommon) return this.setState({ dlg: { type: 'prev' } });
+        loadPrevNow();
+      },
+      loadPrev: loadPrevNow,
+      caseGone: s.fillSt === 'caseDel', notGone: s.fillSt !== 'caseDel',
+      // 사건 삭제는 처리 중이 아니라 끝난 상태다. 처리 중 안내·작성 그만두기를 숨기고 폼은 읽기 전용으로 둔다.
+      fillBusy: s.fillSt === 'busy', fillOff: s.fillSt === 'busy' || s.fillSt === 'caseDel',
+      fillCls: s.fillSt === 'caseDel' ? 'btn btn-secondary' : 'btn btn-primary pri', fillDesc: s.fillSt === 'caseDel' ? 'gone-sum' : undefined,
+      keepHint: isNew ? '여기서 고친 값은 이번 문서에만 씁니다. 이 화면에는 따로 저장이 없고, 채워야 문서에 남습니다.' : '여기서 고친 값은 이 문서에만 씁니다. 이 화면에는 따로 저장이 없고, "반영"한 뒤 편집기에서 저장해야 문서에 남습니다.',
+      canQuit: s.fillSt !== 'caseDel', canPrev: isNew && s.fillSt !== 'caseDel', fillOk: s.fillSt === 'ok', fillOkFresh: s.fillSt === 'ok' && !stale, fillPartial: s.fillSt === 'partial', stale,
+      okStale: s.fillSt === 'ok' && stale, partialFresh, partialStale: s.fillSt === 'partial' && stale,
+      docRows, resTitle: Object.keys(s.docSt).length || s.fillSt === 'caseDel' ? '양식별 결과' : '채울 양식',
+      busyText: s.busyDocs.length === 1 ? s.busyDocs[0] + '을 다시 채우는 중입니다…' : '문서를 채우는 중입니다…',
+      fillLabel, showFillBtn: !(s.fillSt === 'ok' && !stale),
+      previewLabel: partialFresh ? '채운 문서 미리보기 (1건)' : (stale ? (s.fillSt === 'partial' ? '고치기 전 값으로 채운 문서 미리보기 (1건)' : '고치기 전 값으로 미리보기') : ''),
+      chg, chgRows, chgN: chgRows.length, chgAny: chgRows.length > 0, chgNone: chgRows.length === 0,
+      chgSum: chgRows.length ? (s.reflected ? '반영한 뒤 고친 값 ' + chgRows.length + '개를 문서에 다시 반영합니다.' : '바뀐 값 ' + chgRows.length + '개를 문서에 반영합니다. 표에 없는 내용과 수기 편집은 그대로 둡니다.') : (s.reflected ? '바뀐 값을 모두 반영했습니다.' : '문서와 다른 값이 없어 반영할 것이 없습니다.'),
+      errSum: (() => { if (!s.tried) return ''; const L = common.filter((c) => c.err).map((c) => c.name); if (this.dateErr(s)) L.unshift('작성 날짜'); const ce0 = this.coreErr(s); ['cName', 'rrn', 'name'].forEach((k) => { if (ce0[k]) L.unshift(coreNames[k]); }); return L.length ? '고칠 칸 ' + L.length + '개: ' + L.join(', ') + '. 표시한 칸을 고친 뒤 다시 채우세요.' : ''; })(),
+      fill: () => {
+        if (s.fillSt === 'busy' || s.fillSt === 'caseDel') return;
+        if (this.dateErr(s) || common.some((c) => c.err) || Object.keys(this.coreErr(s)).length) { this.setState({ tried: true }); return this.focusErr(); }
+        if (cleared.length) return this.setState({ dlg: { type: 'cleared' }, tried: true });
+        doFill();
+      },
+      fillAnyway: doFill,
+      retryFailed: () => { this.setState({ fillSt: 'busy', busyDocs: [DB] }); setTimeout(() => this.setState({ fillSt: 'ok', docSt: { [DA]: 'ok', [DB]: 'ok' }, busyDocs: [] }), 900); },
+      reflect: () => { if (!chgRows.length) return; if (this.dateErr(s) || Object.keys(this.coreErr(s)).length) { this.setState({ tried: true }); return this.focusErr(); } this.setState({ reflected: true, docBase: this.cur(s) }); },
+      reflectDone: s.reflected && !chgRows.length,
+      dlgOn: !!s.dlg, dPrev: d.type === 'prev', dCleared: d.type === 'cleared', clearedNames: cleared.join(', '),
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      onMode: (e) => { const m = e.target.value; this.setState(Object.assign(this.init(m), { mode: m, rev: (s.rev || 0) + 1 })); },
+      onPrev: (e) => this.setState({ prev: e.target.value, prevMsg: '' }),
+      onResult: (e) => this.setState({ result: e.target.value }),
+      onBirth: (e) => this.setState({ birth: e.target.value }),
+      onLoad: (e) => this.setState({ load: e.target.value })
+    };
+    out.fillAct = partialFresh ? out.retryFailed : out.fill;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

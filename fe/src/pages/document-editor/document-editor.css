@@ -1,0 +1,123 @@
+.document-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--size-top-nav));
+}
+
+.document-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+
+.document-editor-title {
+  flex: 1 1 calc(7 * var(--space-xxl));
+  min-width: 0;
+  display: grid;
+  gap: var(--space-xxs);
+}
+
+.document-editor-bar h1,
+.document-editor-compare h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.document-editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.document-editor-notices {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.document-editor-notices:has(.notice) {
+  padding: var(--space-sm) var(--space-lg);
+}
+
+.document-editor-name-field {
+  display: grid;
+  gap: var(--space-xxs);
+  width: min(100%, calc(8 * var(--space-xl)));
+  margin-top: var(--space-xs);
+}
+
+.document-editor-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.document-editor-workspace:has(.document-editor-compare) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(8 * var(--space-xxl)));
+}
+
+.document-editor-canvas {
+  display: grid;
+  position: relative;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 65dvh;
+  background: var(--color-surface-2);
+}
+
+.document-editor-canvas > .notice {
+  align-self: start;
+  margin: var(--space-lg);
+}
+
+.document-editor-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.document-editor-compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 65dvh;
+  padding: var(--space-md);
+  border-inline-start: var(--size-border) solid var(--color-hairline);
+  background: var(--color-canvas);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.document-editor-compare p {
+  margin: 0;
+}
+
+.document-editor-compare-paper {
+  overflow: auto;
+  min-height: 0;
+  background: var(--color-surface-2);
+}
+
+.document-editor-compare-paper:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: calc(-1 * var(--size-focus));
+}
+
+.document-editor-compare-paper canvas {
+  background: var(--color-canvas);
+}
+
+.document-editor-compare-paper canvas:not([hidden]) {
+  display: block;
+}
+
+.document-editor-frame[data-opening] {
+  visibility: hidden;
+}

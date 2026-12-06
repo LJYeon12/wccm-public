@@ -1,0 +1,51 @@
+{
+  "name": "@wccm/be",
+  "private": true,
+  "version": "0.0.0",
+  "description": "산재환자 노무 관리 프로그램 서버",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run test:demo && vitest run --coverage",
+    "test:demo": "node --import tsx --test scripts/demo-seed.test.ts",
+    "demo:migrate": "tsx scripts/demo.ts migrate",
+    "demo:seed": "tsx scripts/demo.ts seed",
+    "demo:server": "tsx scripts/demo.ts serve",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "prisma:generate": "prisma generate",
+    "openapi": "tsx scripts/openapi.ts",
+    "pretypecheck": "prisma generate",
+    "pretest": "prisma generate"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1179.0",
+    "@fastify/ajv-compiler": "4.0.7",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/swagger": "9.9.3",
+    "@fastify/type-provider-typebox": "6.3.0",
+    "@node-rs/argon2": "2.2.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@rhwp/core": "0.8.7",
+    "@wccm/shared": "0.0.0",
+    "ajv-formats": "3.0.1",
+    "fastify": "5.12.8",
+    "fastify-plugin": "6.0.1",
+    "nodemailer": "10.5.0",
+    "pg": "8.23.1",
+    "playwright-core": "1.64.0",
+    "typebox": "1.4.6",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.0",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15"
+  }
+}

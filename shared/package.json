@@ -1,0 +1,21 @@
+{
+  "name": "@wccm/shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "서버(be)와 화면(fe)이 함께 쓰는 함수와 API 요청·응답 타입",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "api:types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  },
+  "dependencies": {
+    "libphonenumber-js": "1.13.16"
+  }
+}

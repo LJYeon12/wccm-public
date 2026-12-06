@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-05 기능 소개</title>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="onboarding-board.css">
+</head>
+<body class="ds onboarding">
+<header class="top-nav" id="first-run"><span class="top-nav-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span></header>
+<div id="replay-nav" hidden><nav class="top-nav" aria-label="상단 메뉴"><span class="top-nav-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span><ul class="top-nav-menu"><li><a class="top-nav-link" href="S10.dc.html" data-mypage aria-current="page">마이페이지</a></li><li><a class="top-nav-link" href="S20.dc.html">환자 찾기</a></li><li><a class="top-nav-link" href="S30.dc.html">사건 검색</a></li><li data-admin hidden><a class="top-nav-link" href="S50.dc.html">관리자</a></li></ul><span class="top-nav-spacer"></span><span class="top-nav-user" data-role-label></span><a class="top-nav-link" href="Main.dc.html">로그아웃</a></nav></div>
+<main class="onboard-main">
+<header class="onboard-band"><div class="onboard-frame intro-header"><h1>기능 소개</h1><p id="position"></p></div></header>
+<div class="onboard-frame onboard-content">
+<ol class="intro-progress" aria-label="기능 소개 단계"><li>환자·사건</li><li>문서·출력</li><li>관리자 기능</li></ol>
+<section class="intro-stage" aria-labelledby="stage-0">
+<div class="stage-copy"><h2 id="stage-0" tabindex="-1" aria-describedby="position">환자와 사건 관리</h2><p>환자를 찾아 등록하고, 환자별로 사건을 관리할 수 있습니다. 사건 상세에서 진행정보와 재해일지를 확인하세요.</p></div>
+<div class="stage-images"><figure><img src="onboarding-captures/s32.png" alt=""><figcaption>사건 진행정보</figcaption></figure></div>
+</section>
+<section class="intro-stage" hidden aria-labelledby="stage-1">
+<div class="stage-copy"><h2 id="stage-1" tabindex="-1" aria-describedby="position">문서 자동 작성과 출력</h2><p>양식 묶음을 고르고 값을 확인하면 문서를 채울 수 있습니다. 저장한 문서는 HWP나 PDF로 내려받거나 인쇄할 수 있습니다.</p></div>
+<div class="stage-images"><figure><img src="onboarding-captures/s45.png" alt=""><figcaption>저장한 문서와 출력</figcaption></figure></div>
+</section>
+<section class="intro-stage intro-stage-admin" hidden aria-labelledby="stage-2">
+<div class="stage-copy"><h2 id="stage-2" tabindex="-1" aria-describedby="position">관리자 기능</h2><p>관리자는 직원 계정과 공통 입력 항목을 관리할 수 있습니다. 양식 목록에서 사용할 양식을 확인하고 새 양식을 등록할 수 있습니다. 공용 폼 설정에서 양식의 칸을 고르고 값을 연결한 뒤, 가상값으로 문서를 대조하고 직원에게 적용할 수 있습니다.</p></div>
+<div class="stage-images"><figure><img src="onboarding-captures/s50.png" alt=""><figcaption>직원 계정</figcaption></figure>
+<figure><img src="onboarding-captures/s53.png" alt=""><figcaption>공용 폼 가상값 미리보기</figcaption></figure></div>
+</section>
+<footer class="intro-actions" aria-label="단계 이동">
+<a class="btn btn-ghost" id="skip" href="Main.dc.html">건너뛰기</a>
+<div><button type="button" class="btn btn-secondary" id="previous" hidden>이전</button><button type="button" class="btn btn-primary" id="next">다음</button></div>
+</footer>
+</div>
+</main>
+<script>
+(function introActions({params,role}) {
+    const replay = params.get('mode') === 'replay';
+    const topic = params.get('topic') || 'patient';
+    const guide = 'S11.dc.html?' + new URLSearchParams({ role, topic }) + '#replay';
+    const destination = replay ? guide : params.get('next') === 'setup' ? 'S00.dc.html' : 'Main.dc.html';
+    const stages = Array.from(document.querySelectorAll('.intro-stage'));
+    const positions = Array.from(document.querySelectorAll('.intro-progress li'));
+    const position = document.querySelector('#position');
+    const previous = document.querySelector('#previous');
+    const next = document.querySelector('#next');
+    let current = 0;
+
+    document.querySelector('#first-run').hidden = replay;
+    document.querySelector('#replay-nav').hidden = !replay;
+    document.querySelector('#skip').href = destination;
+    if (replay) {
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') location.assign(guide);
+      });
+    }
+    function showStep() {
+      stages.forEach((stage,index) => { stage.hidden = index !== current; });
+      positions.forEach((item,index) => {
+        if (index === current) item.setAttribute('aria-current','step');
+        else item.removeAttribute('aria-current');
+      });
+      position.textContent = (current + 1) + ' / ' + stages.length + '단계';
+      previous.hidden = current === 0;
+      next.textContent = current < stages.length - 1 ? '다음' : replay ? '사용 가이드로 돌아가기' : '시작하기';
+      stages[current].querySelector('h2').focus();
+    }
+    previous.addEventListener('click', () => {
+      current -= 1;
+      showStep();
+    });
+    next.addEventListener('click', () => {
+      if (current === stages.length - 1) location.assign(destination);
+      else {
+        current += 1;
+        showStep();
+      }
+    });
+    requestAnimationFrame(showStep);
+  })((function common() {
+    const params = new URLSearchParams(location.search);
+    const role = params.get('role') === 'admin' ? 'admin' : 'staff';
+    document.querySelectorAll('[data-admin]').forEach(item => { item.hidden = role !== 'admin'; });
+    document.querySelector('[data-role-label]').textContent = role === 'admin' ? '시연관리자 · 관리자' : '시연담당자 · 직원';
+    if (role === 'admin') {
+      document.querySelectorAll('[data-mypage]').forEach(link => { link.href = 'S10.dc.html?role=admin'; });
+    }
+    return {params, role};
+  })());
+</script>
+</body>
+</html>

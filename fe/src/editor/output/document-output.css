@@ -1,0 +1,22 @@
+.document-print {
+  display: none;
+}
+
+@media print {
+  body:has(.document-print) > :not(.document-print) {
+    display: none !important;
+  }
+  .document-print {
+    display: block;
+  }
+  .document-print canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 95vh;
+    object-fit: contain;
+    break-after: page;
+  }
+  .document-print canvas:last-child {
+    break-after: auto;
+  }
+}

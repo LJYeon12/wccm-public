@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-22 환자 등록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px}
+.wf input{font:inherit;padding:8px;border:1px solid #555;min-height:40px;background:#fff;color:#111;max-width:100%}
+.wf input:disabled{background:#eee;color:#555}
+.wf input.bad{border:2px solid #b3261e}
+.req{font-size:12px;font-weight:normal}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>미리 채우기
+<select value="{{preset}}" onChange="{{onPreset}}">
+<option value="blank">빈 양식</option>
+<option value="ok">정상 입력</option>
+<option value="errs">필수 빈칸·글자 수 초과</option>
+<option value="rrnBad">주민번호 생년월일 오류</option>
+<option value="dup">이미 있는 주민번호</option>
+</select>
+</label>
+<label>다음 등록 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">등록 실패</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+</select>
+</label>
+<span>중복 예: 770925-1234567</span>
+</div>
+
+<div class="meta">
+<b>S-22 환자 등록</b>
+<span>근거 기능 명세: FS-01-01, FS-01-02 · 함께 반영: FS-10-01(실패·결과 확인)</span>
+<span>흐름: F-01</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="on" href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="sp"></span>
+<span>박지현 (직원)</span>
+<a href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<div style="max-width: 760px; padding: 16px; display: flex; flex-direction: column; gap: 14px" onKeyDown="{{enterKey}}">
+<div><a href="S20.dc.html" onClick="{{guard}}">← 환자 찾기로 돌아가기</a></div>
+<h1 style="margin: 0; font-size: 20px">환자 등록</h1>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status" style="flex-direction: column; align-items: flex-start">
+<span>환자를 등록했습니다. 이 환자의 상세 화면으로 이동합니다.</span>
+<a class="btn pri" href="S21.dc.html">환자 상세로 이동</a>
+<span class="hint">시안 한계: 실제 화면은 등록 뒤 바로 환자 상세(S-21)로 이동합니다.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<span class="hint">다섯 항목 모두 필수입니다. 사건 없이 환자만 등록할 수 있습니다.</span>
+
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>등록하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: R-20261011-1015</span><button type="button" class="btn sm" onClick="{{submit}}">다시 등록</button></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>등록 결과를 확인 중입니다. 같은 환자가 두 번 등록되지 않도록 확인이 끝날 때까지 기다리세요.</span><button type="button" class="btn sm" onClick="{{recheck}}">다시 확인</button></div></sc-if>
+<sc-if value="{{bnDup}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>같은 주민번호의 환자가 이미 있습니다. 새로 등록하지 않았습니다. 입력 내용은 유지되어 있습니다.</span><a class="btn sm" href="S21.dc.html">기존 환자 보기</a></div></sc-if>
+
+<div class="fld">
+<label for="f-nm">이름 <span class="req">(필수)</span></label>
+<input id="f-nm" class="{{c.name}}" value="{{v.name}}" onInput="{{on.name}}" disabled="{{busy}}">
+<span class="hint">{{n.name}} / 100자 · 이름 안의 띄어쓰기와 하이픈은 그대로 저장합니다.</span>
+<sc-if value="{{e.name}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.name}}</span></sc-if>
+</div>
+
+<fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<legend style="padding: 0 0 4px">연락처 <span class="req">(필수 · 대표 번호 한 개)</span></legend>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div class="fld" style="width: 110px"><label for="f-cc" class="hint">국가번호</label><input id="f-cc" class="{{c.cc}}" value="{{v.cc}}" onInput="{{on.cc}}" disabled="{{busy}}"></div>
+<div class="fld" style="flex: 1 1 260px"><label for="f-ph" class="hint">전화번호</label><input id="f-ph" inputmode="tel" class="{{c.phone}}" value="{{v.phone}}" onInput="{{on.phone}}" disabled="{{busy}}" placeholder="010-1234-5678"></div>
+</div>
+<span class="hint">숫자, 공백, 하이픈, 괄호를 쓸 수 있습니다. 국가번호를 붙여 저장합니다. 예: +82 / 010-1234-5678 → +821012345678</span>
+<sc-if value="{{e.phone}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.phone}}</span></sc-if>
+</fieldset>
+
+<div class="fld">
+<label for="f-ad">주소 <span class="req">(필수)</span></label>
+<input id="f-ad" class="{{c.addr}}" value="{{v.addr}}" onInput="{{on.addr}}" disabled="{{busy}}">
+<span class="hint">{{n.addr}} / 300자</span>
+<sc-if value="{{e.addr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.addr}}</span></sc-if>
+</div>
+
+<div class="fld">
+<label for="f-jb">직업 <span class="req">(필수)</span></label>
+<input id="f-jb" class="{{c.job}}" value="{{v.job}}" onInput="{{on.job}}" disabled="{{busy}}">
+<span class="hint">{{n.job}} / 100자</span>
+<sc-if value="{{e.job}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.job}}</span></sc-if>
+</div>
+
+<div class="fld">
+<label for="f-rr">주민번호 <span class="req">(필수)</span></label>
+<input id="f-rr" inputmode="numeric" class="{{c.rrn}}" value="{{v.rrn}}" onInput="{{on.rrn}}" disabled="{{busy}}" placeholder="900101-1234567" style="max-width: 260px">
+<span class="hint">13자리. 하이픈은 있어도 없어도 됩니다.</span>
+<sc-if value="{{e.rrn}}" hint-placeholder-val="{{false}}"><span class="ferr">{{e.rrn}}</span></sc-if>
+</div>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid #999; padding-top: 12px">
+<button type="button" class="btn pri" onClick="{{submit}}" disabled="{{lock}}">{{submitLabel}}</button>
+<a class="btn" href="S20.dc.html" onClick="{{guard}}">취소</a>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{true}}">
+<h2 id="dlg-t">등록하지 않은 입력이 있습니다</h2>
+<p style="margin: 0">입력한 환자 정보를 등록하고 나갈까요? 그냥 나가면 입력한 내용은 남지 않습니다.</p>
+<p class="hint" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 입력을 계속합니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" aria-label="닫기">X</button>
+<a class="btn" href="{{leaveHref}}">그냥 나가기</a>
+<button type="button" class="btn pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">환자를 등록했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 등록 뒤 바로 이동합니다.</p>
+<div class="acts"><a class="btn pri" href="{{leaveHref}}" autoFocus="{{true}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 이 화면은 모든 직원이 같은 기능을 씁니다. 관리자 메뉴만 관리자에게 보입니다.</li>
+<li><b>등록 중 나가기 (제안, 2026-10-11 사용자 확인)</b> 명세에는 없지만 입력을 잃지 않는다는 원칙에 따라 ux-rules의 미저장 이동 확인을 적용했습니다. 입력한 것이 있을 때만 "저장하고 나가기 / 그냥 나가기"를 묻고, 없으면 묻지 않고 돌아갑니다. "저장하고 나가기"는 등록을 시도하며, 실패하거나 입력 오류가 있으면 이동하지 않습니다.</li>
+<li><b>전화번호 형식 검사 (질문 유지)</b> 국가별로 허용할 번호 형식(FS-01-01 후속 확인)이 정해지지 않아 글자 종류만 검사합니다.</li>
+<li><b>주민번호 검사</b> 자릿수와 실제 있는 생년월일만 검사합니다. 내·외국인 번호와 발급 시기별 규칙은 공식 규격과 대조가 남아 있습니다(FS-01-02).</li>
+<li><b>중복 안내</b> copy.md의 "같은 주민번호의 환자가 이미 있습니다. [기존 환자 보기]"를 썼습니다. 다른 화면으로 가면 입력 내용은 남지 않습니다.</li>
+<li><b>문구 제안</b> 빈칸, 글자 수 초과, 생년월일 오류, 등록 실패와 결과 확인 문구는 명세에 정한 문구가 없어 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { preset: 'blank', result: 'ok', v: this.blank(), tried: false, st: 'idle', dup: false };
+  }
+  blank() { return { name: '', cc: '+82', phone: '', addr: '', job: '', rrn: '' }; }
+  presets() {
+    return {
+      blank: this.blank(),
+      ok: { name: '탁 미 경', cc: '+82', phone: '010-5821-3307', addr: '인천광역시 남동구 논현로 [번지 생략] 2층', job: '자동차 부품 조립원', rrn: '840517-2345678' },
+      errs: { name: '', cc: '+82', phone: '', addr: '서울특별시 '.repeat(40), job: '건설 현장 형틀 목공', rrn: '84051' },
+      rrnBad: { name: '응우옌 반 남', cc: '+84', phone: '91-777-0420', addr: '경기도 안산시 단원구 [번지 생략]', job: '도금 공장 생산직', rrn: '880231-5123456' },
+      dup: { name: '박성호', cc: '+82', phone: '010-4418-2075', addr: '경기도 성남시 중원구 [번지 생략]', job: '물류센터 상하차 작업원', rrn: '770925-1234567' }
+    };
+  }
+  validRrn(raw) {
+    const d = raw.replace(/[\s-]/g, '');
+    if (!/^\d{13}$/.test(d)) return 'len';
+    const g = d[6];
+    const cent = '1256'.indexOf(g) >= 0 ? 1900 : ('3478'.indexOf(g) >= 0 ? 2000 : ('90'.indexOf(g) >= 0 ? 1800 : 0));
+    if (!cent) return 'birth';
+    const y = cent + Number(d.slice(0, 2)), m = Number(d.slice(2, 4)), dd = Number(d.slice(4, 6));
+    const t = new Date(y, m - 1, dd);
+    if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== dd) return 'birth';
+    return '';
+  }
+  errors(v) {
+    const e = {};
+    const len = (k, max, label) => { const t = v[k].trim(); if (!t) e[k] = label + ' 입력하세요.'; else if (t.length > max) e[k] = max + '자를 넘었습니다. ' + (t.length - max) + '자를 줄이세요. 자동으로 자르지 않습니다.'; };
+    len('name', 100, '이름을'); len('addr', 300, '주소를'); len('job', 100, '직업을');
+    if (!v.phone.trim()) e.phone = '연락처를 입력하세요.';
+    else if (!/^\+?\d+$/.test(v.cc.trim()) ) e.phone = '국가번호는 + 와 숫자로 입력하세요. 예: +82';
+    else if (!/^[\d\s\-()]+$/.test(v.phone.trim())) e.phone = '전화번호에는 숫자, 공백, 하이픈, 괄호만 쓸 수 있습니다.';
+    else if ((v.cc + v.phone).length > 50) e.phone = '50자를 넘었습니다. 줄이세요.';
+    const r = v.rrn.trim();
+    if (!r) e.rrn = '주민번호를 입력하세요.';
+    else { const x = this.validRrn(r); if (x === 'len') e.rrn = '주민번호 13자리를 입력하세요.'; if (x === 'birth') e.rrn = '주민번호 앞자리의 생년월일이 맞지 않습니다. 다시 확인하세요.'; }
+    return e;
+  }
+  renderVals() {
+    const s = this.state;
+    const v = s.v;
+    const all = this.errors(v);
+    const e = {}; ['name', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { e[k] = s.tried ? (all[k] || '') : ''; });
+    if (s.dup) e.rrn = '같은 주민번호의 환자가 이미 있습니다.';
+    const c = {}; ['name', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { c[k] = e[k] ? 'bad' : ''; }); c.cc = c.phone;
+    const on = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { on[k] = (ev) => this.setState({ v: Object.assign({}, this.state.v, { [k]: ev.target.value }), dup: k === 'rrn' ? false : this.state.dup }); });
+    const busy = s.st === 'busy';
+    const submit = (href) => {
+      if (busy || s.st === 'unknown') return;
+      if (Object.keys(this.errors(this.state.v)).length) return this.setState({ tried: true });
+      if (this.state.v.rrn.replace(/[\s-]/g, '') === '7709251234567') return this.setState({ tried: true, dup: true, st: 'idle' });
+      this.setState({ st: 'busy', tried: true });
+      setTimeout(() => {
+        const r = this.state.result;
+        this.setState({ st: r === 'ok' ? 'done' : r, dlg: r === 'ok' && href ? { type: 'nav', href } : null });
+      }, 900);
+    };
+    const hasInput = ['name', 'phone', 'addr', 'job', 'rrn'].some((k) => v[k].trim()) || v.cc.trim() !== '+82';
+    const d = s.dlg || {};
+    return {
+      preset: s.preset, result: s.result, v, e, c, on,
+      n: { name: v.name.trim().length, addr: v.addr.trim().length, job: v.job.trim().length },
+      busy, lock: busy || s.st === 'unknown',
+      submitLabel: busy ? '등록 중…' : (s.st === 'fail' ? '다시 등록' : '등록'),
+      done: s.st === 'done', notDone: s.st !== 'done',
+      bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown', bnDup: s.dup,
+      submit: () => submit(),
+      enterKey: (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') submit(); },
+      guard: (ev) => { if (hasInput && s.st !== 'done') { ev.preventDefault(); this.setState({ dlg: { type: 'leave', href: ev.currentTarget.getAttribute('href') } }); } },
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dNav: d.type === 'nav', leaveHref: d.href || '',
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (ev) => { if (ev.key === 'Escape') this.setState({ dlg: null }); },
+      leaveSave: () => { const href = d.href; this.setState({ dlg: null }); submit(href); },
+      recheck: () => this.setState({ st: 'done' }),
+      onPreset: (ev) => { const k = ev.target.value; this.setState({ preset: k, v: Object.assign({}, this.presets()[k]), tried: k === 'errs' || k === 'rrnBad', st: 'idle', dup: false }); },
+      onResult: (ev) => this.setState({ result: ev.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

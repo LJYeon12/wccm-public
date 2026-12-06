@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-45 생성 문서 미리보기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.wf input{font:inherit;padding:6px 8px;border:1px solid #555;min-height:36px;background:#fff;color:#111;max-width:100%}
+.wf input:disabled{background:#eee;color:#555}
+.wf input.bad{border:2px solid #b3261e}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.note{font-size:12px;color:#7a4b00}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.doc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;font:inherit;padding:10px;border:1px solid #999;background:#fff;color:#111;cursor:pointer}
+.doc[aria-current=true]{border:2px solid #111;background:#eee}
+.page{border:1px solid #777;background:#fff;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:24px}
+.page i{display:block;height:10px;background:#ddd}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:540px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:30}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>들어온 경로
+<select value="{{entry}}" onChange="{{onEntry}}">
+<option value="new">새 작성 결과 (S-42 채우기 뒤)</option>
+<option value="reopen">저장 문서 열기 (S-40에서)</option>
+</select>
+</label>
+<label>다음 저장 결과
+<select value="{{saveResult}}" onChange="{{onSave}}">
+<option value="ok">성공</option>
+<option value="fail">저장 실패</option>
+<option value="conflict">충돌 (다른 직원이 먼저 저장)</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+<option value="deleted">다른 직원이 문서 삭제</option>
+<option value="caseDel">다른 직원이 사건 삭제</option>
+</select>
+</label>
+<label>미리보기
+<select value="{{pv}}" onChange="{{onPv}}">
+<option value="ok">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="fail">미리보기 실패</option>
+</select>
+</label>
+<label>다운로드 결과
+<select value="{{dlResult}}" onChange="{{onDl}}">
+<option value="ok">성공</option>
+<option value="partial">일부 변환 실패</option>
+<option value="fail">다운로드 실패</option>
+</select>
+</label>
+<label>인쇄 결과
+<select value="{{prResult}}" onChange="{{onPr}}">
+<option value="ok">인쇄 창 열림</option>
+<option value="unknown">출력 여부 불명확</option>
+</select>
+</label>
+<span>전체 저장은 첫 문서를 성공으로, 나머지를 "다음 저장 결과"로 처리해 부분 성공을 보여 줍니다.</span>
+</div>
+
+<div class="meta">
+<b>S-45 생성 문서 미리보기</b>
+<span>근거 기능 명세: FS-06-02~04, FS-07-01~03·05·06, FS-05-02·04, FS-10-01~03 · 함께 반영: FS-07-04(작업 끝내기), FS-07-07(삭제된 문서)</span>
+<span>흐름: F-03, F-04, F-05</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="sp"></span>
+<span>박지현 (직원)</span>
+<a href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline">
+<h1 style="margin: 0; font-size: 20px">{{pageTitle}}</h1>
+<span>응우옌 티 투 흐엉 / 요양급여 청구 (요추·우측 어깨)</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{multi}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{saveAll}}" disabled="{{anyBusy}}">전체 저장</button><button type="button" class="btn" onClick="{{zipAll}}" disabled="{{noneSaved}}">모두 내려받기 (ZIP)</button></sc-if>
+<button type="button" class="btn pri" onClick="{{finish}}">문서 작업 끝내기</button>
+</div>
+</div>
+
+<sc-if value="{{batchMsg}}" hint-placeholder-val="{{false}}">
+<div class="{{batchClass}}" role="alert" style="flex-direction: column; align-items: stretch">
+<b>{{batchMsg}}</b>
+<sc-for list="{{batchRows}}" as="b" hint-placeholder-count="2"><div>{{b}}</div></sc-for>
+<sc-if value="{{batchRetry}}" hint-placeholder-val="{{false}}"><div><button type="button" class="btn sm" onClick="{{retryBatch}}">실패한 문서 다시 저장</button></div></sc-if>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<nav aria-label="이번 작업의 문서" style="flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="2">
+<button type="button" class="doc" aria-current="{{d.cur}}" onClick="{{d.pick}}">
+<b style="overflow-wrap: anywhere">{{d.name}}</b>
+<span class="hint">{{d.form}}</span>
+<span>상태: {{d.status}}</span>
+</button>
+</sc-for>
+<sc-if value="{{genFailed}}" hint-placeholder-val="{{false}}"><div class="ban e" style="font-size: 13px">채우기에 실패한 문서 1개는 값 입력(S-42)에서 다시 채울 수 있습니다.</div></sc-if>
+</nav>
+
+<section aria-labelledby="h-doc" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; border: 1px solid #999; padding: 14px">
+<h2 id="h-doc" style="margin: 0; font-size: 16px; overflow-wrap: anywhere">{{cur.name}}</h2>
+
+<sc-if value="{{caseGone}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>이 사건은 다른 직원이 삭제했습니다. 문서 작업을 끝냈고, 저장하지 않은 문서와 수정은 남지 않습니다.</span><a class="btn sm" href="S20.dc.html">환자 찾기로</a></div></sc-if>
+<sc-if value="{{cur.deleted}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>삭제된 문서입니다. 저장, 다운로드, 인쇄를 할 수 없고, 저장하지 않은 수정으로 되살리지 않습니다.</span></div></sc-if>
+<sc-if value="{{cur.bnFail}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>저장하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: D-20261011-1412</span><button type="button" class="btn sm" onClick="{{saveCur}}">다시 저장</button></div></sc-if>
+<sc-if value="{{cur.bnUnknown}}" hint-placeholder-val="{{false}}"><div class="ban w" role="status"><span>저장 결과를 확인 중입니다. 확인이 끝나기 전에는 다운로드와 인쇄를 할 수 없습니다.</span><button type="button" class="btn sm" onClick="{{recheck}}">다시 확인</button></div></sc-if>
+<sc-if value="{{cur.bnConflict}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert" style="flex-direction: column; align-items: flex-start"><span>다른 직원이 이 문서를 먼저 저장했습니다. 내 수정은 이 화면에 그대로 있습니다. 편집기에서 최신 저장본을 옆에 띄워 비교하고 필요한 부분을 옮긴 뒤 저장하세요.</span><span class="hint">최신 저장: 정하은 · 2026-10-11 11:31:08</span><a class="btn sm" href="S43.dc.html">편집기에서 비교하기</a></div></sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 280px">
+<label for="dn">문서 이름 (1~30자)</label>
+<input id="dn" class="{{cur.nameClass}}" value="{{cur.name}}" onInput="{{onName}}" disabled="{{cur.locked}}">
+<span class="hint">{{cur.nameCount}} / 30자 · 같은 사건의 다른 문서와 이름이 겹치면 저장할 수 없습니다.</span>
+<sc-if value="{{cur.nameErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{cur.nameErr}}</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span>양식: {{cur.form}}</span>
+<span class="hint">{{cur.lastText}}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" class="btn pri" onClick="{{saveCur}}" disabled="{{cur.noSave}}">{{cur.saveLabel}}</button>
+<sc-if value="{{cur.editNew}}" hint-placeholder-val="{{true}}"><a class="btn" href="S43.dc.html">편집기로 열기</a></sc-if>
+<sc-if value="{{cur.editSaved}}" hint-placeholder-val="{{false}}"><a class="btn" href="S42.dc.html">수정하기 (값 확인 후 편집기)</a></sc-if>
+<span style="flex: 1 1 auto"></span>
+<button type="button" class="btn" onClick="{{dlHwp}}" disabled="{{cur.noOut}}" aria-describedby="out-h">HWP 내려받기</button>
+<button type="button" class="btn" onClick="{{dlPdf}}" disabled="{{cur.noOut}}" aria-describedby="out-h">PDF 내려받기</button>
+<button type="button" class="btn" onClick="{{print}}" disabled="{{cur.noOut}}" aria-describedby="out-h">인쇄</button>
+</div>
+<sc-if value="{{cur.noOut}}" hint-placeholder-val="{{true}}"><span id="out-h" class="hint">{{cur.outWhy}}</span></sc-if>
+<sc-if value="{{outMsg}}" hint-placeholder-val="{{false}}"><div class="{{outClass}}" role="status"><span>{{outMsg}}</span><sc-if value="{{outRetry}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm" onClick="{{dlPdf}}">다시 받기</button></sc-if></div></sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #ccc; padding-top: 10px">
+<button type="button" class="btn sm" onClick="{{prevPage}}" disabled="{{noPrev}}">이전 쪽</button>
+<span>{{pageNo}} / {{cur.pages}}쪽</span>
+<button type="button" class="btn sm" onClick="{{nextPage}}" disabled="{{noNext}}">다음 쪽</button>
+<span style="flex: 1 1 auto"></span>
+<button type="button" class="btn sm" onClick="{{fitWidth}}" aria-pressed="{{isFit}}">쪽 너비 맞춤</button>
+<button type="button" class="btn sm" onClick="{{zoomOut}}" aria-label="축소">−</button>
+<span>{{zoomText}}</span>
+<button type="button" class="btn sm" onClick="{{zoomIn}}" aria-label="확대">+</button>
+</div>
+<div style="background: #e6e6e6; padding: 16px; overflow: auto; max-height: 560px" aria-label="페이지 미리보기">
+<sc-if value="{{pvLoading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">미리보기를 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{pvFail}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>미리보기를 만들지 못했습니다. 다른 문서는 계속 볼 수 있습니다.</span><button type="button" class="btn sm" onClick="{{pvRetry}}">다시 보기</button></div></sc-if>
+<sc-if value="{{pvOk}}" hint-placeholder-val="{{true}}">
+<div class="page" style="{{pageStyle}}">
+<b style="text-align: center">[{{cur.form}} — {{pageNo}}쪽 미리보기 자리]</b>
+<span>성명: 응우옌 티 투 흐엉 · 생년월일: 1988-02-14</span>
+<span>사업장명: (주)한빛물류 성남센터 · 작성일: 2026년 10월 11일</span>
+<i></i><i style="width: 80%"></i><i></i><i style="width: 60%"></i><i></i><i style="width: 70%"></i>
+<span class="hint">의사 소견, 서명, 날인 칸은 비워 둡니다(자동으로 채우지 않음).</span>
+</div>
+</sc-if>
+</div>
+</section>
+</div>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dFinish}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장하지 않은 문서가 {{unsavedCount}}개 있습니다</h2>
+<sc-for list="{{unsavedNames}}" as="u" hint-placeholder-count="1"><div>· {{u}}</div></sc-for>
+<p class="hint" style="margin: 0">버리면 저장하지 않은 수정과 생성 결과만 지웁니다. 이미 저장한 문서는 그대로입니다.</p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">계속 편집</button>
+<a class="btn" href="{{finishHref}}">버리기</a>
+<button type="button" class="btn pri" onClick="{{finishSave}}">저장</button>
+</div>
+</sc-if>
+<sc-if value="{{dFinishOk}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">모두 저장했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 저장 뒤 바로 문서 작업을 끝냅니다.</p>
+<div class="acts"><a class="btn pri" href="{{finishHref}}" autoFocus="{{true}}">문서 작업 끝내기</a></div>
+</sc-if>
+<sc-if value="{{dZip}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">모두 내려받기 — 파일 형식 선택</h2>
+<p style="margin: 0">이번 작업에서 저장된 문서를 선택한 형식으로 바꿔 ZIP 하나로 받습니다.</p>
+<fieldset style="border: 1px solid #999; margin: 0; padding: 8px 12px; display: flex; gap: 16px">
+<legend class="hint">형식</legend>
+<label style="display: flex; gap: 6px; align-items: center"><input type="radio" name="zf" checked="{{zipHwp}}" onChange="{{pickHwp}}" autoFocus="{{true}}"> HWP</label>
+<label style="display: flex; gap: 6px; align-items: center"><input type="radio" name="zf" checked="{{zipPdf}}" onChange="{{pickPdf}}"> PDF</label>
+</fieldset>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}">취소</button><button type="button" class="btn pri" onClick="{{zipGo}}">내려받기</button></div>
+</sc-if>
+<sc-if value="{{dPartial}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">일부 파일을 만들지 못했습니다</h2>
+<p style="margin: 0">장해급여 청구서 2026-10-11: PDF로 바꾸지 못했습니다. 표 안의 글꼴을 바꾸지 못했습니다.</p>
+<p style="margin: 0">성공한 파일만 ZIP으로 받을까요? 받더라도 전체 성공으로 보지 않습니다.</p>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button><button type="button" class="btn pri" onClick="{{takePartial}}">성공한 파일만 받기</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 문서 저장, 다운로드, 인쇄는 모든 직원이 할 수 있어 권한에 따라 달라지는 버튼이 없습니다. 다운로드와 인쇄는 저장에 성공한 문서에서만 켜집니다.</li>
+<li><b>IA-Q03 배치</b> 왼쪽 문서 목록, 오른쪽 선택 문서의 페이지 미리보기로 그렸습니다(FS-06-03). 미리보기 기본은 "쪽 너비 맞춤"입니다(제안, 2026-10-11 사용자 확인).</li>
+<li><b>문서 충돌 비교 (2026-10-11 사용자 확인)</b> 비교는 편집기(S-43)에서 합니다. 내 수정은 그대로 두고 최신 저장본을 옆에 읽기 전용으로 띄웁니다. 이 화면에서는 내 수정을 지우지 않고 편집기로 안내만 합니다.</li>
+<li><b>새 작성 중 나가기</b> 상단 메뉴로 나갈 때도 "문서 작업 끝내기"와 같은 확인(저장 / 버리기 / 계속 편집)을 보여 줍니다.</li>
+<li><b>ZIP (2026-10-11 사용자 확인)</b> "모두 내려받기"는 HWP와 PDF 중 형식을 고른 뒤 이번 작업에서 저장된 문서만 ZIP 하나로 받습니다(FS-07-05 "선택 형식").</li>
+<li><b>인쇄</b> 인쇄는 PC 인쇄 창(기본 1부, 단면, 원본 용지)을 엽니다. 출력 여부가 불명확하면 자동으로 다시 인쇄하지 않습니다.</li>
+<li><b>문구 제안</b> "삭제된 문서입니다"와 "저장 결과를 확인 중입니다"는 명세 문구입니다. 다운로드, 인쇄, 작업 끝내기 문구는 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ entry: 'new', saveResult: 'ok', pv: 'ok', dlResult: 'ok', prResult: 'ok', toast: '' }, this.init('new'));
+  }
+  init(entry) {
+    const docs = entry === 'new'
+      ? [{ id: 'd1', name: '요양급여신청서 2026-10-11', form: '[양식 묶음 3] 요양·급여 신청 묶음', pages: 5, st: 'ready', savedName: null, last: null },
+         { id: 'd2', name: '장해급여 청구서 2026-10-11', form: '[양식 묶음 7] 장해급여 청구 묶음', pages: 7, st: 'ready', savedName: null, last: null }]
+      : [{ id: 'd0', name: '요양급여신청서 2026-10-08', form: '[양식 묶음 3] 요양·급여 신청 묶음', pages: 5, st: 'saved', savedName: '요양급여신청서 2026-10-08', last: '정하은 · 2026-10-08 15:20:11' }];
+    return { docs, sel: docs[0].id, page: 1, zoom: 'fit', batch: null, out: null, dlg: null, tried: false, caseDel: false };
+  }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  now() { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return '2026-10-11 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  nameErr(doc, docs) {
+    const t = doc.name.trim();
+    if (!t) return '문서 이름을 입력하세요.';
+    if (t.length > 30) return '30자를 넘었습니다. ' + (t.length - 30) + '자를 줄이세요.';
+    if (/[\r\n]/.test(doc.name)) return '줄바꿈은 쓸 수 없습니다.';
+    const others = ['요양급여신청서 2026-10-08', '휴업급여 청구서 — 9월분 다시 작성', '소견서 발급 의뢰서'].concat(docs.filter((x) => x.id !== doc.id).map((x) => x.name.trim()));
+    if (doc.id !== 'd0' && others.some((n) => n.toLowerCase() === t.toLowerCase())) return '같은 사건에 같은 이름의 문서가 있습니다. 다른 이름을 입력하세요.';
+    return '';
+  }
+  upd(id, patch) { this.setState({ docs: this.state.docs.map((d) => (d.id === id ? Object.assign({}, d, patch) : d)) }); }
+  saveOne(id, forced) {
+    const doc = this.state.docs.find((d) => d.id === id);
+    if (!doc || doc.deleted) return;
+    if (this.nameErr(doc, this.state.docs)) { this.setState({ tried: true }); return 'name'; }
+    this.upd(id, { st: 'saving' });
+    return new Promise((res) => setTimeout(() => {
+      const r = forced || this.state.saveResult;
+      if (r === 'ok') { this.upd(id, { st: 'saved', savedName: doc.name, last: '박지현 · ' + this.now() }); this.flash('저장했습니다.'); res('ok'); }
+      else if (r === 'deleted') { this.upd(id, { st: 'dirty', deleted: true }); res('deleted'); }
+      else if (r === 'caseDel') { this.setState({ caseDel: true, docs: this.state.docs.map((x) => Object.assign({}, x, { deleted: true, st: x.st === 'saving' ? 'dirty' : x.st })) }); res('deleted'); }
+      else { this.upd(id, { st: r }); res(r); }
+    }, 800));
+  }
+  renderVals() {
+    const s = this.state;
+    const label = { ready: '확인 가능 (저장 전)', saving: '저장 중', saved: '저장됨', dirty: '수정 후 저장 안 함', fail: '저장 실패', conflict: '충돌', unknown: '결과 확인 중', gen: '생성 중', genfail: '채우기 실패' };
+    const docs = s.docs.map((d) => ({ name: d.name, form: d.form, status: d.deleted ? '삭제됨' : label[d.st], cur: d.id === s.sel, pick: () => this.setState({ sel: d.id, page: 1, out: null }) }));
+    const c = s.docs.find((d) => d.id === s.sel) || s.docs[0];
+    const nameErr = s.tried ? this.nameErr(c, s.docs) : '';
+    const savedClean = c.st === 'saved' && !c.deleted;
+    const busy = c.st === 'saving';
+    const cur = {
+      name: c.name, form: c.form, pages: c.pages, deleted: !!c.deleted,
+      bnFail: c.st === 'fail' && !c.deleted, bnUnknown: c.st === 'unknown', bnConflict: c.st === 'conflict',
+      nameClass: nameErr ? 'bad' : '', nameErr, nameCount: c.name.trim().length,
+      locked: busy || !!c.deleted,
+      lastText: c.last ? '마지막 저장: ' + c.last : '아직 저장하지 않았습니다.',
+      noSave: busy || !!c.deleted || c.st === 'unknown' || c.st === 'conflict' || c.st === 'saved',
+      saveLabel: busy ? '저장 중…' : (c.st === 'fail' ? '다시 저장' : '이 문서 저장'),
+      editNew: !c.savedName || s.entry === 'new', editSaved: !!c.savedName && s.entry === 'reopen',
+      noOut: !savedClean,
+      outWhy: c.deleted ? '삭제된 문서는 내려받거나 인쇄할 수 없습니다.' : '다운로드와 인쇄는 저장에 성공한 뒤에 할 수 있습니다.'
+    };
+    const unsaved = s.docs.filter((d) => d.st !== 'saved' && !d.deleted);
+    const caseGone = !!s.caseDel;
+    const zoomNum = s.zoom === 'fit' ? 100 : s.zoom; const zoomPx = Math.round(520 * zoomNum / 100);
+    const runBatch = async (ids) => {
+      const results = [];
+      for (let i = 0; i < ids.length; i++) { const r = await this.saveOne(ids[i], i === 0 ? 'ok' : undefined); results.push([ids[i], r]); }
+      return results;
+    };
+    const d = s.dlg || {};
+    const outB = { hwp: ['HWP 파일을 내려받았습니다. 파일 이름: ' + c.name + '.hwp', 'ban'], pdf: ['PDF 파일을 내려받았습니다.', 'ban'], dlfail: ['내려받지 못했습니다. 원래 문서는 그대로입니다.', 'ban e'], print: ['인쇄 창을 열었습니다. 프린터, 매수, 단면·양면을 확인하세요. 이 프로그램은 프린터로 요청을 보낸 것까지만 알 수 있습니다. 종이가 모두 나왔는지는 프린터에서 확인하세요.', 'ban'], printUnknown: ['인쇄 요청이 프린터까지 전달됐는지 확인하지 못했습니다. 자동으로 다시 인쇄하지 않습니다. 필요하면 인쇄를 다시 누르세요.', 'ban w'], zip: ['성공한 파일만 ZIP으로 내려받았습니다. 실패한 1개는 포함되지 않았습니다.', 'ban w'], zipok: ['ZIP 파일을 내려받았습니다(' + ((s.zipFmt || 'hwp') === 'pdf' ? 'PDF' : 'HWP') + '). 파일 이름: 요양급여 청구 (요추·우측 어깨)_2026-10-11.zip', 'ban'] }[s.out] || ['', ''];
+    return {
+      caseGone, entry: s.entry, saveResult: s.saveResult, pv: s.pv, dlResult: s.dlResult, prResult: s.prResult,
+      toast: s.toast, pageTitle: s.entry === 'new' ? '새 문서 작성 3/3 — 미리보기와 저장' : '작성 문서 보기',
+      multi: s.docs.length > 1, anyBusy: s.docs.some((x) => x.st === 'saving'), noneSaved: !s.docs.some((x) => x.st === 'saved'),
+      genFailed: s.entry === 'new' && s.genFail,
+      docs, cur,
+      onName: (e) => this.upd(c.id, { name: e.target.value, st: c.st === 'saved' || c.st === 'ready' ? (c.savedName ? 'dirty' : 'ready') : c.st }),
+      saveCur: () => { this.saveOne(c.id); },
+      recheck: () => this.upd(c.id, { st: 'saved', savedName: c.name, last: '박지현 · ' + this.now() }),
+      loadLatest: () => this.upd(c.id, { st: 'saved', name: c.savedName || c.name, last: '정하은 · 2026-10-11 11:31:08' }),
+      saveAll: async () => {
+        const ids = unsaved.map((x) => x.id);
+        if (!ids.length) return;
+        const res = await runBatch(ids);
+        const ok = res.filter((r) => r[1] === 'ok').length;
+        const rows = res.map(([id, r]) => { const dd = this.state.docs.find((x) => x.id === id); return dd.name + ': ' + (r === 'ok' ? '저장했습니다.' : r === 'fail' ? '저장하지 못했습니다. 연결이 잠시 끊겼습니다.' : r === 'conflict' ? '다른 직원이 먼저 저장했습니다.' : r === 'unknown' ? '결과를 확인 중입니다.' : r === 'name' ? '이름을 고쳐야 저장할 수 있습니다.' : '삭제된 문서입니다.'); });
+        this.setState({ batch: { msg: res.length + '건 중 ' + ok + '건 저장' + (ok < res.length ? ', ' + (res.length - ok) + '건은 저장하지 못했습니다.' : '했습니다.'), rows, fail: ok < res.length } });
+      },
+      batchMsg: s.batch ? s.batch.msg : '', batchRows: s.batch ? s.batch.rows : [], batchRetry: s.batch ? s.batch.fail : false, batchClass: s.batch && s.batch.fail ? 'ban e' : 'ban',
+      retryBatch: async () => { const ids = this.state.docs.filter((x) => x.st === 'fail').map((x) => x.id); for (const id of ids) await this.saveOne(id, 'ok'); this.setState({ batch: null }); this.flash('저장했습니다.'); },
+      dlHwp: () => this.setState({ out: s.dlResult === 'fail' ? 'dlfail' : 'hwp' }),
+      dlPdf: () => this.setState({ out: s.dlResult === 'fail' ? 'dlfail' : 'pdf' }),
+      print: () => this.setState({ out: s.prResult === 'ok' ? 'print' : 'printUnknown' }),
+      zipAll: () => this.setState({ dlg: { type: 'zipfmt' }, zipFmt: s.zipFmt || 'hwp' }),
+      dZip: d.type === 'zipfmt', zipHwp: (s.zipFmt || 'hwp') === 'hwp', zipPdf: s.zipFmt === 'pdf',
+      pickHwp: () => this.setState({ zipFmt: 'hwp' }), pickPdf: () => this.setState({ zipFmt: 'pdf' }),
+      zipGo: () => { if (s.dlResult === 'partial') return this.setState({ dlg: { type: 'partial' } }); this.setState({ dlg: null, out: s.dlResult === 'fail' ? 'dlfail' : 'zipok' }); },
+      takePartial: () => this.setState({ dlg: null, out: 'zip' }),
+      outMsg: outB[0], outClass: outB[1], outRetry: s.out === 'dlfail',
+      pageNo: Math.min(s.page, c.pages), noPrev: s.page <= 1, noNext: s.page >= c.pages,
+      prevPage: () => this.setState({ page: s.page - 1 }), nextPage: () => this.setState({ page: s.page + 1 }),
+      zoomText: s.zoom === 'fit' ? '쪽 너비 맞춤 (제안 기본값)' : s.zoom + '%', isFit: s.zoom === 'fit',
+      fitWidth: () => this.setState({ zoom: 'fit' }),
+      zoomIn: () => this.setState({ zoom: Math.min(200, zoomNum + 25) }), zoomOut: () => this.setState({ zoom: Math.max(50, zoomNum - 25) }),
+      pageStyle: s.zoom === 'fit' ? 'width: 100%; min-height: 700px' : 'width: ' + zoomPx + 'px; min-height: ' + Math.round(zoomPx * 1.41) + 'px',
+      pvLoading: s.pv === 'loading', pvFail: s.pv === 'fail', pvOk: s.pv === 'ok', pvRetry: () => this.setState({ pv: 'ok' }),
+      finishHref: 'S32.dc.html',
+      finish: () => { if (unsaved.length) return this.setState({ dlg: { type: 'finish' } }); this.setState({ dlg: { type: 'finishOk' } }); },
+      guard: (e) => { if (unsaved.length) { e.preventDefault(); this.setState({ dlg: { type: 'finish' } }); } },
+      dlgOn: !!s.dlg, dFinish: d.type === 'finish', dFinishOk: d.type === 'finishOk', dPartial: d.type === 'partial',
+      unsavedCount: unsaved.length, unsavedNames: unsaved.map((x) => x.name),
+      finishSave: async () => {
+        this.setState({ dlg: null });
+        const res = await runBatch(unsaved.map((x) => x.id));
+        if (res.every((r) => r[1] === 'ok')) this.setState({ dlg: { type: 'finishOk' } });
+        else this.setState({ batch: { msg: '일부 문서를 저장하지 못해 작업을 끝내지 않았습니다. 저장한 문서는 그대로입니다.', rows: res.map(([id, r]) => this.state.docs.find((x) => x.id === id).name + ': ' + (r === 'ok' ? '저장했습니다.' : '저장하지 못했습니다.')), fail: true } });
+      },
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      onEntry: (e) => { const v = e.target.value; this.setState(Object.assign({ entry: v }, this.init(v))); },
+      onSave: (e) => this.setState({ saveResult: e.target.value }),
+      onPv: (e) => this.setState({ pv: e.target.value }),
+      onDl: (e) => this.setState({ dlResult: e.target.value, out: null }),
+      onPr: (e) => this.setState({ prResult: e.target.value, out: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

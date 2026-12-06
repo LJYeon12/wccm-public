@@ -1,0 +1,102 @@
+.common-items-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.common-items-columns {
+  grid-template-columns: var(--space-xxl) minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1.5fr);
+}
+
+.common-items-number {
+  text-align: right;
+}
+
+.common-items-edge {
+  margin-left: auto;
+}
+
+.common-items-add,
+.common-items-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  border-top: var(--size-border) solid var(--color-hairline);
+}
+
+.common-items-add {
+  align-items: flex-end;
+  padding: var(--space-md);
+}
+
+.common-items-add .field {
+  flex: 0 1 calc(var(--space-xl) * 8 + var(--space-lg));
+}
+
+.common-items-save {
+  position: sticky;
+  bottom: 0;
+  align-items: center;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-1);
+}
+
+.common-items-save .field-help {
+  flex: 1 1 0;
+}
+
+.common-items-save-result {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.common-items-save-result .status {
+  white-space: normal;
+}
+
+.common-items-name-list {
+  margin: 0;
+  padding-left: var(--space-lg);
+  overflow-wrap: anywhere;
+}
+
+.common-items-main .compare-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0;
+}
+
+.common-items-main .compare-columns > div {
+  border: var(--size-border) solid var(--color-hairline);
+  padding: var(--space-sm);
+  background: var(--color-canvas);
+}
+
+.common-items-screen .staff-header p {
+  margin-bottom: var(--space-md);
+}
+
+.common-items-columns:not(.grid-head) {
+  padding-block: var(--space-xs);
+}
+
+.common-items-columns .input {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--type-body-sm-size);
+}
+
+.common-items-columns .btn-ghost {
+  padding: var(--space-xxs) var(--space-xs);
+}
+
+.common-items-notice-copy {
+  margin: 0;
+}
+
+.common-items-main .notice-text .btn-row {
+  margin-left: 0;
+  justify-content: flex-start;
+}

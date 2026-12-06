@@ -1,0 +1,22 @@
+/* F03 7절: S-01 가운데 틀을 재사용합니다. 400px은 기존 ui.css의 login-form 폭입니다.
+   body 여백, .app-system-brand, .app-system-body는 /reset 진입도 쓰므로 styles로 옮겼습니다(FR-ST-01). */
+.app-system {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-canvas);
+}
+.app-system-panel {
+  width: 100%;
+  max-width: calc(var(--space-xxl) * 8 + var(--space-md));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+.app-system-panel .page-head {
+  margin: 0;
+}
+.app-system-panel p {
+  margin: 0;
+}

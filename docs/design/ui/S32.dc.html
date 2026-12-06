@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-32 사건 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 이 화면의 표 열 너비(와이어프레임과 같음) */
+.grid-row.rowsg { grid-template-columns: 36px 150px 150px minmax(0, 1fr) 84px; }
+.grid-row.progg { grid-template-columns: 56px 130px 176px 170px minmax(0, 1fr); }
+.prog-sum { color: var(--color-primary); text-underline-offset: 2px; }
+.prog-sum:hover { color: var(--color-blue-60); }
+.prog-sum:focus-visible { outline: var(--size-focus) solid var(--color-primary); outline-offset: 2px; }
+/* 완료 날짜: 직접 입력 + 달력 선택(FS-02-06) */
+.date-pick { display: flex; gap: var(--space-xxs); align-items: stretch; }
+.date-pick > .input { flex: 1 1 auto; min-width: 0; }
+.date-pick > .cal-btn { flex: 0 0 auto; display: inline-grid; place-items: center; padding: 0 var(--space-xs); color: var(--color-ink-muted); }
+.date-pick > .cal-btn:hover { color: var(--color-ink); }
+.date-pick > .cal-btn:disabled { color: var(--color-ink-subtle); }
+.date-pick > .cal-btn svg { width: var(--space-md); height: var(--space-md); fill: currentColor; }
+/* 완료 체크 전이라 막힌 날짜 칸: 빈칸 그대로, 쓸 수 있는 빈 칸과 다른 면 */
+.date-pick > .input.is-locked, .date-pick > .input.is-locked:hover { background-color: var(--color-surface-2); border-bottom-color: transparent; }
+.cal-pop { position: fixed; z-index: 20; width: 288px; background: var(--color-canvas); border: var(--size-border) solid var(--color-hairline-strong); box-shadow: var(--shadow-float); padding: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.cal-title { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: var(--font-weight-semibold); }
+.cal-row { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-dow { text-align: center; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-ink-muted); padding: var(--space-xxs) 0; }
+.cal-dow abbr { text-decoration: none; }
+.cal-cell { display: grid; }
+.cal-day { font: inherit; font-size: var(--type-body-sm-size); height: 36px; border: 0; background: transparent; color: var(--color-ink); cursor: pointer; }
+.cal-day:hover { background: var(--color-surface-1); }
+.cal-day:focus-visible { outline: var(--size-focus) solid var(--color-primary); outline-offset: -2px; }
+.cal-day.is-today { box-shadow: inset 0 0 0 var(--size-border) var(--color-primary); font-weight: var(--font-weight-semibold); }
+.cal-day.is-sel, .cal-day.is-sel:hover { background: var(--color-primary); color: var(--color-on-primary); }
+.cal-day.is-sel:focus-visible { outline-color: var(--color-ink); }
+.cal-day.is-today.is-sel { box-shadow: inset 0 0 0 var(--size-focus) var(--color-on-primary); }
+.cal-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.grid-row.docg { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 110px 150px; }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="other">직원 김민재 (담당 아님)</option>
+<option value="owner">직원 박지현 (현재 담당자)</option>
+<option value="admin">관리자 이서준</option>
+</select>
+</label>
+<label>사건 상태
+<select value="{{caseStatus}}" onChange="{{onCaseStatus}}">
+<option value="open">진행 중</option>
+<option value="done">완료</option>
+</select>
+</label>
+<label>들어온 경로
+<select value="{{origin}}" onChange="{{onOrigin}}">
+<option value="s10">S-10 마이페이지</option>
+<option value="s30">S-30 사건 검색</option>
+<option value="s21">S-21 환자 상세</option>
+</select>
+</label>
+<label>다음 저장 결과
+<select value="{{nextResult}}" onChange="{{onNext}}">
+<option value="ok">성공</option>
+<option value="fail">저장 실패</option>
+<option value="conflict">충돌 (다른 직원이 먼저 저장)</option>
+<option value="unknown">응답 끊김</option>
+</select>
+</label>
+<label>최신 내용을 불러온 뒤 저장 결과 (위 결과가 충돌일 때)
+<select value="{{afterRes}}" onChange="{{onAfterRes}}">
+<option value="ok">성공</option>
+<option value="conflict">다시 충돌 (그사이 다른 직원이 또 저장)</option>
+<option value="fail">저장 실패</option>
+</select>
+</label>
+<label>결과 확인 결과
+<select value="{{chkRes}}" onChange="{{onChkRes}}">
+<option value="done">처리됨</option>
+<option value="none">처리되지 않음</option>
+<option value="again">아직 확인 안 됨</option>
+</select>
+</label>
+<label>특별 행동 결과
+<select value="{{spResult}}" onChange="{{onSp}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="race">다른 직원이 먼저 처리</option>
+<option value="lost">그사이 담당·권한이 바뀜</option>
+<option value="stopped">담당 변경: 고른 직원이 그사이 사용 중지됨</option>
+</select>
+</label>
+<label>불러오기 실패 영역
+<select value="{{loadFail}}" onChange="{{onLoadFail}}">
+<option value="none">없음</option>
+<option value="basic">기본정보</option>
+<option value="prog">진행정보</option>
+<option value="diary">재해일지</option>
+<option value="docs">작성 문서</option>
+</select>
+</label>
+<label>다른 직원의 동작
+<select value="{{event}}" onChange="{{onEvent}}">
+<option value="none">없음</option>
+<option value="doneByOther">이 화면을 연 사이 사건 완료</option>
+<option value="deleted">이 화면을 연 사이 사건 삭제</option>
+<option value="reopened">이 화면을 연 사이 완료됐다가 재개</option>
+</select>
+</label>
+<button type="button" class="btn sm" onClick="{{toggleEmpty}}">{{emptyLabel}}</button>
+</div>
+
+<div class="meta">
+<b>S-32 사건 상세 (작성 문서 영역 S-40 포함)</b>
+<span>근거 기능 명세: FS-02-02~09, FS-08-01~03, FS-10-01~03 · S-40 영역: FS-06-01, FS-07-01, FS-07-03, FS-07-07</span>
+<span>흐름: F-02, F-07, F-10, F-11</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html" onClick="{{guardLink}}">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" onClick="{{guardLink}}">환자</a>
+<a class="shell-link" href="S30.dc.html" onClick="{{guardLink}}">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html" onClick="{{guardLink}}">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html" onClick="{{guardLink}}">로그아웃</a>
+</nav>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast-layer"><div class="toast" role="status">{{toast}}</div></div></sc-if>
+
+<header class="page-header">
+<div class="page-header-inner">
+<nav class="crumbs" aria-label="이동 경로"><a href="{{backHref}}" onClick="{{guardLink}}">{{backLabel}}</a><span aria-hidden="true">/</span><span>사건 상세</span></nav>
+
+<sc-if value="{{notDeleted}}" hint-placeholder-val="{{true}}">
+<div class="page-header-row">
+<div class="page-header-main">
+<div class="title-line">
+<h1 class="t-card-title">{{titleName}}</h1>
+<span class="{{statusCls}}">{{statusText}}</span>
+</div>
+<dl class="meta-list">
+<div><dt>환자</dt><dd><a href="S21.dc.html" onClick="{{guardLink}}">응우옌 티 투 흐엉</a></dd></div>
+<div><dt>현재 담당자</dt><dd>{{assignee}}</dd></div>
+<div><dt>등록일</dt><dd>2026-10-02</dd></div>
+<div><dt>진행</dt><dd><button type="button" class="link-btn prog-sum" onClick="{{goProg}}" aria-label="{{progAria}}">{{progSummary}}</button></dd></div>
+</dl>
+</div>
+<section class="page-header-actions" aria-label="사건 상태·담당 변경">
+<div class="btn-row btn-row-end">
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-secondary" aria-disabled="{{spAria}}" aria-describedby="{{spDesc}}" onClick="{{askComplete}}">사건 완료</button></sc-if>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary" aria-disabled="{{spAria}}" aria-describedby="{{spDesc}}" onClick="{{askReopen}}">사건 재개</button></sc-if>
+<button type="button" class="btn btn-secondary" aria-disabled="{{spAria}}" aria-describedby="{{spDesc}}" onClick="{{askAssign}}">담당 변경</button>
+</div>
+<sc-if value="{{spDisabled}}" hint-placeholder-val="{{false}}"><span id="sp-why" class="reason">{{spWhy}}</span></sc-if>
+</section>
+</div>
+
+<div class="tabs tabs-header" role="tablist" aria-label="사건 영역" onKeyDown="{{tabKey}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" class="tab" role="tab" id="{{t.id}}" aria-selected="{{t.sel}}" aria-controls="case-panel" tabIndex="{{t.tabIndex}}" onClick="{{t.go}}">{{t.label}}<sc-if value="{{t.dirty}}" hint-placeholder-val="{{false}}"><span class="tab-dirty"><span class="sr-only">저장 안 함</span></span></sc-if></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</header>
+
+<div class="page" role="main" aria-label="본문">
+<sc-if value="{{deleted}}" hint-placeholder-val="{{false}}">
+<div class="notice notice-error" role="alert">
+<span>이 사건은 다른 직원이 삭제했습니다. 더 이상 보거나 저장할 수 없으며, 저장하지 않은 내용은 남지 않습니다.</span>
+<a class="btn btn-secondary btn-sm" href="{{backHref}}">{{backLabel}}(으)로 돌아가기</a>
+</div>
+</sc-if>
+
+<sc-if value="{{notDeleted}}" hint-placeholder-val="{{true}}">
+<div class="tab-panel" role="tabpanel" id="case-panel" aria-labelledby="{{curTabId}}">
+
+<sc-if value="{{areaLoadFail}}" hint-placeholder-val="{{false}}">
+<div class="notice notice-error" role="alert"><span>내용을 불러오지 못했습니다. 다른 영역은 그대로 쓸 수 있습니다. 문의 번호: R-20261011-0815</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reloadArea}}">다시 불러오기</button></div>
+</sc-if>
+
+<sc-if value="{{areaReady}}" hint-placeholder-val="{{true}}">
+
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}">
+<div class="notice notice-error" role="alert"><span>저장하지 못했습니다. 입력 내용은 유지되어 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: C-20261011-1152</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{saveCur}}">다시 저장</button></div>
+</sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}">
+<div id="save-unknown" tabIndex="-1" class="{{unkCls}}" role="status"><span>{{unkMsg}}</span><sc-if value="{{chkMiss}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheck}}">다시 확인</button></sc-if></div>
+</sc-if>
+<sc-if value="{{bnConflict}}" hint-placeholder-val="{{false}}">
+<div id="save-conflict" class="notice notice-error notice-stack" role="alert" tabIndex="-1">
+<span>다른 직원이 먼저 저장했습니다. 최신 내용과 비교해 필요한 부분을 옮기세요. 내 입력은 이 화면에만 있습니다.</span>
+<div class="compare">
+<div><b>내 입력</b><pre class="compare-box">{{cmpMine}}</pre></div>
+<div><b>최신 저장값</b><pre class="compare-box">{{cmpLatest}}</pre></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-xs)">
+<button type="button" class="btn btn-primary pri" onClick="{{loadLatest}}">최신 내용 불러오기</button>
+<button type="button" class="btn btn-secondary" onClick="{{closeCmp}}">불러오기 취소</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{bnConflictMin}}" hint-placeholder-val="{{false}}">
+<div class="notice notice-error" role="alert"><span>다른 직원이 먼저 저장해 지금 입력으로는 저장할 수 없습니다. 최신 내용을 불러온 뒤 저장하세요.</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{openCmp}}">비교 다시 보기</button></div>
+</sc-if>
+<sc-if value="{{reopenNote}}" hint-placeholder-val="{{false}}"><div class="notice notice-warning" role="status"><span>다른 직원이 이 사건을 완료했다가 다시 재개했습니다. 진행정보 칸은 최신 저장값으로 바꿨습니다(FS-08-03).</span></div></sc-if>
+
+<!-- 기본정보 -->
+<sc-if value="{{tBasic}}" hint-placeholder-val="{{true}}">
+<div class="cf-split {{cfSplitCls}}">
+<div class="cf-main">
+<div class="form-block">
+<div class="field" style="max-width: 640px">
+<label class="field-label" for="cn">사건 이름 <span class="field-req">선택</span></label>
+<input id="cn" class="input {{cnClass}}" value="{{caseName}}" onInput="{{onCaseName}}" readOnly="{{basicLocked}}" aria-describedby="cn-h cn-e">
+<sc-if value="{{cnErr}}" hint-placeholder-val="{{false}}"><span id="cn-e" class="field-error">{{cnErr}}</span></sc-if>
+<div class="field-foot"><span id="cn-h" class="field-help">비워 두면 목록에 "이름 없는 사건 · 등록일"로 보입니다.</span><span class="field-count">{{cnCount}}</span></div>
+</div>
+</div>
+
+<section class="form-block" aria-labelledby="h-rows">
+<div class="block-head">
+<h2 id="h-rows" class="t-section-title">병명·부위</h2>
+<span class="field-help">선택 항목입니다. 추가한 순서대로 둡니다.</span>
+<div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" onClick="{{addRow}}" disabled="{{basicLocked}}">+ 행 추가</button></div>
+</div>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div class="grid-table"><div class="table-state" role="status">등록한 병명·부위가 없습니다. 필요하면 행 추가를 누르세요.</div></div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+<div class="grid-table" role="table" aria-label="병명·부위 행">
+<div class="grid-row grid-head rowsg" role="row"><span role="columnheader">#</span><span role="columnheader">큰 분류</span><span role="columnheader">하위 카테고리</span><span role="columnheader">병명·부위 (최대 50자)</span><span role="columnheader"><span class="sr-only">행</span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div class="grid-row rowsg" role="row">
+<span role="cell">{{r.n}}</span>
+<span role="cell"><select class="select" aria-label="{{r.bigLabel}}" value="{{r.big}}" onChange="{{r.onBig}}" disabled="{{basicLocked}}" style="width: 100%">
+<option value="">선택하세요</option><option value="A">사고로 인한 부상</option><option value="B">질환</option><option value="기타">기타</option>
+</select></span>
+<span role="cell">
+<sc-if value="{{r.subNone}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>큰 분류 먼저</option></select></sc-if>
+<sc-if value="{{r.subEtc}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>해당 없음</option></select></sc-if>
+<sc-if value="{{r.subA}}" hint-placeholder-val="{{true}}"><select class="select" aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{basicLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="A-1">머리·얼굴</option><option value="A-2">목</option><option value="A-3">어깨</option><option value="A-4">팔·팔꿈치</option><option value="A-5">손목·손</option><option value="A-6">가슴·배</option><option value="A-7">등·허리</option><option value="A-8">골반·엉덩이</option><option value="A-9">다리·무릎</option><option value="A-10">발목·발</option><option value="A-11">기타</option></select></sc-if>
+<sc-if value="{{r.subB}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{basicLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="B-1">근골격계 질환</option><option value="B-2">뇌·심혈관 질환</option><option value="B-3">정신질환</option><option value="B-4">호흡기 질환·진폐</option><option value="B-5">소음성 난청 등 귀 질환</option><option value="B-6">직업성 암</option><option value="B-7">피부 질환</option><option value="B-8">중독·감염</option><option value="B-9">기타</option></select></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: var(--space-xxs)">
+<textarea rows="1" aria-label="{{r.textLabel}}" class="textarea {{r.textClass}}" value="{{r.text}}" onInput="{{r.onText}}" readOnly="{{basicLocked}}" style="resize: vertical; width: 100%"></textarea>
+<sc-if value="{{r.showCount}}" hint-placeholder-val="{{false}}"><span class="field-count {{r.countCls}}">{{r.count}}</span></sc-if>
+<sc-if value="{{r.err}}" hint-placeholder-val="{{false}}"><span class="field-error">{{r.err}}</span></sc-if>
+</span>
+<span role="cell"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.del}}" disabled="{{basicLocked}}" aria-label="{{r.delLabel}}">행 삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</section>
+</div>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}">
+<aside class="cf-side" aria-labelledby="cf-side-basic">
+<h3 id="cf-side-basic" class="cf-side-title">내 입력 (옮길 내용) <span class="cf-side-ro">읽기 전용</span></h3>
+<p class="field-help cf-side-help" role="status">최신 내용을 불러왔습니다. 필요한 부분을 왼쪽 칸에 직접 옮긴 뒤 저장하세요. 저장하지 않으면 내 입력은 남지 않습니다.</p>
+<pre class="compare-box cf-side-box" tabIndex="{{0}}" aria-label="내 입력, 읽기 전용">{{cmpMine}}</pre>
+</aside>
+</sc-if>
+</div>
+
+<div class="save-bar">
+<span class="save-info">마지막 저장 {{lastBy}} · {{lastAt}}</span>
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="hint-inline">저장하지 않은 수정이 있습니다.</span></sc-if>
+<div class="btn-row"><button type="button" class="btn btn-primary pri" onClick="{{saveCur}}" disabled="{{saveBlocked}}" aria-disabled="{{saveBusyAria}}" aria-busy="{{saveBusyAria}}">{{saveLabel}}</button></div>
+</div>
+</sc-if>
+
+<!-- 진행정보 -->
+<sc-if value="{{tProg}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{progDoneBanner}}" hint-placeholder-val="{{false}}"><div class="notice notice-warning" role="status" id="prog-ro-why"><span>{{progDoneText}}</span></div></sc-if>
+<div class="cf-split {{cfSplitCls}}">
+<div class="cf-main">
+<sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}"><span class="field-help">완료를 체크하면 오늘 날짜와 사건 담당자가 들어갑니다. 바꿀 수 있습니다.</span></sc-if>
+<div class="grid-table {{progTableCls}}" role="table" aria-label="{{progTableLabel}}" aria-describedby="{{progTableDesc}}">
+<div class="grid-row grid-head progg" role="row"><span role="columnheader">완료</span><span role="columnheader">구간</span><span role="columnheader">완료 날짜</span><span role="columnheader">구간 담당자</span><span role="columnheader">진행 내용·안내</span></div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<div role="row" class="grid-row grid-group" style="grid-template-columns: 1fr"><b role="rowheader">{{g.title}}</b></div>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<div class="grid-row progg" role="row">
+<span role="cell"><sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}"><span class="check"><input type="checkbox" checked="{{r.chk}}" onChange="{{r.onChk}}" disabled="{{progLocked}}" aria-label="{{r.chkLabel}}"></span></sc-if><sc-if value="{{progView}}" hint-placeholder-val="{{false}}"><span class="ro-val {{r.roChkCls}}">{{r.roChk}}</span></sc-if></span>
+<span role="cell">{{r.name}}</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: var(--space-xxs)"><sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}"><span class="date-pick"><input id="{{r.dateId}}" aria-invalid="{{r.dateInvalid}}" aria-describedby="{{r.dateDesc}}" value="{{r.date}}" onInput="{{r.onDate}}" disabled="{{r.dateOff}}" readOnly="{{progReadonly}}" class="input {{r.dateClass}}" placeholder="{{r.datePh}}" aria-label="{{r.dateLabel}}" maxLength="{{10}}" style="width: 100%"><button type="button" class="btn btn-ghost btn-sm cal-btn" id="{{r.calId}}" onClick="{{r.calOpen}}" disabled="{{r.dateOff}}" aria-label="{{r.calLabel}}" aria-haspopup="dialog" aria-expanded="{{r.calShown}}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 1h1v2h4V1h1v2h3v12H2V3h3V1zm-2 5v8h10V6H3zm0-2v1h10V4H3zm1 3h2v2H4V7zm3 0h2v2H7V7zm3 0h2v2h-2V7zm-6 3h2v2H4v-2zm3 0h2v2H7v-2z"/></svg></button></span><sc-if value="{{r.dateErr}}" hint-placeholder-val="{{false}}"><span id="{{r.dateErrorId}}" class="field-error">{{r.dateErr}}</span></sc-if></sc-if><sc-if value="{{progView}}" hint-placeholder-val="{{false}}"><span class="ro-val {{r.roDateCls}}">{{r.roDate}}</span></sc-if></span>
+<span role="cell">
+<sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}"><sc-if value="{{r.whoStopped}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.whoLabel}}" value="{{r.who}}" onChange="{{r.onWho}}" disabled="{{progLocked}}" style="width: 100%"><option value="최유진">최유진 (사용 중지)</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option></select></sc-if>
+<sc-if value="{{r.whoActive}}" hint-placeholder-val="{{true}}"><select class="select" aria-label="{{r.whoLabel}}" value="{{r.who}}" onChange="{{r.onWho}}" disabled="{{progLocked}}" style="width: 100%"><option value="">선택하세요</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option></select></sc-if></sc-if>
+<sc-if value="{{progView}}" hint-placeholder-val="{{false}}"><span class="ro-val {{r.roWhoCls}}">{{r.roWho}}</span></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: var(--space-xxs)">
+<sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}"><sc-if value="{{r.isEtc}}" hint-placeholder-val="{{false}}"><textarea class="textarea" rows="2" aria-label="{{r.memoLabel}}" value="{{r.memo}}" onInput="{{r.onMemo}}" disabled="{{progLocked}}" readOnly="{{progReadonly}}" style="width: 100%; resize: vertical"></textarea></sc-if></sc-if><sc-if value="{{r.roMemoOn}}" hint-placeholder-val="{{false}}"><span class="ro-val ro-memo {{r.roMemoCls}}">{{r.roMemo}}</span></sc-if>
+<sc-if value="{{r.notes}}" hint-placeholder-val="{{false}}"><span class="hint-inline">{{r.notes}}</span></sc-if>
+</span>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}">
+<aside class="cf-side" aria-labelledby="cf-side-prog">
+<h3 id="cf-side-prog" class="cf-side-title">내 입력 (옮길 내용) <span class="cf-side-ro">읽기 전용</span></h3>
+<p class="field-help cf-side-help" role="status">최신 내용을 불러왔습니다. 필요한 부분을 왼쪽 칸에 직접 옮긴 뒤 저장하세요. 저장하지 않으면 내 입력은 남지 않습니다.</p>
+<pre class="compare-box cf-side-box" tabIndex="{{0}}" aria-label="내 입력, 읽기 전용">{{cmpMine}}</pre>
+</aside>
+</sc-if>
+</div>
+<sc-if value="{{calOn}}" hint-placeholder-val="{{false}}">
+<div class="cal-pop" role="dialog" aria-modal="true" aria-labelledby="cal-t" aria-describedby="cal-help" onKeyDown="{{calKey}}">
+<div class="cal-head">
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{calPrev}}" aria-label="{{calPrevLabel}}">‹ 이전 달</button>
+<h2 class="cal-title" id="cal-t" aria-live="polite">{{calTitle}}</h2>
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{calNext}}" aria-label="{{calNextLabel}}">다음 달 ›</button>
+</div>
+<div role="grid" aria-labelledby="cal-t">
+<div role="row" class="cal-row"><sc-for list="{{calDows}}" as="w" hint-placeholder-count="7"><span role="columnheader" class="cal-dow"><abbr title="{{w.full}}">{{w.s}}</abbr></span></sc-for></div>
+<sc-for list="{{calWeeks}}" as="wk" hint-placeholder-count="5"><div role="row" class="cal-row"><sc-for list="{{wk.days}}" as="c" hint-placeholder-count="7"><span role="gridcell" class="cal-cell" aria-selected="{{c.sel}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{true}}"><button type="button" class="cal-day {{c.cls}}" tabIndex="{{c.ti}}" aria-label="{{c.label}}" aria-current="{{c.cur}}" data-date="{{c.iso}}" onClick="{{c.pick}}">{{c.d}}</button></sc-if></span></sc-for></div></sc-for>
+</div>
+<div class="cal-foot"><span class="field-help" id="cal-help">방향키로 날짜 이동, Enter로 선택, Esc로 닫기</span><button type="button" class="btn btn-ghost btn-sm" onClick="{{calClose}}">닫기</button></div>
+</div>
+</sc-if>
+<sc-if value="{{progEdit}}" hint-placeholder-val="{{true}}">
+<div class="save-bar">
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="hint-inline">저장하지 않은 수정이 있습니다.</span></sc-if>
+<div class="btn-row"><button type="button" class="btn btn-primary pri" onClick="{{saveCur}}" disabled="{{saveBlocked}}" aria-disabled="{{saveBusyAria}}" aria-busy="{{saveBusyAria}}">{{saveLabel}}</button></div>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- 재해일지 -->
+<sc-if value="{{tDiary}}" hint-placeholder-val="{{false}}">
+<div class="cf-split {{cfSplitCls}}">
+<div class="cf-main">
+<div class="block-head"><label class="t-section-title" for="dy">재해일지</label><span class="field-help">재해 경위, 날짜, 시간 등을 자유롭게 적습니다.</span></div>
+<sc-if value="{{diaryEmpty}}" hint-placeholder-val="{{false}}"><span class="field-help">아직 작성한 재해일지가 없습니다.</span></sc-if>
+<div class="field diary-field">
+<textarea id="dy" rows="8" class="textarea {{dyClass}}" value="{{diary}}" onInput="{{onDiary}}" readOnly="{{diaryLocked}}" aria-describedby="{{dyDesc}}"></textarea>
+<div class="field-foot"><sc-if value="{{dyErr}}" hint-placeholder-val="{{false}}"><span id="dy-e" class="field-error">{{dyErr}}</span></sc-if><span id="dy-c" class="field-count {{dyCountCls}}" aria-live="polite">{{dyCount}}</span></div>
+</div>
+</div>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}">
+<aside class="cf-side" aria-labelledby="cf-side-diary">
+<h3 id="cf-side-diary" class="cf-side-title">내 입력 (옮길 내용) <span class="cf-side-ro">읽기 전용</span></h3>
+<p class="field-help cf-side-help" role="status">최신 내용을 불러왔습니다. 필요한 부분을 왼쪽 칸에 직접 옮긴 뒤 저장하세요. 저장하지 않으면 내 입력은 남지 않습니다.</p>
+<pre class="compare-box cf-side-box" tabIndex="{{0}}" aria-label="내 입력, 읽기 전용">{{cmpMine}}</pre>
+</aside>
+</sc-if>
+</div>
+<div class="save-bar">
+<sc-if value="{{curDirty}}" hint-placeholder-val="{{false}}"><span class="hint-inline">저장하지 않은 수정이 있습니다.</span></sc-if>
+<div class="btn-row"><button type="button" class="btn btn-primary pri" onClick="{{saveCur}}" disabled="{{saveBlocked}}" aria-disabled="{{saveBusyAria}}" aria-busy="{{saveBusyAria}}">{{saveLabel}}</button></div>
+</div>
+</sc-if>
+
+<!-- 작성 문서 (S-40) -->
+<sc-if value="{{tDocs}}" hint-placeholder-val="{{false}}">
+<div class="block-head">
+<h2 class="t-section-title">작성 문서</h2>
+<span class="field-help">{{docCount}}건 · 처음 저장한 날이 최근인 순서</span>
+<div class="btn-row"><a class="btn btn-primary pri" href="S41.dc.html">새 작성</a></div>
+</div>
+<sc-if value="{{docBanner}}" hint-placeholder-val="{{false}}"><div id="doc-banner" tabIndex="-1" class="{{docBannerClass}}" role="{{docBannerRole}}"><span>{{docBanner}}</span><sc-if value="{{docRecheck}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheckDel}}">다시 확인</button></sc-if></div></sc-if>
+<sc-if value="{{noDocs}}" hint-placeholder-val="{{false}}"><div class="notice notice-neutral"><span>작성한 문서가 없습니다. 새 작성을 눌러 양식 묶음을 고르세요.</span></div></sc-if>
+<sc-if value="{{hasDocs}}" hint-placeholder-val="{{true}}">
+<div class="grid-table" role="table" aria-label="작성 문서 목록">
+<div class="grid-row grid-head docg" role="row"><span role="columnheader">문서 이름</span><span role="columnheader">양식명</span><span role="columnheader">최초 저장일</span><span role="columnheader">작업</span></div>
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
+<div class="grid-row docg" role="row">
+<span role="cell" style="overflow-wrap: anywhere">{{d.name}}</span>
+<span role="cell" style="overflow-wrap: anywhere">{{d.form}}</span>
+<span role="cell">{{d.date}}</span>
+<span role="cell" class="cell-actions"><a class="btn btn-ghost btn-sm" href="S45.dc.html" aria-label="{{d.openLabel}}">열기</a><button type="button" class="btn btn-ghost btn-sm" onClick="{{d.del}}" aria-label="{{d.delLabel}}">삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<span class="field-help">문서 저장·다운로드·인쇄·삭제는 모든 직원이 할 수 있습니다. 다른 직원이 만든 문서도 포함합니다.</span>
+</sc-if>
+
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<!-- 확인 창 -->
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{false}}">
+<button type="button" class="dlg-close" onClick="{{closeDlg}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<h2 id="dlg-t">저장하지 않은 수정이 있습니다</h2>
+<p style="margin: 0">{{curAreaName}} 영역에 저장하지 않은 수정이 있습니다. 저장하고 나갈까요?</p>
+<sc-if value="{{leaveMerged}}" hint-placeholder-val="{{false}}"><p class="leave-merged" style="margin: 0">최신 내용을 불러온 뒤 아직 저장하지 않았습니다. 그냥 나가면 옆에 읽기 전용으로 남아 있는 내 입력은 남지 않습니다.</p></sc-if>
+<p class="field-help" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 편집을 계속합니다.</p>
+<div class="dialog-acts">
+<sc-if value="{{leaveIsLink}}" hint-placeholder-val="{{false}}"><a class="btn btn-secondary" href="{{leaveHref}}" onClick="{{discardForLink}}">그냥 나가기</a></sc-if>
+<sc-if value="{{leaveIsTab}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-secondary" onClick="{{leaveDiscard}}">그냥 나가기</button></sc-if>
+<button type="button" class="btn btn-primary pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dPend}}" hint-placeholder-val="{{false}}">
+<button type="button" class="dlg-close" onClick="{{closeDlg}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<h2 id="dlg-t">저장 결과를 아직 확인하지 못했습니다</h2>
+<p style="margin: 0">{{pendMsg}}</p>
+<p class="field-help" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 이 화면에 남습니다.</p>
+<div class="dialog-acts">
+<sc-if value="{{leaveIsLink}}" hint-placeholder-val="{{false}}"><a class="btn btn-secondary" href="{{leaveHref}}" onClick="{{discardForLink}}">확인하지 않고 나가기</a></sc-if>
+<sc-if value="{{leaveIsTab}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-secondary" onClick="{{leaveDiscard}}">확인하지 않고 나가기</button></sc-if>
+<button type="button" class="btn btn-primary pri" onClick="{{pendCheck}}" autoFocus="{{true}}">결과 확인하기</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장했습니다</h2>
+<p style="margin: 0">이동하려면 아래 버튼을 누르세요. (시안 한계: 실제 화면은 저장 후 바로 이동합니다.)</p>
+<div class="dialog-acts"><button type="button" class="btn btn-secondary" onClick="{{closeDlg}}">머무르기</button><a class="btn btn-primary pri" href="{{leaveHref}}">이동</a></div>
+</sc-if>
+
+<sc-if value="{{dPre}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">{{preTitle}} 전에 확인하세요</h2>
+<p style="margin: 0">{{curAreaName}} 영역에 저장하지 않은 수정이 있습니다. 저장한 뒤 진행할까요, 수정을 버리고 진행할까요?</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn btn-secondary" onClick="{{preDiscard}}">버리고 진행</button>
+<button type="button" class="btn btn-primary pri" onClick="{{preSave}}">저장하고 진행</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dRows}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">덜 입력한 병명·부위 행이 있습니다</h2>
+<sc-for list="{{incomplete}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="field-help" style="margin: 0">그대로 저장하면 지금 상태로 저장합니다. 빈 행을 자동으로 지우지 않습니다.</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 수정</button>
+<button type="button" class="btn btn-primary pri" onClick="{{rowsOk}}">그대로 저장</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dEmptyDate}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">완료 날짜가 빈 구간이 있습니다</h2>
+<sc-for list="{{emptyDates}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="field-help" style="margin: 0">빈칸으로 저장하면 완료 체크는 남고 날짜는 비어 있게 됩니다.</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 입력</button>
+<button type="button" class="btn btn-primary pri" onClick="{{dateOk}}">빈칸으로 저장</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dComplete}}" hint-placeholder-val="{{false}}">
+<span class="dialog-kicker">응우옌 티 투 흐엉 · {{titleName}}</span>
+<h2 id="dlg-t">사건 완료</h2>
+<p style="margin: 0">미완료 구간이 {{openStages}}개 있습니다. 미완료 구간이 있어도 완료할 수 있습니다.</p>
+<p style="margin: 0">완료하면 관리자를 포함한 모든 직원이 진행정보를 수정할 수 없습니다. 기본정보, 재해일지, 작성 문서는 계속 수정할 수 있습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{spMsg}}</span></div></sc-if>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">{{spCancel}}</button>
+<sc-if value="{{spOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-primary pri" onClick="{{doComplete}}" aria-disabled="{{spBusyAria}}" aria-busy="{{spBusyAria}}">{{completeLabel}}</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{dReopen}}" hint-placeholder-val="{{false}}">
+<span class="dialog-kicker">응우옌 티 투 흐엉 · {{titleName}}</span>
+<h2 id="dlg-t">사건 재개</h2>
+<p style="margin: 0">사건을 진행 중으로 바꿉니다. 기존 진행정보는 그대로 두고, 모든 직원이 다시 수정할 수 있습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{spMsg}}</span></div></sc-if>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">{{spCancel}}</button>
+<sc-if value="{{spOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-primary pri" onClick="{{doReopen}}" aria-disabled="{{spBusyAria}}" aria-busy="{{spBusyAria}}">{{reopenLabel}}</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{dAssign}}" hint-placeholder-val="{{false}}">
+<span class="dialog-kicker">응우옌 티 투 흐엉 · {{titleName}}</span>
+<h2 id="dlg-t">담당 변경</h2>
+<label class="field-label" for="ap">새 담당자 (사용 중인 직원)</label>
+<select class="select" id="ap" value="{{assignPick}}" onChange="{{onPick}}" autoFocus="{{true}}">
+<option value="">선택하세요</option><option value="박지현">박지현</option><option value="이서준">이서준</option><option value="김민재">김민재</option><option value="정하은">정하은</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option>
+</select>
+<sc-if value="{{pickSame}}" hint-placeholder-val="{{false}}"><span class="field-error">현재 담당자와 다른 직원을 고르세요.</span></sc-if>
+<dl class="change-line"><div><dt>현재 담당자</dt><dd>{{assignee}}</dd></div><span aria-hidden="true">→</span><div><dt>새 담당자</dt><dd>{{pickShow}}</dd></div></dl>
+<p class="field-help" style="margin: 0">{{assignee}}의 내 담당 사건 목록에서 빠지고, 새 담당자의 목록에 들어갑니다. 문서, 재해일지, 진행정보와 구간 담당자는 그대로입니다. 새 담당자의 승인은 필요 없습니다.</p>
+<sc-if value="{{spMsg}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{spMsg}}</span></div></sc-if>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}">{{spCancel}}</button>
+<sc-if value="{{spOpen}}" hint-placeholder-val="{{true}}"><button type="button" class="btn btn-primary pri" onClick="{{doAssign}}" disabled="{{assignOff}}" aria-disabled="{{spBusyAria}}" aria-busy="{{spBusyAria}}">{{assignLabel}}</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{dDelDoc}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">문서 삭제 — {{delDocName}}</h2>
+<p style="margin: 0">이 문서만 삭제합니다. 환자, 사건, 다른 문서는 그대로입니다. 삭제하면 복구할 수 없습니다.</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn btn-danger pri" onClick="{{doDelDoc}}">문서 삭제</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this._saveRequests = {};
+    const basic = { caseName: '요양급여 청구 (요추·우측 어깨)', rows: this.rows0() };
+    const prog = this.prog0();
+    const diary = this.diary0();
+    this.state = { afterRes: 'ok',
+      role: 'owner', caseStatus: 'open', origin: 's10', nextResult: 'ok', chkRes: 'done', chkMiss: {}, spResult: 'ok', loadFail: 'none', event: 'none', empty: false,
+      tab: 'basic', basic, prog, diary,
+      saved: { basic: this.cp(basic), prog: this.cp(prog), diary },
+      st: { basic: 'idle', prog: 'idle', diary: 'idle' }, cmpOpen: { basic: true, prog: true, diary: true }, mine: {},
+      last: { basic: { by: '이서준', at: '2026-10-09 16:42:07' }, prog: { by: '정하은', at: '2026-10-10 17:03:41' }, diary: { by: '박지현', at: '2026-10-06 18:20:15' } }, assignee: '박지현',
+      docs: this.docs0(), docState: '', dlg: null, assignPick: '', spMsg: '', spBusy: false, toast: '', tried: false, cal: null
+    };
+  }
+  cp(o) { return JSON.parse(JSON.stringify(o)); }
+  // 확인 창: 뒤 화면 inert, Tab 가두기, 문서 전체에서 Esc, 닫히면 연 자리로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ dlg: null, spMsg: '' }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+    // 달력: 바깥을 누르면 닫고, 스크롤·크기 변경 때 날짜 칸 아래에 다시 붙임
+    this._calOut = (e) => { if (this.state.cal && e.target.closest && !e.target.closest('.cal-pop') && !e.target.closest('.cal-btn')) this.setState({ cal: null }); };
+    this._calPlace = () => this.placeCal();
+    document.addEventListener('pointerdown', this._calOut, true);
+    window.addEventListener('scroll', this._calPlace, true);
+    window.addEventListener('resize', this._calPlace);
+  }
+  placeCal() {
+    const pop = document.querySelector('.app .cal-pop');
+    const c = this.state.cal;
+    if (!pop || !c) return;
+    const btn = document.getElementById('calbtn-' + c.i);
+    if (!btn) return;
+    const box = btn.parentElement.getBoundingClientRect();
+    const h = pop.offsetHeight, w = pop.offsetWidth, gap = 4;
+    let top = box.bottom + gap;
+    if (top + h > window.innerHeight - gap && box.top - gap - h > 0) top = box.top - gap - h;
+    const left = Math.max(gap, Math.min(box.left, window.innerWidth - w - gap));
+    pop.style.top = top + 'px'; pop.style.left = left + 'px';
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+    document.removeEventListener('pointerdown', this._calOut, true);
+    window.removeEventListener('scroll', this._calPlace, true);
+    window.removeEventListener('resize', this._calPlace);
+  }
+  componentDidUpdate() {
+    this.placeCal();
+    if (this._calFocus) {
+      const f = this._calFocus; this._calFocus = null;
+      const pop = document.querySelector('.app .cal-pop');
+      if (f === 'day' && pop) { const t = pop.querySelector('.cal-day[tabindex="0"]'); if (t) t.focus(); }
+      if (f === 'btn' && this._calBtn !== undefined) { const b = document.getElementById('calbtn-' + this._calBtn); if (b && !b.disabled) b.focus(); }
+    }
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+    // 저장 오류의 안내나 날짜 칸으로 옮겨 이유와 다음 행동을 찾게 합니다.
+    if (this._focusTo && !bd) {
+      const target = app.querySelector(this._focusTo);
+      if (target && !target.disabled) {
+        this._focusTo = null;
+        target.focus();
+        target.scrollIntoView({ block: 'center' });
+      }
+    }
+  }
+  rows0() { return [
+    { big: 'A', sub: 'A-7', text: '요추 추간판 탈출증 (L4-5)' },
+    { big: 'B', sub: 'B-1', text: '우측 회전근개 부분 파열' },
+    { big: '기타', sub: '', text: '작업 중 넘어지며 생긴 좌측 무릎 타박상' }
+  ]; }
+  prog0() { return [
+    { chk: true, date: '2026-10-05', who: '박지현', memo: '' },
+    { chk: true, date: '2026-10-08', who: '최유진', memo: '' },
+    { chk: false, date: '', who: '박지현', memo: '사업주 확인서 회신 대기. 10/14 다시 요청 예정.' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: true, date: '2026-10-10', who: '정하은', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' },
+    { chk: false, date: '', who: '', memo: '' }
+  ]; }
+  diary0() { return '2026-09-29 오전 10시경, 물류창고 2층에서 15kg 상자를 옮기다 계단에서 미끄러짐.\n허리와 오른쪽 어깨 통증. 같은 날 오후 근처 정형외과 방문.\n\n2026-10-01 본인과 통화. 통증 계속되어 MRI 촬영 예정이라고 함.\n2026-10-06 사업주(물류팀 반장)와 통화. 사고 당시 목격자 1명 있음.'; }
+  docs0() { return [
+    // 기본 이름은 "양식 이름 작성일 8자리"(DB 설계 7절), 양식명 칸은 양식 이름과 판본·개정일(V3, 사용자 결정 "가"). 실제 판본은 고객 확인 전이라 자리 표시
+    { id: 'd3', name: '요양급여신청서 20261008', form: '요양급여신청서 · [판본·개정일]', date: '2026-10-08' },
+    { id: 'd2', name: '휴업급여 청구서 — 9월분 다시 작성', form: '휴업급여청구서 · [판본·개정일]', date: '2026-10-06' },
+    { id: 'd1', name: '소견서 발급 의뢰서', form: '소견서 발급 의뢰서 · [판본·개정일]', date: '2026-10-03' }
+  ]; }
+  latest(a) {
+    if (a === 'basic') { const r = this.rows0(); r.push({ big: 'A', sub: 'A-2', text: '경추 염좌' }); return { caseName: '요양급여 청구 (요추·우측 어깨·경추)', rows: r }; }
+    if (a === 'prog') { const p = this.prog0(); p[3] = { chk: true, date: '2026-10-11', who: '정하은', memo: '' }; return p; }
+    return this.diary0() + '\n2026-10-11 정하은: 사업주와 통화. 목격자 진술서를 이번 주에 보내 주기로 함.';
+  }
+  stageNames() { return ['서류 발급','소견서 발급','기타 진행사항','특진 날짜','질판위 날짜','기타 진행사항','요양비 청구','휴업급여 청구','장해 청구','기타 진행사항']; }
+  stageLabel(i) { return (i < 3 ? '청구예정' : i < 6 ? '청구함' : '승인 후') + ' · ' + this.stageNames()[i]; }
+  summary(a, v) {
+    if (a === 'basic') return '사건 이름: ' + (v.caseName || '(비어 있음)') + '\n병명·부위:\n' + v.rows.map((r, i) => (i + 1) + '. [' + (r.big || '-') + (r.sub ? ' > ' + r.sub : '') + '] ' + (r.text || '(비어 있음)')).join('\n');
+    if (a === 'prog') return v.map((r, i) => this.stageLabel(i) + ': ' + (r.chk ? '완료 ' + (r.date || '(날짜 없음)') : '미완료') + ' · ' + (r.who || '담당 없음') + (r.memo ? ' · ' + r.memo : '')).join('\n');
+    return v;
+  }
+  validDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    const [y, m, dd] = d.split('-').map(Number);
+    const t = new Date(y, m - 1, dd);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === dd;
+  }
+  incomplete(rows) {
+    const out = [];
+    rows.forEach((r, i) => {
+      const miss = [];
+      if (!r.big) miss.push('큰 분류');
+      else if (r.big !== '기타' && !r.sub) miss.push('하위 카테고리');
+      if (!r.text.trim()) miss.push('병명·부위 내용');
+      if (miss.length) out.push((i + 1) + '번째 행: ' + miss.join(', ') + (miss.length === 3 ? '이(가) 모두 비어 있습니다.' : '이(가) 비어 있습니다.'));
+    });
+    return out;
+  }
+  emptyDates(prog) {
+    const n = this.stageNames();
+    const g = ['청구예정', '청구예정', '청구예정', '청구함', '청구함', '청구함', '승인 후', '승인 후', '승인 후', '승인 후'];
+    return prog.map((r, i) => (r.chk && !r.date ? g[i] + ' · ' + n[i] + ': 완료로 체크했지만 날짜가 비어 있습니다.' : '')).filter((x) => x);
+  }
+  isDirty(a) { const s = this.state; return s.st[a] === 'merged' || JSON.stringify(s[a]) !== JSON.stringify(s.saved[a]); }
+  me() { return { other: '김민재', owner: '박지현', admin: '이서준' }[this.state.role]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  setSt(a, v) { this.setState({ st: Object.assign({}, this.state.st, { [a]: v }) }); }
+  commit(a) {
+    const s = this.state;
+    const requested = this._saveRequests[a];
+    if (requested === undefined) return false;
+    const changed = JSON.stringify(s[a]) !== JSON.stringify(requested);
+    delete this._saveRequests[a];
+    const patch = { saved: Object.assign({}, s.saved, { [a]: this.cp(requested) }), st: Object.assign({}, s.st, { [a]: 'idle' }), tried: false };
+    { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); patch.last = Object.assign({}, s.last, { [a]: { by: this.me(), at: '2026-10-11 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) } }); }
+    this.setState(patch);
+    this.flash(changed ? '요청한 내용은 저장했습니다. 이후 수정은 아직 저장하지 않았습니다.' : '저장했습니다.');
+    return !changed;
+  }
+  save(a, opts) {
+    const s = this.state;
+    if (s.st[a] === 'saving' || s.st[a] === 'unknown' || s.st[a] === 'conflict') return;
+    if (a === 'prog' && s.caseStatus === 'done') return;
+    if (a === 'diary' && s.diary.length > 1000) return this.setState({ tried: true });
+    if (a === 'basic') {
+      if (s.basic.caseName.length > 100 || s.basic.rows.some((r) => r.text.length > 50)) return this.setState({ tried: true });
+      if (a === 'prog') {}
+      if (!(opts && opts.rowsOk) && this.incomplete(s.basic.rows).length) return this.setState({ dlg: { type: 'rows', then: opts && opts.then } });
+    }
+    if (a === 'prog') {
+      const invalidDate = s.prog.findIndex((r) => r.chk && r.date && !this.validDate(r.date));
+      if (invalidDate >= 0) {
+        this._focusTo = '#prog-date-' + invalidDate;
+        return this.setState({ tried: true, dlg: null });
+      }
+    }
+    if (a === 'prog' && !(opts && opts.dateOk) && this.emptyDates(s.prog).length) return this.setState({ dlg: { type: 'emptyDate', then: opts && opts.then } });
+    const merged = s.st[a] === 'merged';
+    // 원래 요청과 결과 확인 중의 새 입력을 구분합니다(FS-10-01).
+    this._saveRequests[a] = this.cp(s[a]);
+    this.setSt(a, 'saving');
+    setTimeout(() => {
+      const r = merged && this.state.nextResult === 'conflict' ? this.state.afterRes : this.state.nextResult;
+      // 저장 중에 연 결과 확인 창: 결과를 모르면 그대로 두고, 아니면 닫고 저장 버튼으로 초점(S-22와 같음, 7.3.4 검토 반영)
+      if (this.state.dlg && this.state.dlg.type === 'pend' && r !== 'unknown') { this.setState({ dlg: null }); setTimeout(() => { const b = [...document.querySelectorAll('.app button')].find((x) => / 저장$|다시 저장/.test(x.textContent.trim())); if (b) b.focus(); }, 0); }
+      if (r === 'ok') { const clean = this.commit(a); if (clean && opts && opts.then) opts.then(); }
+      else {
+        if (r === 'conflict' && this.state.tab === a) this._focusTo = '#save-conflict';
+        this.setState({ st: Object.assign({}, this.state.st, { [a]: r }), cmpOpen: Object.assign({}, this.state.cmpOpen, { [a]: true }) });
+        if (r === 'unknown') this.autoCheck(a);
+      }
+    }, 900);
+  }
+  // 응답이 끊긴 저장의 결과를 원래 요청 값으로 바로 확인합니다(FS-10-01, 인터랙션 규칙 I-3)
+  autoCheck(a) {
+    this.setState({ chkMiss: Object.assign({}, this.state.chkMiss, { [a]: false }) });
+    setTimeout(() => {
+      if (this.state.st[a] !== 'unknown' || this._saveRequests[a] === undefined) return;
+      const c = this.state.chkRes;
+      if (c === 'done') return this.commit(a);
+      if (c === 'none') { delete this._saveRequests[a]; return this.setSt(a, 'fail'); }
+      this.setState({ chkMiss: Object.assign({}, this.state.chkMiss, { [a]: true }) });
+      if (this.state.tab === a) setTimeout(() => { const n = document.getElementById('save-unknown'); if (n) n.focus(); }, 0);
+    }, 700);
+  }
+  docCheck() {
+    this.setState({ docState: 'unknown' });
+    setTimeout(() => {
+      const c = this.state.chkRes;
+      if (c === 'done') { const id = this.state.pendingDel; this.setState({ docs: this.state.docs.filter((x) => x.id !== id), docState: '' }); return this.flash('삭제된 것을 확인했습니다.'); }
+      this.setState({ docState: c === 'none' ? 'none' : 'unknown2' });
+      setTimeout(() => { const n = document.getElementById('doc-banner'); if (n) n.focus(); }, 0);
+    }, 700);
+  }
+  discard(a) {
+    const s = this.state;
+    this.setState({ [a]: this.cp(s.saved[a]), st: Object.assign({}, s.st, { [a]: 'idle' }), tried: false });
+  }
+  renderVals() {
+    const s = this.state;
+    const tab = s.tab;
+    const area = tab === 'docs' ? null : tab;
+    const me = this.me();
+    const isOpen = s.caseStatus === 'open';
+    // FS-08-01: 그사이 권한·담당이 바뀐 것을 알게 되면 버튼과 안내도 바꿉니다(2026-11-03 통합 검토 B3).
+    const canSp = (s.role === 'admin' && !s.adminLost) || me === s.assignee;
+    const dirty = { basic: this.isDirty('basic'), prog: this.isDirty('prog'), diary: this.isDirty('diary') };
+    const curDirty = area ? dirty[area] : false;
+    const curSt = area ? s.st[area] : 'idle';
+    const saving = curSt === 'saving';
+    const areaNames = { basic: '기본정보', prog: '진행정보', diary: '재해일지', docs: '작성 문서' };
+    const tabs = ['basic', 'prog', 'diary', 'docs'].map((k) => ({
+      id: 'tab-' + k, sel: tab === k,
+      label: areaNames[k] + (k === 'prog' && !isOpen ? ' (읽기 전용)' : ''),
+      dirty: k !== 'docs' && dirty[k], tabIndex: tab === k ? 0 : -1,
+      go: () => {
+        if (k === tab) return;
+        if (curDirty && !(area === 'prog' && !isOpen)) return this.setState({ dlg: { type: (saving || curSt === 'unknown') ? 'pend' : 'leave', tab: k } });
+        this.setState({ tab: k });
+      }
+    }));
+    // 진행 요약: 저장된 진행정보 기준
+    const sp = s.saved.prog, sn = this.stageNames(), sg = ['청구예정', '청구예정', '청구예정', '청구함', '청구함', '청구함', '승인 후', '승인 후', '승인 후', '승인 후'];
+    const doneN = sp.filter((r) => r.chk).length, nextI = sp.findIndex((r) => !r.chk);
+    const progSummary = '진행 ' + doneN + '/10 · ' + (nextI < 0 ? '모두 완료' : '다음: ' + sg[nextI] + ' ' + sn[nextI]);
+    const goProg = () => { if (tab === 'prog') return; tabs[1].go(); setTimeout(() => { if (this.state.tab === 'prog') { const t = document.getElementById('tab-prog'); if (t) t.focus(); } }, 0); };
+    const guardLink = (e) => {
+      if (curDirty && !(area === 'prog' && !isOpen)) { e.preventDefault(); this.setState({ dlg: { type: (saving || curSt === 'unknown') ? 'pend' : 'leave', href: e.currentTarget.getAttribute('href') } }); }
+    };
+    // basic
+    const b = s.basic;
+    const basicLocked = saving && area === 'basic';
+    const cnLen = b.caseName.length;
+    const cnErr = cnLen > 100 ? '100자를 넘었습니다. ' + (cnLen - 100) + '자를 줄이세요.' : '';
+    const sub = (r) => ({ none: !r.big, etc: r.big === '기타', A: r.big === 'A', B: r.big === 'B' });
+    const rows = b.rows.map((r, i) => {
+      const k = sub(r);
+      const upd = (patch) => { const nr = this.cp(s.basic.rows); Object.assign(nr[i], patch); this.setState({ basic: Object.assign({}, s.basic, { rows: nr }) }); };
+      const len = r.text.length;
+      return {
+        n: i + 1, big: r.big, sub: r.sub, text: r.text,
+        bigLabel: (i + 1) + '번째 행 큰 분류', subLabel: (i + 1) + '번째 행 하위 카테고리', textLabel: (i + 1) + '번째 행 병명·부위', delLabel: (i + 1) + '번째 행 삭제',
+        subNone: k.none, subEtc: k.etc, subA: k.A, subB: k.B,
+        count: len + ' / 50자', showCount: len > 40, countCls: len > 50 ? 'is-over' : '', err: len > 50 ? '50자를 넘었습니다. ' + (len - 50) + '자를 줄이세요.' : '', textClass: len > 50 ? 'bad' : '',
+        onBig: (e) => upd({ big: e.target.value, sub: '' }),
+        onSub: (e) => upd({ sub: e.target.value }),
+        onText: (e) => upd({ text: e.target.value }),
+        del: () => { const nr = this.cp(s.basic.rows); nr.splice(i, 1); this.setState({ basic: Object.assign({}, s.basic, { rows: nr }) }); }
+      };
+    });
+    // progress
+    const progLocked = !isOpen || (saving && area === 'prog');
+    const progReadonly = !isOpen;
+    const names = this.stageNames();
+    const today = '2026-10-11';
+    const pr = s.prog.map((r, i) => {
+      const upd = (patch) => { const np = this.cp(s.prog); Object.assign(np[i], patch); this.setState({ prog: np }); };
+      const notes = [];
+      if (r.chk && s.prog.slice(0, i).some((x) => !x.chk)) notes.push('앞 구간에 미완료가 있습니다.');
+      if (r.chk && !r.date) notes.push('완료 날짜가 비어 있습니다. 저장할 때 한 번 더 확인합니다.');
+      if (r.chk && r.date && this.validDate(r.date) && r.date > today) notes.push('미래 날짜입니다. 이대로 저장할 수 있습니다.');
+      if (r.who === '최유진') notes.push('최유진은 사용 중지된 직원입니다. 기존 값은 그대로 둡니다.');
+      const dateErr = r.chk && r.date && !this.validDate(r.date) ? '없는 날짜입니다. YYYY-MM-DD로 입력하세요.' : '';
+      const isEtc = i === 2 || i === 5 || i === 9;
+      return {
+        name: names[i], chk: r.chk, date: r.date, who: r.who, memo: r.memo, isEtc,
+        // 완료 사건(FS-08-03: 완료 중 진행정보는 조회만) 읽기 전용 글자
+        roChk: r.chk ? '완료' : '미완료', roChkCls: r.chk ? '' : 'is-empty',
+        roDate: r.chk ? (r.date || '날짜 없음') : '—', roDateCls: r.chk && r.date ? '' : 'is-empty',
+        roWho: r.who ? r.who + (r.who === '최유진' ? ' (사용 중지)' : '') : '지정 안 됨', roWhoCls: r.who ? '' : 'is-empty',
+        roMemoOn: isEtc && !isOpen, roMemo: r.memo || '내용 없음', roMemoCls: r.memo ? '' : 'is-empty',
+        chkLabel: this.stageLabel(i) + ' 완료',
+        dateLabel: this.stageLabel(i) + ' 완료 날짜', whoLabel: this.stageLabel(i) + ' 구간 담당자', memoLabel: this.stageLabel(i) + ' 내용',
+        dateId: 'prog-date-' + i, dateErrorId: 'prog-date-error-' + i, dateInvalid: !!dateErr, dateDesc: dateErr ? 'prog-date-error-' + i : undefined,
+        dateOff: !r.chk || progLocked, dateErr, dateClass: dateErr ? 'bad' : (!r.chk && isOpen ? 'is-locked' : ''),
+        datePh: r.chk ? 'YYYY-MM-DD' : '',
+        calId: 'calbtn-' + i, calLabel: this.stageLabel(i) + ' 완료 날짜 달력에서 고르기', calShown: !!(s.cal && s.cal.i === i),
+        calOpen: () => {
+          if (s.cal && s.cal.i === i) { this._calFocus = 'btn'; this._calBtn = i; return this.setState({ cal: null }); }
+          this._calFocus = 'day';
+          this.setState({ cal: { i, f: this.validDate(r.date) ? r.date : today } });
+        },
+        whoStopped: r.who === '최유진', whoActive: r.who !== '최유진',
+        notes: isOpen ? notes.join(' ') : '',
+        onChk: (e) => { const c = e.target.checked; upd(c ? { chk: true, date: today, who: r.who || s.assignee } : { chk: false, date: '' }); },
+        onDate: (e) => upd({ date: e.target.value }),
+        onWho: (e) => upd({ who: e.target.value }),
+        onMemo: (e) => upd({ memo: e.target.value })
+      };
+    });
+    // 달력(FS-02-06: 달력에서 선택, 없는 날짜는 고를 수 없음, 미래 날짜는 고를 수 있고 행 안내가 뜸)
+    const cal = s.cal && pr[s.cal.i] && !pr[s.cal.i].dateOff && tab === 'prog' && !s.dlg ? s.cal : null;
+    const p2 = (n) => String(n).padStart(2, '0');
+    const iso = (dt) => dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate());
+    const parse = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+    const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+    let calWeeks = [], calTitle = '', calPrevLabel = '', calNextLabel = '';
+    const calClose = () => { this._calFocus = 'btn'; this._calBtn = cal ? cal.i : undefined; this.setState({ cal: null }); };
+    const calMove = (dt) => this.setState({ cal: Object.assign({}, cal, { f: iso(dt) }) });
+    const shiftMonth = (k) => { const f = parse(cal.f); const last = new Date(f.getFullYear(), f.getMonth() + k + 1, 0).getDate(); calMove(new Date(f.getFullYear(), f.getMonth() + k, Math.min(f.getDate(), last))); };
+    if (cal) {
+      const f = parse(cal.f), y = f.getFullYear(), m = f.getMonth();
+      const selV = s.prog[cal.i].date;
+      const n = new Date(y, m + 1, 0).getDate(), lead = new Date(y, m, 1).getDay();
+      const cells = [];
+      for (let k = 0; k < lead; k++) cells.push({ on: false, sel: false });
+      for (let d = 1; d <= n; d++) {
+        const v = y + '-' + p2(m + 1) + '-' + p2(d);
+        const isT = v === today, isS = v === selV;
+        cells.push({
+          on: true, d, iso: v, sel: isS, cur: isT ? 'date' : false, ti: v === cal.f ? 0 : -1,
+          cls: (isT ? 'is-today ' : '') + (isS ? 'is-sel' : ''),
+          label: y + '년 ' + (m + 1) + '월 ' + d + '일 ' + DOW[new Date(y, m, d).getDay()] + '요일' + (isT ? ', 오늘' : '') + (isS ? ', 선택됨' : ''),
+          pick: () => { const ci = cal.i; const np = this.cp(s.prog); np[ci].date = v; this._calFocus = 'btn'; this._calBtn = ci; this.setState({ prog: np, cal: null }); }
+        });
+      }
+      while (cells.length % 7) cells.push({ on: false, sel: false });
+      for (let k = 0; k < cells.length; k += 7) calWeeks.push({ days: cells.slice(k, k + 7) });
+      calTitle = y + '년 ' + (m + 1) + '월';
+      const pm = new Date(y, m - 1, 1), nm = new Date(y, m + 1, 1);
+      calPrevLabel = '이전 달, ' + pm.getFullYear() + '년 ' + (pm.getMonth() + 1) + '월';
+      calNextLabel = '다음 달, ' + nm.getFullYear() + '년 ' + (nm.getMonth() + 1) + '월';
+    }
+    const calKey = (e) => {
+      if (!cal) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return calClose(); }
+      if (e.key === 'Tab') {
+        const f = [...e.currentTarget.querySelectorAll('button:not([disabled])')].filter((el) => el.tabIndex >= 0);
+        const a = document.activeElement, first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+        return;
+      }
+      if (!e.target.classList || !e.target.classList.contains('cal-day')) return;
+      const f = parse(cal.f), y = f.getFullYear(), m = f.getMonth(), d = f.getDate();
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      let nx = null;
+      if (step) nx = new Date(y, m, d + step);
+      else if (e.key === 'Home') nx = new Date(y, m, d - f.getDay());
+      else if (e.key === 'End') nx = new Date(y, m, d + 6 - f.getDay());
+      else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); this._calFocus = 'day'; return shiftMonth(e.key === 'PageUp' ? -1 : 1); }
+      if (!nx) return;
+      e.preventDefault(); this._calFocus = 'day'; calMove(nx);
+    };
+    const groups = [{ title: '청구예정', rows: pr.slice(0, 3) }, { title: '청구함', rows: pr.slice(3, 6) }, { title: '승인 후', rows: pr.slice(6, 10) }];
+    const otherDone = s.event === 'doneByOther';
+    let progDoneText = '완료된 사건은 진행정보를 수정할 수 없습니다. 수정하려면 사건을 재개하세요.' + (canSp ? '' : ' 재개는 현재 담당자와 관리자만 할 수 있습니다.');
+    if (otherDone && dirty.prog) progDoneText = '다른 직원이 이 사건을 완료해 진행정보를 저장할 수 없습니다. 저장하지 않은 내 입력은 아래에 읽기 전용으로 남아 있으며, 화면을 닫으면 남지 않습니다. 사건이 재개되면 최신 저장값과 비교해 직접 옮길 수 있습니다.';
+    // diary
+    const dl = s.diary.length;
+    const dyErr = dl > 1000 ? '1,000자를 넘었습니다. ' + (dl - 1000) + '자를 줄이세요. 자동으로 자르지 않습니다.' : '';
+    // docs
+    const docs = s.docs.map((d) => ({
+      name: d.name, form: d.form, date: d.date, openLabel: d.name + ' 열기', delLabel: d.name + ' 삭제',
+      del: () => this.setState({ dlg: { type: 'delDoc', id: d.id, name: d.name } })
+    }));
+    const docB = { fail: ['문서를 삭제하지 못했습니다. 문서는 그대로 있습니다. 다시 시도하세요. 문의 번호: D-20261011-1203', 'notice notice-error'], unknown: ['응답이 끊겨 문서 삭제 결과를 확인 중입니다… 확인이 끝나면 목록을 고칩니다.', 'notice notice-neutral'], unknown2: ['문서가 삭제됐는지 아직 확인하지 못했습니다. 다시 삭제하지 말고 잠시 뒤 다시 확인하세요. 문의 번호: D-20261011-1204', 'notice notice-warning'], none: ['확인해 보니 문서가 삭제되지 않았습니다. 문서는 그대로 있습니다. 필요하면 다시 삭제하세요.', 'notice notice-error'] }[s.docState] || ['', ''];
+    // conflict
+    const cmpMine = area && s.mine[area] !== undefined ? this.summary(area, s.mine[area]) : '';
+    const cmpLatest = area ? this.summary(area, this.latest(area)) : '';
+    // dialog
+    const d = s.dlg || {};
+    const leaveHref = d.href || '';
+    const openStages = s.prog.filter((r) => !r.chk).length;
+    const backMap = { s10: ['S10.dc.html', '마이페이지'], s30: ['S30.dc.html', '사건 검색'], s21: ['S21.dc.html', '환자 상세'] };
+    const spRun = (kind, apply) => {
+      if (this.state.spBusy) return;
+      this.setState({ spBusy: true, spMsg: '', spFinal: false });
+      setTimeout(() => {
+        const r = this.state.spResult;
+        if (r === 'ok') { apply(); this.setState({ spBusy: false, dlg: null }); }
+        else if (r === 'fail') this.setState({ spBusy: false, spMsg: kind === 'assign' ? '담당자를 바꾸지 못했습니다. 기존 담당자가 그대로입니다. 다시 시도하세요.' : '사건 상태를 바꾸지 못했습니다. 상태는 그대로입니다. 다시 시도하세요.' });
+        else if (r === 'lost') this.setState({ spBusy: false, spFinal: true, adminLost: this.state.role === 'admin' || !!this.state.adminLost, assignee: this.state.role === 'admin' ? this.state.assignee : '정하은', spMsg: this.state.role === 'admin' ? '관리자 권한이 해제되어 처리하지 않았습니다. 사건 상태와 담당자는 그대로입니다.' : '그사이 담당자가 바뀌어 이 행동을 할 수 없습니다. 처리하지 않았습니다. 필요하면 현재 담당자나 관리자에게 요청하세요.' });
+        else if (r === 'stopped' && kind === 'assign') this.setState({ spBusy: false, spMsg: '고른 직원의 계정이 그사이 사용 중지되어 담당자를 바꾸지 않았습니다. 다른 직원을 고르세요.' });
+        else if (r === 'stopped') { apply(); this.setState({ spBusy: false, dlg: null }); }
+        else if (kind === 'assign') this.setState({ spBusy: false, spFinal: true, assignee: '정하은', spMsg: '다른 직원이 먼저 담당자를 바꿨습니다. 현재 담당자: 정하은. 담당 변경을 멈췄습니다.' });
+        else this.setState({ spBusy: false, spFinal: true, caseStatus: this.state.caseStatus === 'open' ? 'done' : 'open', spMsg: '다른 직원이 먼저 사건 상태를 바꿨습니다. 화면을 최신 상태로 바꿨습니다.' });
+        // 결과를 알린 뒤 같은 행동 버튼을 없앴으면 초점을 '닫기'로 옮깁니다(I-4)
+        setTimeout(() => { if (this.state.spFinal) { const c = document.querySelector('.dialog .dialog-acts .btn-secondary'); if (c) c.focus(); } }, 0);
+      }, 800);
+    };
+    const preOrOpen = (type) => {
+      if (curDirty && !(area === 'prog' && !isOpen)) return this.setState({ dlg: { type: 'pre', next: type }, spMsg: '' });
+      this.setState({ dlg: { type }, spMsg: '', spFinal: false, assignPick: '' });
+    };
+    const titleName = (s.saved.basic.caseName || '이름 없는 사건 · 2026-10-02');
+    const loadFail = s.loadFail === tab;
+    return {
+      calOn: !!cal, calWeeks, calTitle, calPrevLabel, calNextLabel, calKey, calClose,
+      calDows: DOW.map((x) => ({ s: x, full: x + '요일' })),
+      calPrev: () => shiftMonth(-1), calNext: () => shiftMonth(1),
+      spOpen: !s.spFinal, spCancel: s.spFinal ? '닫기' : '취소',
+      role: s.role, caseStatus: s.caseStatus, origin: s.origin, nextResult: s.nextResult, spResult: s.spResult, loadFail: s.loadFail, event: s.event,
+      emptyLabel: s.empty ? '빈 상태 끄기' : '빈 상태 보기 (행·일지·문서 없음)',
+      isAdmin: s.role === 'admin', userLabel: me + (s.role === 'admin' ? ' · 관리자' : ' · 직원'),
+      toast: s.toast, guardLink,
+      backHref: backMap[s.origin][0], backLabel: backMap[s.origin][1],
+      deleted: s.event === 'deleted', notDeleted: s.event !== 'deleted',
+      progSummary, goProg, progAria: progSummary + ', 진행정보 탭 열기',
+      titleName, statusText: isOpen ? '진행 중' : '완료', statusCls: isOpen ? 'status status-progress' : 'status status-done', assignee: s.assignee,
+      isOpen, isDone: !isOpen, spDisabled: !canSp, spAria: canSp ? undefined : 'true', spDesc: canSp ? undefined : 'sp-why',
+      spWhy: (s.role === 'admin' && s.adminLost ? '관리자 권한이 해제되어 할 수 없습니다. ' : '') + '현재 담당자와 관리자만 할 수 있습니다. 현재 담당자: ' + s.assignee,
+      askComplete: () => { if (canSp) preOrOpen('complete'); }, askReopen: () => { if (canSp) preOrOpen('reopen'); }, askAssign: () => canSp && this.setState({ dlg: { type: 'assign' }, spMsg: '', assignPick: '' }),
+      tabs, curTabId: 'tab-' + tab,
+      areaLoadFail: loadFail, areaReady: !loadFail, reloadArea: () => this.setState({ loadFail: 'none' }),
+      bnFail: curSt === 'fail', bnUnknown: curSt === 'unknown',
+      chkMiss: curSt === 'unknown' && !!(s.chkMiss || {})[area],
+      unkCls: curSt === 'unknown' && (s.chkMiss || {})[area] ? 'notice notice-warning' : 'notice notice-neutral',
+      unkMsg: curSt === 'unknown' && (s.chkMiss || {})[area] ? '저장됐는지 아직 확인하지 못했습니다. 입력 내용은 그대로 있습니다. 이 영역을 다시 저장하지 말고 잠시 뒤 다시 확인하세요. 문의 번호: C-20261011-1153' : '응답이 끊겨 저장 결과를 확인 중입니다… 확인이 끝날 때까지 이 영역을 다시 저장하지 마세요.',
+      chkRes: s.chkRes, onChkRes: (e) => this.setState({ chkRes: e.target.value }),
+      bnConflict: curSt === 'conflict' && area && s.cmpOpen[area], bnConflictMin: curSt === 'conflict' && area && !s.cmpOpen[area], bnMerged: curSt === 'merged',
+      cmpMine, cmpLatest, cfSplitCls: curSt === 'merged' ? 'is-merged' : '',
+      loadLatest: () => { const L = this.latest(area); this.setState({ [area]: this.cp(L), saved: Object.assign({}, s.saved, { [area]: this.cp(L) }), st: Object.assign({}, s.st, { [area]: 'merged' }), last: Object.assign({}, s.last, { [area]: { by: '정하은', at: '2026-10-11 10:14:52' } }) }); },
+      closeCmp: () => this.setState({ cmpOpen: Object.assign({}, s.cmpOpen, { [area]: false }) }),
+      openCmp: () => this.setState({ cmpOpen: Object.assign({}, s.cmpOpen, { [area]: true }) }),
+      recheck: () => { if (!area || this.state.st[area] !== 'unknown' || this._saveRequests[area] === undefined) return; this.autoCheck(area); },
+      saveCur: () => {
+        if (!area) return;
+        if (s.st[area] === 'conflict') return;
+        if (s.st[area] !== 'merged' && s.st[area] !== 'fail') this.setState({ mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) });
+        this.save(area);
+      },
+      // I-1: 저장 중에는 disabled 대신 aria-disabled·aria-busy로 막아 초점을 유지 (중복 요청은 save()에서 막음)
+      saveBlocked: curSt === 'unknown' || curSt === 'conflict' || (area === 'prog' && !isOpen), saveBusyAria: saving ? 'true' : undefined,
+      saveLabel: saving ? '저장 중…' : (curSt === 'fail' ? '다시 저장' : areaNames[area || 'basic'] + ' 저장'),
+      curDirty, curAreaName: areaNames[area || 'basic'],
+      tBasic: tab === 'basic', tProg: tab === 'prog', tDiary: tab === 'diary', tDocs: tab === 'docs',
+      caseName: b.caseName, cnErr, cnClass: cnErr ? 'bad' : '', cnCount: cnLen + ' / 100자',
+      onCaseName: (e) => this.setState({ basic: Object.assign({}, s.basic, { caseName: e.target.value }) }),
+      basicLocked, rows, noRows: rows.length === 0, hasRows: rows.length > 0,
+      addRow: () => this.setState({ basic: Object.assign({}, s.basic, { rows: s.basic.rows.concat([{ big: '', sub: '', text: '' }]) }) }),
+      lastBy: s.last[area || 'basic'].by, lastAt: s.last[area || 'basic'].at,
+      groups, progLocked, progReadonly, progEdit: isOpen, progView: !isOpen, progTableCls: isOpen ? '' : 'prog-ro', progTableLabel: isOpen ? '진행정보 10개 구간' : '진행정보 10개 구간 (읽기 전용)', progTableDesc: isOpen ? undefined : 'prog-ro-why', progDoneBanner: !isOpen, progDoneText, reopenNote: s.event === 'reopened' && tab === 'prog' && s.st.prog === 'merged',
+      diary: s.diary, diaryEmpty: !s.saved.diary, diaryLocked: saving && area === 'diary', dyErr, dyClass: dyErr ? 'bad' : '', dyCountCls: dyErr ? 'is-over' : '', dyDesc: dyErr ? 'dy-c dy-e' : 'dy-c', dyCount: dl.toLocaleString('ko-KR') + ' / 1,000자',
+      onDiary: (e) => this.setState({ diary: e.target.value }),
+      docs, docCount: docs.length, noDocs: docs.length === 0, hasDocs: docs.length > 0,
+      docBanner: docB[0], docBannerClass: docB[1], docBannerRole: s.docState === 'unknown' || s.docState === 'unknown2' ? 'status' : 'alert', docRecheck: s.docState === 'unknown2',
+      recheckDel: () => this.docCheck(),
+      // dialogs
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dPend: d.type === 'pend', dNav: d.type === 'nav', dPre: d.type === 'pre', dRows: d.type === 'rows',
+      // 저장 중이거나 결과 확인 중에 나가려 하면 '저장하고 나가기' 대신 결과 확인 창(S-22와 같은 모양, 2026-11-10 Frontend 설계 7.3.4)
+      pendMsg: (areaNames[area || 'basic'] || '') + ' 영역의 ' + (saving ? '저장 요청을 보냈고 결과를 기다리는 중입니다.' : '응답이 끊겨 저장됐는지 아직 모릅니다.') + ' 이미 저장됐을 수 있으니 결과를 확인한 뒤 나가세요. 지금 나가면 결과 확인을 멈추고, 다시 열었을 때 보이는 내용이 실제로 저장된 내용입니다.',
+      pendCheck: () => { this.setState({ dlg: null }); if (area && this.state.st[area] === 'unknown' && this._saveRequests[area] !== undefined) this.autoCheck(area); },
+      dComplete: d.type === 'complete', dReopen: d.type === 'reopen', dAssign: d.type === 'assign', dDelDoc: d.type === 'delDoc',
+      leaveIsLink: !!d.href, leaveIsTab: !d.href, leaveHref, leaveMerged: curSt === 'merged',
+      closeDlg: () => this.setState({ dlg: null, spMsg: '' }),
+      tabKey: (e) => {
+        const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+        if (!keys.includes(e.key)) return;
+        const list = [...e.currentTarget.querySelectorAll('[role="tab"]')];
+        const i = list.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        const n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+        list.forEach((el, j) => { el.tabIndex = j === n ? 0 : -1; });
+        list[n].focus();
+      },
+      leaveDiscard: () => { this.discard(area); this.setState({ dlg: null, tab: d.tab }); },
+      discardForLink: () => this.discard(area),
+      leaveSave: () => {
+        const target = d;
+        this.setState({ dlg: null, mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) });
+        this.save(area, { then: () => { if (target.tab) this.setState({ tab: target.tab }); else this.setState({ dlg: { type: 'nav', href: target.href } }); } });
+      },
+      preTitle: d.next === 'reopen' ? '사건 재개' : '사건 완료',
+      preDiscard: () => { this.discard(area); this.setState({ dlg: { type: d.next } }); },
+      preSave: () => { const nx = d.next; this.setState({ dlg: null, mine: Object.assign({}, s.mine, { [area]: this.cp(s[area]) }) }); this.save(area, { then: () => this.setState({ dlg: { type: nx } }) }); },
+      incomplete: this.incomplete(b.rows),
+      rowsOk: () => { const th = d.then; this.setState({ dlg: null }); this.save('basic', { rowsOk: true, then: th }); },
+      dEmptyDate: d.type === 'emptyDate', emptyDates: this.emptyDates(s.prog),
+      dateOk: () => { const th = d.then; this.setState({ dlg: null }); this.save('prog', { dateOk: true, then: th }); },
+      openStages, spMsg: s.spMsg, spBusy: s.spBusy, spBusyAria: s.spBusy ? 'true' : undefined,
+      completeLabel: s.spBusy ? '완료하는 중…' : '완료', reopenLabel: s.spBusy ? '재개하는 중…' : '재개',
+      doComplete: () => spRun('complete', () => { this.setState({ caseStatus: 'done' }); this.flash('사건을 완료했습니다.'); }),
+      doReopen: () => spRun('reopen', () => { this.setState({ caseStatus: 'open', event: 'none' }); this.flash('사건을 재개했습니다.'); }),
+      assignPick: s.assignPick, pickShow: s.assignPick || '(선택 전)', pickSame: !!s.assignPick && s.assignPick === s.assignee,
+      assignOff: !s.assignPick || s.assignPick === s.assignee,
+      assignLabel: s.spBusy ? '바꾸는 중…' : '담당 변경',
+      onPick: (e) => this.setState({ assignPick: e.target.value, spMsg: '' }),
+      doAssign: () => { const pick = s.assignPick; spRun('assign', () => { this.setState({ assignee: pick }); this.flash('담당자를 ' + pick + '(으)로 바꿨습니다.'); }); },
+      delDocName: d.name || '',
+      doDelDoc: () => {
+        const id = d.id;
+        this.setState({ dlg: null });
+        const r = s.nextResult;
+        if (r === 'fail') return this.setState({ docState: 'fail' });
+        if (r === 'unknown') { this.setState({ docState: 'unknown', pendingDel: id }); return this.docCheck(); }
+        this.setState({ docs: s.docs.filter((x) => x.id !== id), docState: '' });
+        this.flash('문서를 삭제했습니다.');
+      },
+      // review controls
+      onRole: (e) => this.setState({ role: e.target.value, adminLost: false }),
+      onCaseStatus: (e) => this.setState({ caseStatus: e.target.value, event: 'none' }),
+      onOrigin: (e) => this.setState({ origin: e.target.value }),
+      afterRes: s.afterRes, onAfterRes: (e) => this.setState({ afterRes: e.target.value }),
+      onNext: (e) => this.setState({ nextResult: e.target.value }),
+      onSp: (e) => this.setState({ spResult: e.target.value }),
+      onLoadFail: (e) => { const v = e.target.value; this.setState(v === 'none' ? { loadFail: v } : { loadFail: v, tab: v }); },
+      onEvent: (e) => {
+        const v = e.target.value;
+        if (v === 'doneByOther') {
+          const np = this.cp(s.prog); np[4] = { chk: true, date: '2026-10-11', who: '박지현', memo: '' };
+          return this.setState({ event: v, caseStatus: 'done', tab: 'prog', prog: np, st: Object.assign({}, s.st, { prog: 'idle' }) });
+        }
+        if (v === 'reopened') {
+          const mine = this.cp(s.prog); mine[3] = { chk: false, date: '', who: '박지현', memo: '(내 입력, 저장 안 함) 심사 서류 제출 준비 중' };
+          const L = this.cp(s.prog); L[4] = { chk: true, date: '2026-10-11', who: '정하은', memo: '' };
+          return this.setState({ event: v, caseStatus: 'open', tab: 'prog', dlg: null, prog: this.cp(L), mine: Object.assign({}, s.mine, { prog: mine }), saved: Object.assign({}, s.saved, { prog: this.cp(L) }), st: Object.assign({}, s.st, { prog: 'merged' }) });
+        }
+        this.setState({ event: v, dlg: null });
+      },
+      toggleEmpty: () => {
+        if (s.empty) {
+          const basic = { caseName: '요양급여 청구 (요추·우측 어깨)', rows: this.rows0() };
+          return this.setState({ empty: false, basic, diary: this.diary0(), docs: this.docs0(), saved: Object.assign({}, s.saved, { basic: this.cp(basic), diary: this.diary0() }) });
+        }
+        const basic = { caseName: '', rows: [] };
+        this.setState({ empty: true, basic, diary: '', docs: [], saved: Object.assign({}, s.saved, { basic: this.cp(basic), diary: '' }) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

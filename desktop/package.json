@@ -1,0 +1,23 @@
+{
+  "name": "@wccm/desktop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/src/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node dist/src/stage-splash.js",
+    "prepackage:windows": "node --experimental-strip-types build/clean-packaging.ts",
+    "package:windows": "npm run build && node dist/build/package-windows.js",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --write package.json tsconfig.json vitest.config.ts build src test",
+    "format:check": "prettier --check package.json tsconfig.json vitest.config.ts build src test",
+    "pretest": "install-electron",
+    "test": "npm run build && vitest run"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0"
+  }
+}

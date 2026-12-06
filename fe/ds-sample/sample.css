@@ -1,0 +1,81 @@
+/* 견본 페이지 전용 배치. docs/design/system/index.html의 g-* 배치를 옮긴 것이며 제품 화면에는 쓰지 않습니다.
+   값은 tokens.css의 변수만 씁니다. */
+body {
+  margin: 0;
+  background: var(--color-canvas);
+}
+.s-wrap {
+  max-width: var(--size-content-max);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) var(--space-xxl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+.s-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.s-sec > header {
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--size-border) solid var(--color-hairline-strong);
+}
+.s-sec h2 {
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+  margin: 0;
+}
+.s-sec h3 {
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--font-weight-semibold);
+  margin: var(--space-xs) 0 0;
+}
+.s-matrix {
+  display: grid;
+  grid-template-columns: 120px repeat(var(--cols, 6), minmax(0, 1fr));
+  border: var(--size-border) solid var(--color-hairline);
+}
+.s-row {
+  display: contents;
+}
+.s-matrix > *,
+.s-row > * {
+  padding: var(--space-sm);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+  border-right: var(--size-border) solid var(--color-hairline);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.s-matrix > .s-row {
+  display: contents;
+}
+.s-h {
+  background: var(--color-surface-1);
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+}
+.s-rh {
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+}
+.s-matrix .field {
+  width: 100%;
+}
+.s-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.s-narrow {
+  max-width: 1040px;
+}
+.s-cap {
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+}
+.s-frame {
+  border: var(--size-border) solid var(--color-hairline);
+}

@@ -1,0 +1,98 @@
+body {
+  margin: 0;
+}
+
+.splash {
+  display: grid;
+  min-height: 100vh;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.splash-brand {
+  display: flex;
+  grid-row: 2;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: var(--type-headline-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--type-headline-line);
+}
+
+.splash-brand .brand-mark {
+  width: var(--space-xxl);
+  height: var(--space-xxl);
+}
+
+.splash-failure {
+  grid-row: 3;
+  padding-block-start: var(--space-md);
+}
+
+.splash-failure p {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.splash-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-lg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-startup='failed']) .splash-brand {
+    --entrance-curve: cubic-bezier(0, 0, 0.3, 1);
+    --entrance-time: 340ms;
+    --name-delay: calc(var(--entrance-time) + 120ms);
+  }
+
+  body:not([data-startup='failed']) .brand-mark {
+    overflow: visible;
+  }
+
+  body:not([data-startup='failed']) .brand-mark path {
+    transform-box: view-box;
+    animation: mark-enter var(--entrance-time) var(--entrance-curve) both;
+  }
+
+  .brand-mark path:first-child {
+    --piece-offset: -16.67%;
+  }
+
+  .brand-mark path:last-child {
+    --piece-offset: 16.67%;
+  }
+
+  body:not([data-startup='failed']) .splash-name {
+    animation: name-enter var(--entrance-time) var(--entrance-curve) var(--name-delay) both;
+  }
+
+  body[data-startup='waiting'] :is(.brand-mark path, .splash-name) {
+    animation-play-state: paused;
+  }
+
+  @keyframes mark-enter {
+    from {
+      opacity: 0.6;
+      transform: translate(var(--piece-offset), var(--piece-offset));
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes name-enter {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--space-xs)));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}

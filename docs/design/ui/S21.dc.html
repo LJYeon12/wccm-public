@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-21 환자 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 사건 표는 전체 폭. 열: 사건 이름, 진행, 등록일, 마지막 변경, 현재 담당자, 삭제 */
+.grid-row { grid-template-columns: minmax(0, 1fr) 176px 104px 104px 168px 112px; }
+.prog-cell { display: flex; flex-direction: column; min-width: 0; }
+.prog-cell .prog-main { color: var(--color-ink); }
+.prog-cell .prog-sub { color: var(--color-ink-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.grid-row > [role="cell"]:last-child, .grid-row > [role="columnheader"]:last-child { justify-self: end; }
+/* 환자 정보 한곳: 이름 아래 네 항목 */
+.pt-info { display: grid; grid-template-columns: 168px 168px minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-xs) var(--space-lg); margin: var(--space-xs) 0 0; max-width: 1040px; }
+.pt-info > div { display: flex; flex-direction: column; gap: var(--space-xxs); min-width: 0; }
+.pt-info dt { color: var(--color-ink-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.pt-info dd { margin: 0; color: var(--color-ink); overflow-wrap: anywhere; }
+.pt-info dd.is-empty { color: var(--color-ink-muted); }
+.pt-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.page-header-main .save-info { color: var(--color-ink-muted); }
+.grid-row .btn-ghost.is-nodel { color: var(--color-ink-muted); cursor: not-allowed; gap: var(--space-xxs); }
+.grid-row .btn-ghost.is-nodel:hover { background: transparent; color: var(--color-ink-muted); }
+.grid-row .btn-ghost .lock { width: var(--space-sm); height: var(--space-sm); fill: currentColor; flex: 0 0 auto; }
+h1[tabindex="-1"]:focus { outline: none; }
+/* 삭제 확인창: 사건 이름을 제목으로, 구분 정보와 함께 삭제되는 자료를 아래에 */
+.dialog-flat h2.dlg-case { font-size: var(--type-card-title-size); line-height: var(--type-card-title-line); overflow-wrap: anywhere; }
+.dlg-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-xxs) var(--space-md); margin: 0; padding: var(--space-sm) var(--space-md); background: var(--color-surface-1); }
+.dlg-facts dt { color: var(--color-ink-muted); }
+.dlg-facts dd { margin: 0; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.dlg-scope { display: flex; flex-direction: column; gap: var(--space-xxs); }
+.grid-row .del-pending { color: var(--color-ink-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+@media (max-width: 960px) { .pt-info { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="pjh">직원 박지현</option>
+<option value="kmj">직원 김민재</option>
+<option value="admin">관리자 이서준</option>
+</select>
+</label>
+<label>환자 정보 영역
+<select value="{{infoState}}" onChange="{{onInfo}}">
+<option value="normal">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>사건 목록 영역
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="empty">사건 없음</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>다음 삭제 결과
+<select value="{{delResult}}" onChange="{{onDelResult}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김</option>
+<option value="lost">그사이 권한·담당이 바뀜</option>
+</select>
+</label>
+<label>결과 확인 결과
+<select value="{{chkRes}}" onChange="{{onChkRes}}">
+<option value="done">삭제됨</option>
+<option value="none">삭제되지 않음</option>
+<option value="again">아직 확인 안 됨</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-21 환자 상세</b>
+<span>근거 기능 명세: FS-01-03, FS-02-02, FS-08-04, FS-10-03 · 함께 반영: FS-01-02(주민번호 가림), FS-08-01</span>
+<span>흐름: F-01, F-02</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" aria-current="page">환자</a>
+<a class="shell-link" href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html">로그아웃</a>
+</nav>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast-layer"><div class="toast" role="status">{{toast}}</div></div></sc-if>
+
+<header class="page-header">
+<div class="page-header-inner">
+<nav class="crumbs" aria-label="이동 경로"><a href="{{backHref}}">환자 찾기</a><span aria-hidden="true">/</span><span>환자 상세</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title" id="h-p">박성호</h1>
+<dl class="pt-info" aria-label="환자 정보">
+<div><dt>주민번호</dt><dd class="t-num">770925-1******</dd></div>
+<div><dt>연락처</dt><dd class="t-num">010-4418-2075</dd></div>
+<div><dt>주소</dt><dd class="{{infoCls}}">{{addr}}</dd></div>
+<div><dt>직업</dt><dd class="{{infoCls}}">{{job}}</dd></div>
+</dl>
+<sc-if value="{{infoLoading}}" hint-placeholder-val="{{false}}"><span class="progress-text" role="status">환자 정보를 불러오는 중입니다…</span></sc-if>
+<sc-if value="{{infoError}}" hint-placeholder-val="{{false}}"><div class="notice notice-error pt-state" role="alert"><span>주소와 직업을 불러오지 못했습니다. 사건 목록은 그대로 쓸 수 있습니다. 문의 번호: P-20261011-0907</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reloadInfo}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{infoOk}}" hint-placeholder-val="{{true}}"><span class="save-info t-caption">마지막 저장 정하은 · 2026-10-08 14:32:07</span></sc-if>
+</div>
+<div class="page-header-actions"><a class="btn btn-secondary" href="S23.dc.html">환자 정보 수정</a></div>
+</div>
+</div>
+</header>
+
+<div class="page" role="main" aria-label="본문">
+<section class="data-table" aria-labelledby="h-c">
+<div class="data-table-bar">
+<h2 class="data-table-title" id="h-c">사건</h2>
+<sc-if value="{{countShown}}" hint-placeholder-val="{{true}}"><span class="field-help">{{caseCount}}건 · 최근 등록순</span></sc-if>
+<div class="btn-row bar-end"><a class="btn btn-primary pri" href="S31.dc.html">사건 등록</a></div>
+</div>
+<sc-if value="{{delBanner}}" hint-placeholder-val="{{false}}"><div id="del-banner" tabIndex="-1" class="{{delBannerClass}}" role="{{delBannerRole}}"><span>{{delBanner}}</span><sc-if value="{{delRecheck}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheckDel}}">다시 확인</button></sc-if></div></sc-if>
+<sc-if value="{{listLoading}}" hint-placeholder-val="{{false}}"><div class="table-state" role="status"><span class="progress-text">사건 목록을 불러오는 중입니다…</span></div></sc-if>
+<sc-if value="{{listError}}" hint-placeholder-val="{{false}}"><div class="notice notice-error pt-state" role="alert"><span>사건 목록을 불러오지 못했습니다. 사건이 없다는 뜻이 아니니, 다시 불러와 확인한 뒤 사건을 등록하세요. 문의 번호: P-20261011-0911</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reloadList}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{listEmpty}}" hint-placeholder-val="{{false}}"><div class="table-state" role="status"><span class="t-body">등록된 사건이 없습니다</span><a class="btn btn-secondary btn-sm" href="S31.dc.html">사건 등록</a></div></sc-if>
+<sc-if value="{{listOk}}" hint-placeholder-val="{{true}}">
+<div class="grid-body" role="table" aria-label="이 환자의 사건 목록">
+<div class="grid-row grid-head" role="row"><span role="columnheader">사건 이름</span><span role="columnheader">진행</span><span role="columnheader" class="is-num">등록일</span><span role="columnheader" class="is-num">마지막 변경</span><span role="columnheader">현재 담당자</span><span role="columnheader"><span class="sr-only">삭제</span></span></div>
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="4">
+<div class="grid-row" role="row">
+<span role="cell" class="cell-wrap"><a href="S32.dc.html">{{c.label}}</a></span>
+<span role="cell" class="prog-cell"><sc-if value="{{c.isDone}}" hint-placeholder-val="{{false}}"><span class="status status-done">완료</span></sc-if><sc-if value="{{c.isOpen}}" hint-placeholder-val="{{true}}"><span class="prog-main">{{c.nextText}}</span><span class="prog-sub">{{c.progText}}</span></sc-if></span>
+<span role="cell" class="is-num">{{c.date}}</span>
+<span role="cell" class="is-num">{{c.chg}}</span>
+<span role="cell">{{c.owner}}</span>
+<span role="cell">
+<sc-if value="{{c.pending}}" hint-placeholder-val="{{false}}"><span class="del-pending">삭제 확인 중</span></sc-if>
+<sc-if value="{{c.notPending}}" hint-placeholder-val="{{true}}"><button type="button" class="{{c.delCls}}" aria-disabled="{{c.ariaDis}}" onClick="{{c.del}}" aria-label="{{c.delLabel}}" aria-describedby="{{c.descr}}" title="{{c.tip}}"><sc-if value="{{c.noDel}}" hint-placeholder-val="{{false}}"><svg class="lock" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7h1zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z"/></svg></sc-if>사건 삭제</button></sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{anyNoDel}}" hint-placeholder-val="{{false}}"><div class="table-note field-help" id="del-note">자물쇠가 붙은 "사건 삭제"는 권한이 없는 사건입니다. 사건 삭제는 현재 담당자와 관리자만 할 수 있습니다.</div></sc-if>
+<div class="table-note field-help">잘못된 환자에게 등록한 사건은 삭제한 뒤 올바른 환자에게 새로 등록하세요. 사건을 다른 환자로 옮기는 기능은 없습니다.</div>
+</sc-if>
+</section>
+
+
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-k dlg-t" aria-describedby="dlg-facts dlg-scope">
+<span class="dialog-kicker" id="dlg-k">사건 삭제 · 환자 박성호</span>
+<h2 id="dlg-t" class="dlg-case">{{dlgName}}</h2>
+<dl class="dlg-facts" id="dlg-facts">
+<dt>현재 담당자</dt><dd>{{dlgOwner}}</dd>
+<dt>진행</dt><dd>{{dlgProg}}</dd>
+<dt>마지막 변경</dt><dd>{{dlgChg}}</dd>
+<dt>등록일</dt><dd>{{dlgDate}}</dd>
+</dl>
+<div class="dlg-scope" id="dlg-scope">
+<p>이 사건과 함께 아래 자료가 모두 삭제됩니다.</p>
+<ul>
+<li>작성 문서 {{dlgDocs}}건</li>
+<li>재해일지{{dlgDiary}}</li>
+<li>진행정보 10개 구간과 기타 진행사항</li>
+</ul>
+<p>환자 박성호와 다른 사건 {{dlgOthers}}건은 그대로입니다.</p>
+</div>
+<p><b>삭제하면 복구할 수 없습니다.</b></p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn btn-danger" onClick="{{doDel}}">사건 삭제</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+class Component extends DCLogic {
+  // 대화상자: 열린 동안 뒤 화면 inert, Tab 가두기, 문서 수준 Esc, 닫으면 연 버튼으로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ dlg: null }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+  }
+  componentDidUpdate() {
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+  }
+  constructor(p) {
+    super(p);
+    this.state = { role: 'pjh', infoState: 'normal', listState: 'normal', delResult: 'ok', cases: this.cases0(), dlg: null, delState: '', pendingDel: null, chkRes: 'done', toast: '' };
+  }
+  cases0() { return [
+    { id: 'c4', name: '요양급여 청구 (허리)', date: '2026-10-01', chg: '2026-10-14', owner: '박지현', docs: 6, diary: true, st: [1,1,1,1,0,0,0,0,0,0] },
+    { id: 'c3', name: '', date: '2026-09-15', chg: '2026-10-09', owner: '정하은', docs: 3, diary: true, st: [1,1,0,0,0,0,0,0,0,0] },
+    { id: 'c2', name: '', date: '2026-09-15', chg: '2026-09-30', owner: '박지현', docs: 1, diary: false, st: [1,0,0,0,0,0,0,0,0,0] },
+    { id: 'c1', name: '', date: '2026-09-15', chg: '2026-09-15', owner: '최유진', stopped: true, docs: 0, diary: false, st: [0,0,0,0,0,0,0,0,0,0] },
+    { id: 'c0', name: '휴업급여 청구 — 2025년 겨울 사고 건, 회사 내부 확인서 받은 뒤 다시 진행', date: '2025-12-20', chg: '2026-03-11', owner: '김민재', done: true, docs: 14, diary: true, st: [1,1,1,1,1,1,1,1,0,0] }
+  ]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  // 응답이 끊긴 삭제의 결과를 바로 확인합니다(FS-10-01, 인터랙션 규칙 I-3)
+  delCheck() {
+    this.setState({ delState: 'unknown' });
+    setTimeout(() => {
+      const c = this.state.chkRes;
+      if (c === 'done') { this.setState({ cases: this.state.cases.filter((x) => x.id !== this.state.pendingDel), delState: '' }); return this.flash('삭제된 것을 확인했습니다.'); }
+      this.setState({ delState: c === 'none' ? 'none' : 'unknown2' });
+      setTimeout(() => { const n = document.getElementById('del-banner'); if (n) n.focus(); }, 0);
+    }, 700);
+  }
+  renderVals() {
+    const s = this.state;
+    const me = { pjh: '박지현', kmj: '김민재', admin: '이서준' }[s.role];
+    const sameDay = {};
+    const list = s.listState === 'empty' ? [] : s.cases;
+    // 같은 날 이름 없는 사건 번호: 오래된 것부터 0, 1, 2
+    const ordered = list.slice().reverse();
+    const num = {};
+    ordered.forEach((c) => { if (!c.name) { const k = c.date; num[c.id] = sameDay[k] || 0; sameDay[k] = (sameDay[k] || 0) + 1; } });
+    const cases = list.map((c) => {
+      const pend = (s.delState === 'unknown' || s.delState === 'unknown2') && s.pendingDel === c.id;
+      const label = c.name || ('이름 없는 사건' + (num[c.id] ? '(' + num[c.id] + ')' : '') + ' · ' + c.date);
+      // FS-08-01: 그사이 권한·담당이 바뀐 것을 알게 되면 버튼과 안내도 바꿉니다(2026-11-03 통합 검토 B3).
+      const noDel = !((s.role === 'admin' && !s.adminLost) || c.owner === me);
+      const st = c.st || [0,0,0,0,0,0,0,0,0,0]; const ni = st.indexOf(0); const nDone = st.filter((v) => v).length;
+      const stepNames = ['서류 발급', '소견서 발급', '청구예정 기타', '특진', '질판위', '청구함 기타', '요양비 청구', '휴업급여 청구', '장해 청구', '승인 후 기타'];
+      return { label, date: c.date, chg: c.chg || c.date, isDone: !!c.done, isOpen: !c.done,
+        nextText: ni >= 0 ? '다음: ' + stepNames[ni] : '모두 완료', progText: '진행 중 · ' + nDone + '/10 완료', owner: c.owner + (c.stopped ? ' (사용 중지)' : ''), noDel, delLabel: '사건 삭제: ' + label + (noDel ? ' (권한 없음)' : ''),
+        delCls: 'btn btn-ghost btn-sm' + (noDel ? ' is-nodel' : ''), ariaDis: noDel ? 'true' : undefined,
+        descr: noDel ? 'del-note' : undefined, tip: noDel ? '현재 담당자와 관리자만 할 수 있습니다.' : undefined,
+        del: () => { if (noDel) return this.flash('사건 삭제는 현재 담당자와 관리자만 할 수 있습니다.'); this.setState({ dlg: { id: c.id, name: label, owner: c.owner + (c.stopped ? ' (사용 중지)' : ''), prog: (c.done ? '완료 · ' : '') + nDone + '/10' + (c.done ? '' : ' · ' + (ni >= 0 ? '다음: ' + stepNames[ni] : '모두 완료')), chg: c.chg || c.date, date: c.date, docs: c.docs || 0, diary: !!c.diary } }); },
+        pending: pend, notPending: !pend };
+    });
+    const ls = s.listState;
+    const d = s.dlg || {};
+    const delB = { fail: ['사건을 삭제하지 못했습니다. 사건과 딸린 자료는 그대로 있습니다. 다시 시도하세요. 문의 번호: D-20261011-0930', 'notice notice-error'], unknown: ['응답이 끊겨 "' + (s.pendingName || '') + '" 사건의 삭제 결과를 확인 중입니다… 확인이 끝나면 목록을 고칩니다.', 'notice notice-neutral'], unknown2: ['"' + (s.pendingName || '') + '" 사건이 삭제됐는지 아직 확인하지 못했습니다. 다시 삭제하지 말고 잠시 뒤 다시 확인하세요. 문의 번호: D-20261011-0931', 'notice notice-warning'], none: ['확인해 보니 "' + (s.pendingName || '') + '" 사건이 삭제되지 않았습니다. 사건과 딸린 자료는 그대로 있습니다. 필요하면 다시 삭제하세요.', 'notice notice-error'], lost: ['그사이 권한이나 담당이 바뀌어 사건을 삭제하지 않았습니다. 사건과 딸린 자료는 그대로 있습니다. 필요하면 현재 담당자나 관리자에게 요청하세요.', 'notice notice-error'] }[s.delState] || ['', ''];
+    // 환자 찾기에서 왔으면 검색어·페이지·연 환자를 그대로 넘겨 돌아갔을 때 같은 검색을 다시 보여 준다(FS-03-01, 2026-10-23)
+    const backHref = (() => { try { const u = new URLSearchParams(window.location.search); if (u.get('from') !== 'S20' || !u.get('q')) return 'S20.dc.html'; const b = new URLSearchParams({ q: u.get('q'), page: u.get('page') || '1' }); if (u.get('opened')) b.set('opened', u.get('opened')); return 'S20.dc.html?' + b.toString(); } catch (e) { return 'S20.dc.html'; } })();
+    return {
+      backHref,
+      role: s.role, infoState: s.infoState, listState: ls, delResult: s.delResult,
+      isAdmin: s.role === 'admin', userLabel: me + (s.role === 'admin' ? ' · 관리자' : ' · 직원'),
+      toast: s.toast,
+      anyNoDel: ls === 'normal' && cases.some((c) => c.noDel),
+      addr: s.infoState === 'normal' ? '경기도 성남시 중원구 둔촌대로 [번지 생략] 3층' : '—', job: s.infoState === 'normal' ? '물류센터 상하차 작업원' : '—', infoCls: s.infoState === 'normal' ? '' : 'is-empty',
+      infoLoading: s.infoState === 'loading', infoError: s.infoState === 'error', infoOk: s.infoState === 'normal',
+      reloadInfo: () => this.setState({ infoState: 'normal' }),
+      listLoading: ls === 'loading', listError: ls === 'error', listEmpty: ls === 'empty', listOk: ls === 'normal' && cases.length > 0,
+      reloadList: () => this.setState({ listState: 'normal' }),
+      caseCount: ls === 'normal' ? cases.length : 0,
+      countShown: ls === 'normal' || ls === 'empty',
+      cases,
+      delBanner: delB[0], delBannerClass: delB[1], delBannerRole: s.delState === 'unknown' || s.delState === 'unknown2' ? 'status' : 'alert', delRecheck: s.delState === 'unknown2',
+      recheckDel: () => this.delCheck(),
+      chkRes: s.chkRes, onChkRes: (e) => this.setState({ chkRes: e.target.value }),
+      dlgOn: !!s.dlg, dlgName: d.name || '', dlgOwner: d.owner || '', dlgProg: d.prog || '', dlgChg: d.chg || '', dlgDate: d.date || '',
+      dlgDocs: d.docs || 0, dlgDiary: d.diary ? ' (작성된 내용 있음)' : ' (작성된 내용 없음)', dlgOthers: Math.max(0, s.cases.length - 1),
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      doDel: () => {
+        const id = d.id; this.setState({ dlg: null });
+        if (s.delResult === 'fail') return this.setState({ delState: 'fail' });
+        if (s.delResult === 'lost') return this.setState(s.role === 'admin' ? { delState: 'lost', adminLost: true } : { delState: 'lost', cases: s.cases.map((c) => (c.id === id ? Object.assign({}, c, { owner: '정하은' }) : c)) });
+        if (s.delResult === 'unknown') { this.setState({ delState: 'unknown', pendingDel: id, pendingName: d.name }); return this.delCheck(); }
+        this.setState({ cases: s.cases.filter((c) => c.id !== id), delState: '' });
+        this.flash('사건을 삭제했습니다.');
+      },
+      onRole: (e) => this.setState({ role: e.target.value, adminLost: false }),
+      onInfo: (e) => this.setState({ infoState: e.target.value }),
+      onList: (e) => this.setState({ listState: e.target.value, cases: e.target.value === 'normal' ? this.cases0() : s.cases }),
+      onDelResult: (e) => this.setState({ delResult: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

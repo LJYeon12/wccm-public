@@ -1,0 +1,595 @@
+/* OFL: Google Fonts의 나눔고딕·나눔명조. 같은 폴더에 원본 라이선스를 둡니다. */
+@font-face {
+  font-family: 'HY견고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY견고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY견명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY견명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY그래픽';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY그래픽';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY신명조';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY신명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY울릉도M';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY울릉도M';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY중고딕';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY중고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'HY헤드라인M';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'HY헤드라인M';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'Palatino Linotype';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Palatino Linotype';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '굴림';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '굴림';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '굴림체';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '굴림체';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '돋움';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '돋움';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '돋움체';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '돋움체';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '맑은 고딕';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '맑은 고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '바탕';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '바탕';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '바탕체';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '바탕체';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한양견고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한양견고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한양견명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한양견명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한양신명조';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한양신명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한양중고딕';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한양중고딕';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한컴돋움';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한컴돋움';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '한컴바탕';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '한컴바탕';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '함초롬돋움';
+  src: url('./NanumGothic-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '함초롬돋움';
+  src: url('./NanumGothic-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '함초롬바탕';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '함초롬바탕';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: '휴먼명조';
+  src: url('./NanumMyeongjo-Regular.ttf') format('truetype');
+  font-weight: 400;
+}
+@font-face {
+  font-family: '휴먼명조';
+  src: url('./NanumMyeongjo-Bold.ttf') format('truetype');
+  font-weight: 700;
+}
+
+/* 앱과 Studio는 ☐와 ☑에만 기호 글꼴을 씁니다. Chromium이 본문과 같은
+   굵기에서 기호 규칙을 고르도록 400과 700을 각각 지정합니다. */
+@font-face {
+  font-family: 'HY견고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY견고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY견명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY견명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY그래픽';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY그래픽';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY신명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY신명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY울릉도M';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY울릉도M';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY중고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY중고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY헤드라인M';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'HY헤드라인M';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'Palatino Linotype';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'Palatino Linotype';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '굴림';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '굴림';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '굴림체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '굴림체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '돋움체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '돋움체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '맑은 고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '맑은 고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '바탕체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '바탕체';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양견고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양견고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양견명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양견명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양신명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양신명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양중고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한양중고딕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한컴돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한컴돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한컴바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '한컴바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '함초롬돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '함초롬돋움';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '함초롬바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '함초롬바탕';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '휴먼명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: '휴먼명조';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 700;
+  unicode-range: U+2610-2611;
+  size-adjust: 108%;
+}
+
+/* PDF의 세 체크 표기만 같은 글꼴로 그립니다. □와 ☐·☑의 외곽 크기를 맞춥니다. */
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  unicode-range: U+25A1;
+}
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('./NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  unicode-range: U+2610-2611;
+  size-adjust: 101.8%;
+}

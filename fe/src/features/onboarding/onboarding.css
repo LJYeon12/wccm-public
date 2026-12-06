@@ -1,0 +1,134 @@
+/* S-05와 S-11은 승인된 시안의 본문 폭과 디자인 토큰을 씁니다. */
+.onboard-main {
+  min-height: calc(100vh - var(--size-top-nav));
+  background: var(--color-surface-1);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+}
+.onboard-frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--size-page-max);
+  margin: 0 auto;
+  padding-inline: var(--space-lg);
+}
+.onboard-band {
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+  padding-block: var(--space-md) var(--space-lg);
+}
+.onboard-content {
+  padding-block: var(--space-lg) var(--space-xl);
+}
+.onboard-main h1,
+.onboard-main h2,
+.onboard-main h3,
+.onboard-main p {
+  margin: 0;
+}
+.onboard-main h1 {
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+}
+.onboard-main h2 {
+  font-size: var(--type-subhead-size);
+  line-height: var(--type-subhead-line);
+  font-weight: var(--font-weight-semibold);
+}
+.onboard-main h3 {
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-semibold);
+}
+.onboard-main figure {
+  min-width: 0;
+  margin: 0;
+}
+.onboard-main img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(var(--space-xxl) * 9);
+  object-fit: contain;
+  border: var(--size-border) solid var(--color-hairline);
+  background: var(--color-surface-1);
+}
+.onboard-main figcaption {
+  padding-top: var(--space-xs);
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.intro-header,
+.guide-header,
+.intro-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.intro-header p {
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.intro-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-xs);
+  padding: 0;
+  margin: 0 0 var(--space-md);
+  list-style: none;
+}
+.intro-progress li {
+  padding: var(--space-xs) 0;
+  border-bottom: var(--size-focus) solid var(--color-surface-2);
+  color: var(--color-ink-muted);
+}
+.intro-progress [aria-current='step'] {
+  color: var(--color-ink);
+  border-color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.intro-stage {
+  background: var(--color-canvas);
+  border: var(--size-border) solid var(--color-hairline);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+}
+.stage-copy h2 {
+  width: fit-content;
+}
+.stage-copy h2:focus-visible {
+  outline: var(--size-focus) solid var(--color-primary);
+  outline-offset: var(--size-focus);
+}
+.stage-copy p {
+  margin-top: var(--space-sm);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.intro-stage-admin {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+.intro-stage-admin .stage-copy {
+  max-width: calc(var(--space-xxl) * 20);
+}
+.intro-stage-admin .stage-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.intro-stage-admin img {
+  height: calc(var(--space-xxl) * 6);
+}
+.intro-actions {
+  padding-top: var(--space-md);
+}
+.intro-actions div {
+  display: flex;
+  gap: var(--space-xs);
+}

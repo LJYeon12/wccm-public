@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-30 사건 검색</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>결과 영역 상태
+<select value="{{view}}" onChange="{{onView}}">
+<option value="live">직접 검색해 보기 (처음: 전체 목록)</option>
+<option value="back">사건 상세에서 돌아옴 (조건·페이지 유지)</option>
+<option value="empty">결과 없음</option>
+<option value="busy">검색 중 (이전 결과 유지)</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<span>예: 이름 "김", 병명 "요추", 분류 "사고로 인한 부상 › 등·허리"</span>
+</div>
+
+<div class="meta">
+<b>S-30 사건 검색</b>
+<span>근거 기능 명세: FS-03-02, FS-03-03, FS-03-06</span>
+<span>흐름: F-00</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html">마이페이지</a>
+<a class="shell-link" href="S20.dc.html">환자</a>
+<a class="shell-link" href="S30.dc.html" aria-current="page">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html">로그아웃</a>
+</nav>
+
+<header class="page-header s30-head">
+<div class="page-header-inner">
+<div class="title-line"><h1 class="t-card-title">사건 검색</h1></div>
+<div class="search-bar s30-search" role="search" onKeyDown="{{enterKey}}">
+<div class="{{fNm}}"><label class="field-label" for="q-nm">환자 이름 <sc-if value="{{chNm}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label><input id="q-nm" class="input" value="{{qName}}" onInput="{{onQName}}" placeholder="이름 일부"></div>
+<div class="{{fDx}}"><label class="field-label" for="q-dx">병명·부위 <sc-if value="{{chDx}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label><input id="q-dx" class="input" value="{{qDx}}" onInput="{{onQDx}}" placeholder="글자 일부, 띄어쓰기 무시"></div>
+<div class="{{fCt}}"><label class="field-label" for="q-ct">분류 <sc-if value="{{chCt}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label>
+<select id="q-ct" class="select" value="{{qCat}}" onChange="{{onQCat}}">
+<option value="">전체 분류</option>
+<option value="A">사고로 인한 부상 전체</option><option value="A-1">사고로 인한 부상 › 머리·얼굴</option><option value="A-2">사고로 인한 부상 › 목</option><option value="A-3">사고로 인한 부상 › 어깨</option><option value="A-4">사고로 인한 부상 › 팔·팔꿈치</option><option value="A-5">사고로 인한 부상 › 손목·손</option><option value="A-6">사고로 인한 부상 › 가슴·배</option><option value="A-7">사고로 인한 부상 › 등·허리</option><option value="A-8">사고로 인한 부상 › 골반·엉덩이</option><option value="A-9">사고로 인한 부상 › 다리·무릎</option><option value="A-10">사고로 인한 부상 › 발목·발</option><option value="A-11">사고로 인한 부상 › 기타</option>
+<option value="B">질환 전체</option><option value="B-1">질환 › 근골격계 질환</option><option value="B-2">질환 › 뇌·심혈관 질환</option><option value="B-3">질환 › 정신질환</option><option value="B-4">질환 › 호흡기 질환·진폐</option><option value="B-5">질환 › 소음성 난청 등 귀 질환</option><option value="B-6">질환 › 직업성 암</option><option value="B-7">질환 › 피부 질환</option><option value="B-8">질환 › 중독·감염</option><option value="B-9">질환 › 기타</option>
+<option value="기타">기타</option>
+</select>
+</div>
+<div class="{{fOw}}"><label class="field-label" for="q-ow">담당자 <sc-if value="{{chOw}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label>
+<sc-if value="{{isStaff}}" hint-placeholder-val="{{true}}"><select id="q-ow" class="select" value="{{qOwner}}" onChange="{{onQOwner}}">
+<option value="">전체 담당자</option>
+<option value="me">나 ({{meName}})</option>
+<option value="정하은">정하은</option><option value="김민재">김민재</option><option value="이서준">이서준</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option><option value="한도윤">한도윤 (사용 중지)</option><option value="오세린">오세린 (사용 중지)</option>
+</select></sc-if>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><select id="q-ow" class="select" value="{{qOwner}}" onChange="{{onQOwner}}">
+<option value="">전체 담당자</option>
+<option value="me">나 ({{meName}})</option>
+<option value="박지현">박지현</option><option value="정하은">정하은</option><option value="김민재">김민재</option><option value="김하늘(1)">김하늘(1)</option><option value="김하늘(2)">김하늘(2)</option><option value="한도윤">한도윤 (사용 중지)</option><option value="오세린">오세린 (사용 중지)</option>
+</select></sc-if>
+</div>
+<div class="{{fSt}}"><label class="field-label" for="q-st">상태 <sc-if value="{{chSt}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label>
+<select id="q-st" class="select" value="{{qSt}}" onChange="{{onQSt}}">
+<option value="">전체 상태</option>
+<option value="진행 중">진행 중</option>
+<option value="완료">완료</option>
+</select>
+</div>
+<div class="{{fSo}}"><label class="field-label" for="q-so">정렬 <sc-if value="{{chSo}}" hint-placeholder-val="{{false}}"><span class="status status-warning s30-chg">바뀜</span></sc-if></label>
+<select id="q-so" class="select" value="{{qSort}}" onChange="{{onQSort}}">
+<option value="new">등록일 최신순</option>
+<option value="old">등록일 오래된순</option>
+<option value="name">환자 이름순</option>
+</select>
+</div>
+<div class="s30-acts">
+<button type="button" class="btn btn-primary pri" onClick="{{doSearch}}" aria-busy="{{busy}}" aria-disabled="{{busy}}">{{searchLabel}}</button>
+<sc-if value="{{showClear}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-ghost" onClick="{{resetQ}}">조건 초기화</button></sc-if>
+</div>
+</div>
+</div>
+</header>
+
+<main class="page">
+<section class="data-table s30-res" aria-labelledby="h-res" aria-busy="{{busy}}">
+<div class="data-table-bar">
+<h2 id="h-res" class="data-table-title" tabIndex="-1">{{resTitle}}</h2>
+<span class="field-help" role="status"><span class="sr-only">{{resTitle}}. </span>{{appliedText}} · {{sortLabel}}</span>
+<sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><span class="progress-text" role="status">검색 중입니다… 아래는 이전 결과입니다.</span></sc-if>
+<sc-if value="{{qChanged}}" hint-placeholder-val="{{false}}"><span id="s30-changed" class="s30-pending" role="status"><span class="status status-warning">반영 전</span><span>바꾼 조건: {{changedText}} — 검색이나 Enter로 반영</span></span></sc-if>
+</div>
+<sc-if value="{{showError}}" hint-placeholder-val="{{false}}"><div class="table-state" role="alert"><span class="field-error">내용을 불러오지 못했습니다. 입력한 조건은 그대로 있습니다. 문의 번호: S-20261011-1501</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{retry}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}"><div class="table-state" role="status"><span class="t-body">조건에 맞는 사건이 없습니다</span><span>이름이나 병명을 줄여 다시 찾거나 조건을 초기화하세요.</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{resetQ}}">조건 초기화</button></div></sc-if>
+<sc-if value="{{showGrid}}" hint-placeholder-val="{{true}}">
+<div class="{{tableClass}}" role="table" aria-label="{{tableAria}}">
+<div class="grid-row grid-head s30-cols" role="row"><span role="columnheader">환자 이름</span><span role="columnheader">사건 이름</span><span role="columnheader">병명·부위</span><span role="columnheader">현재 담당자</span><span role="columnheader">상태</span><span role="columnheader" class="is-num">등록일</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div class="{{r.cls}}" role="row">
+<span role="cell" class="cell-wrap cell-strong">{{r.patient}}</span>
+<span role="cell" class="cell-wrap"><a href="S32.dc.html">{{r.caseName}}</a></span>
+<div role="cell" class="cell-wrap cell-muted">
+<sc-for list="{{r.dxSegs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.hit}}" hint-placeholder-val="{{false}}"><span class="hit">{{g.t}}</span></sc-if><sc-if value="{{g.plain}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for>
+<sc-if value="{{r.hasMore}}" hint-placeholder-val="{{false}}">
+<details class="dx-details">
+<summary aria-label="{{r.dxMoreAria}}">{{r.dxMore}} 보기</summary>
+<ul class="dx-list"><sc-for list="{{r.dxExtra}}" as="dx" hint-placeholder-count="2"><li>{{dx}}</li></sc-for></ul>
+</details>
+</sc-if>
+</div>
+<span role="cell">{{r.ownerText}}</span>
+<span role="cell"><span class="{{r.stCls}}">{{r.status}}</span></span>
+<span role="cell" class="is-num">{{r.date}}</span>
+</div>
+</sc-for>
+</div>
+<nav class="pager" aria-label="페이지">
+<span class="pager-info" role="status">{{pageText}}</span>
+<div class="btn-row">
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{prevPage}}" disabled="{{noPrev}}">‹ 이전</button>
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{nextPage}}" disabled="{{noNext}}">다음 ›</button>
+</div>
+</nav>
+</sc-if>
+</section>
+</main>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'staff', view: 'live', qName: '', qDx: '', qCat: '', qOwner: '', qSt: '', qSort: 'new', run: this.q0(), page: 1, busy: false, error: false, seen: '' };
+  }
+  q0() { return { n: '', d: '', c: '', o: '', st: '', so: 'new' };
+  }
+  data() {
+    if (this._d) return this._d;
+    const base = [
+      ['응우옌 티 투 흐엉', '요양급여 청구 (요추·우측 어깨)', [['A', 'A-7', '요추 추간판 탈출증 (L4-5)'], ['B', 'B-1', '우측 회전근개 부분 파열'], ['기타', '', '작업 중 넘어지며 생긴 좌측 무릎 타박상']], '박지현', '진행 중', '2026-10-02'],
+      ['박성호', '요양급여 청구 (허리)', [['A', 'A-7', '요추 염좌']], '박지현', '진행 중', '2026-10-01'],
+      ['김민수', '출퇴근 재해 요양 및 휴업급여 청구 — 계단 낙상, 좌측 발목 골절과 인대 손상 동반', [['A', 'A-10', '좌측 발목 골절'], ['A', 'A-10', '좌측 발목 인대 손상']], '박지현', '진행 중', '2026-09-03'],
+      ['박성호', '', [], '정하은', '진행 중', '2026-09-15'],
+      ['박성호', '', [['A', 'A-2', '경추 염좌']], '박지현', '진행 중', '2026-09-15'],
+      ['김민수', '업무상 질병(소음성 난청) 요양 신청', [['B', 'B-5', '양측 소음성 난청']], '박지현', '진행 중', '2026-08-20'],
+      ['황보 알렉산드라 크리스티나', '진폐 장해급여 청구', [['B', 'B-4', '진폐증 1형'], ['기타', '', '만성 기관지염']], '박지현', '완료', '2026-08-11'],
+      ['이영자', '요양급여 청구', [['A', 'A-7', '요추 압박 골절']], '박지현', '완료', '2026-07-03'],
+      // 사용 중지 직원이 담당인 사건(FS-03-02: 직원별 목록에 사용 중지 직원 포함)
+      ['서동민', '요양급여 청구 (우측 어깨)', [['B', 'B-1', '우측 회전근개 파열']], '한도윤', '진행 중', '2026-07-21'],
+      ['문가영', '휴업급여 청구', [['A', 'A-7', '요추 염좌']], '한도윤', '완료', '2026-05-12'],
+      ['배준호', '장해급여 청구', [['A', 'A-9', '무릎 반월상 연골 파열']], '오세린', '완료', '2026-03-27']
+    ];
+    const fam = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임'], giv = ['서연', '도윤', '하준', '지우', '민준', '수아', '예준', '지호', '은서', '시우'];
+    const kinds = ['요양급여 청구', '휴업급여 청구', '장해급여 청구', '업무상 질병 요양 신청'];
+    const dx = [['A', 'A-7', '요추 염좌'], ['A', 'A-7', '요추 추간판 탈출증'], ['B', 'B-1', '손목 터널 증후군'], ['A', 'A-9', '무릎 반월상 연골 파열'], ['기타', '', '화상(오른손)']];
+    const owners = ['정하은', '김민재', '이서준', '김하늘(1)', '김하늘(2)'];
+    for (let i = 0; i < 38; i++) {
+      const d = new Date(2026, 5, 30 - i * 4); const p = (n) => String(n).padStart(2, '0');
+      const rows = [dx[i % 5]]; if (i % 3 === 0) rows.push(dx[(i + 2) % 5]);
+      base.push([fam[i % 10] + giv[(i * 7) % 10], kinds[i % 4], rows, owners[i % 5], i % 4 === 0 ? '완료' : '진행 중', d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())]);
+    }
+    base.sort((a, b) => (a[5] < b[5] ? 1 : a[5] > b[5] ? -1 : 0));
+    this._d = base.map((b, i) => ({ id: 'k' + i, patient: b[0], name: b[1], rows: b[2], owner: b[3], status: b[4], date: b[5] }));
+    return this._d;
+  }
+  search(q, me) {
+    const strip = (x) => x.replace(/\s+/g, '');
+    const n = strip(q.n), d = strip(q.d), c = q.c;
+    const o = q.o === 'me' ? (me || '박지현') : (q.o || ''), st = q.st || '';
+    const sameDay = {};
+    const out = this.data().filter((k) => {
+      if (n && strip(k.patient).indexOf(n) < 0) return false;
+      if (d && !k.rows.some((r) => strip(r[2]).indexOf(d) >= 0)) return false;
+      if (c && !k.rows.some((r) => r[0] === c || r[1] === c)) return false;
+      if (o && k.owner !== o) return false;
+      if (st && k.status !== st) return false;
+      return true;
+    }).map((k) => {
+      let label = k.name;
+      if (!label) { const key = k.patient + k.date; const idx = sameDay[key] || 0; sameDay[key] = idx + 1; label = '이름 없는 사건' + (idx ? '(' + idx + ')' : '') + ' · ' + k.date; }
+      const names = k.rows.map((r) => r[2]);
+      let first = 0;
+      if (d) { const i = names.findIndex((x) => strip(x).indexOf(d) >= 0); if (i > 0) first = i; }
+      const ordered = names.length ? [names[first]].concat(names.filter((_, i) => i !== first)) : [];
+      const dxSegs = ordered.length ? this.segs(ordered[0], d) : [{ t: '—', hit: false, plain: true }];
+      const dxMore = ordered.length > 1 ? ' 외 ' + (ordered.length - 1) + '개' : '';
+      return { id: k.id, patient: k.patient, caseName: label, dx: ordered.length ? ordered[0] + dxMore : '—', dxSegs, dxMore, dxExtra: ordered.slice(1), dxMoreAria: '외 ' + (ordered.length - 1) + '개 보기: ' + label + '의 다른 병명·부위', hasMore: ordered.length > 1, dxAll: ordered.join(', '), owner: k.owner, status: k.status, date: k.date };
+    });
+    // 데이터는 등록일 최신순으로 들어 있음
+    if (q.so === 'old') out.reverse();
+    if (q.so === 'name') out.sort((a, b) => a.patient.localeCompare(b.patient, 'ko') || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return out;
+  }
+  segs(text, q) {
+    if (!q) return [{ t: text, hit: false, plain: true }];
+    const map = []; let compact = '';
+    for (let i = 0; i < text.length; i++) { if (!/\s/.test(text[i])) { map.push(i); compact += text[i]; } }
+    const at = compact.indexOf(q);
+    if (at < 0) return [{ t: text, hit: false, plain: true }];
+    const hit = {};
+    for (let k = at; k < at + q.length; k++) hit[map[k]] = true;
+    const out = [];
+    for (let i = 0; i < text.length; i++) {
+      const h = !!hit[i] || (/\s/.test(text[i]) && hit[i - 1] && hit[i + 1]);
+      const last = out[out.length - 1];
+      if (last && last.hit === h) last.t += text[i]; else out.push({ t: text[i], hit: h, plain: !h });
+    }
+    return out;
+  }
+  focusSeen() {
+    setTimeout(() => { const a = document.querySelector('.app .grid-row.is-selected a'); if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); } }, 0);
+  }
+  focusRes() {
+    setTimeout(() => { const h = document.getElementById('h-res'); if (h) { h.focus({ preventScroll: true }); h.closest('section').scrollIntoView({ block: 'start' }); } }, 0);
+  }
+  // 검색 화면은 들어오면 바로 입력할 수 있게 첫 조건 칸에 초점을 둡니다(인터랙션 규칙 I-4, S-20과 같음)
+  componentDidMount() { this._af = setTimeout(() => { const el = document.getElementById('q-nm'); if (el && (document.activeElement === document.body || !document.activeElement)) el.focus(); }, 0); }
+  componentWillUnmount() { clearTimeout(this._af); }
+  renderVals() {
+    const s = this.state;
+    const v = s.view;
+    let run = s.run, busy = s.busy, error = s.error, page = s.page, seen = s.seen;
+    const me = s.role === 'admin' ? '이서준' : '박지현';
+    if (v === 'empty') run = Object.assign(this.q0(), { n: '홍길순' });
+    if (v === 'busy') busy = true;
+    if (v === 'error') error = true;
+    const all = error ? [] : this.search(run, me);
+    const pages = Math.max(1, Math.ceil(all.length / 20));
+    page = Math.min(page, pages);
+    const rows = all.slice((page - 1) * 20, page * 20).map((r) => Object.assign({}, r, { seen: r.id === seen, cls: r.id === seen ? 'grid-row s30-cols is-selected' : 'grid-row s30-cols', ownerText: r.owner + ({ '한도윤': 1, '오세린': 1 }[r.owner] ? ' (사용 중지)' : ''), stCls: r.status === '완료' ? 'status status-done' : 'status status-progress' }));
+    const search = () => {
+      if (this.state.busy) return;
+      const cur = this.state;
+      const q = { n: cur.qName.trim(), d: cur.qDx.trim(), c: cur.qCat, o: cur.qOwner, st: cur.qSt, so: cur.qSort };
+      this.setState({ view: 'live', busy: true, error: false, seen: '' });
+      setTimeout(() => this.setState({ busy: false, run: q, page: 1 }), 600);
+    };
+    const filtered = run.n || run.d || run.c || run.o || run.st;
+    // 실제 분류(검색 요구, API B2). 시안은 큰 분류를 A(사고로 인한 부상), B(질환)로 적습니다.
+    const CAT = { A: '사고로 인한 부상', B: '질환', 'A-1': '머리·얼굴', 'A-2': '목', 'A-3': '어깨', 'A-4': '팔·팔꿈치', 'A-5': '손목·손', 'A-6': '가슴·배', 'A-7': '등·허리', 'A-8': '골반·엉덩이', 'A-9': '다리·무릎', 'A-10': '발목·발', 'A-11': '기타', 'B-1': '근골격계 질환', 'B-2': '뇌·심혈관 질환', 'B-3': '정신질환', 'B-4': '호흡기 질환·진폐', 'B-5': '소음성 난청 등 귀 질환', 'B-6': '직업성 암', 'B-7': '피부 질환', 'B-8': '중독·감염', 'B-9': '기타' };
+    const catLabel = (c) => c === '기타' ? '분류 기타' : (c.length === 1 ? '분류 ' + CAT[c] + ' 전체' : '분류 ' + CAT[c.split('-')[0]] + ' › ' + CAT[c]);
+    const inputs = s.qName.trim() || s.qDx.trim() || s.qCat || s.qOwner || s.qSt || s.qSort !== 'new' || run.so !== 'new';
+    const showEmpty = !error && !busy && all.length === 0;
+    const showClear = !showEmpty && !!(filtered || inputs);
+    const inactive = { '한도윤': 1, '오세린': 1 };
+    const ownerLabel = (o) => o === 'me' ? '담당자 나(' + me + ')' : '담당자 ' + o + (inactive[o] ? ' (사용 중지)' : '');
+    const applied = [run.n && ('이름 ‘' + run.n + '’'), run.d && ('병명·부위 ‘' + run.d + '’'), run.c && catLabel(run.c), run.o && ownerLabel(run.o), run.st && ('상태 ' + run.st)].filter(Boolean);
+    // FS-03-02: 조건을 바꿔도 결과는 검색·Enter 전까지 그대로이므로, 바뀐 칸(바뀜 칩)과 결과 머리줄 한 줄로 알린다(표는 밀거나 흐리게 하지 않음)
+    const chg = !busy && v === 'live' ? [['환자 이름', 'n', s.qName.trim() !== run.n], ['병명·부위', 'd', s.qDx.trim() !== run.d], ['분류', 'c', s.qCat !== run.c], ['담당자', 'o', s.qOwner !== (run.o || '')], ['상태', 'st', s.qSt !== (run.st || '')], ['정렬', 'so', s.qSort !== (run.so || 'new')]].filter((c) => c[2]) : [];
+    const qChanged = chg.length > 0;
+    const on = (k) => chg.some((c) => c[1] === k);
+    const fcls = (k, extra) => 'field' + extra;
+    const sortLabel = { new: '등록일 최신순', old: '등록일 오래된순', name: '환자 이름순' }[run.so] || '등록일 최신순';
+    return {
+      role: s.role, view: v, isAdmin: s.role === 'admin', isStaff: s.role !== 'admin', userLabel: s.role === 'admin' ? '이서준 · 관리자' : '박지현 · 직원',
+      qName: s.qName, qDx: s.qDx, qCat: s.qCat, qOwner: s.qOwner, qSt: s.qSt, qSort: s.qSort, meName: me, sortLabel, tableAria: '사건 검색 결과. ' + sortLabel + '.' + (qChanged ? ' 이전 조건의 결과입니다. 바꾼 조건(' + chg.map((c) => c[0]).join(', ') + ')은 아직 반영되지 않았습니다.' : ''),
+      onQOwner: (e) => this.setState({ qOwner: e.target.value }), onQSt: (e) => this.setState({ qSt: e.target.value }), onQSort: (e) => this.setState({ qSort: e.target.value }),
+      onQName: (e) => this.setState({ qName: e.target.value }), onQDx: (e) => this.setState({ qDx: e.target.value }), onQCat: (e) => this.setState({ qCat: e.target.value }),
+      doSearch: search, enterKey: (e) => { if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) { e.preventDefault(); search(); } },
+      busy, searchLabel: busy ? '검색 중…' : '검색',
+      appliedText: applied.length ? '적용한 조건: ' + applied.join(', ') : '조건 없음',
+      qChanged, changedText: chg.map((c) => c[0]).join(', '),
+      chNm: on('n'), chDx: on('d'), chCt: on('c'), chOw: on('o'), chSt: on('st'), chSo: on('so'),
+      fNm: fcls('n', ''), fDx: fcls('d', ''), fCt: fcls('c', ''), fOw: fcls('o', ' s30-r2'), fSt: fcls('st', ' s30-r2'), fSo: fcls('so', ' s30-r2'),
+      resTitle: error ? '검색 결과' : (filtered ? '검색 결과 ' : '전체 사건 ') + all.length + '건',
+      showError: error, showEmpty, showClear, showGrid: !error && all.length > 0,
+      rows, tableClass: busy ? 'grid-body is-stale' : 'grid-body',
+      pageText: ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, all.length) + ' / ' + all.length + '건 · ' + page + ' / ' + pages + '쪽',
+      noPrev: page <= 1, noNext: page >= pages,
+      prevPage: () => { this.setState({ page: page - 1 }); this.focusRes(); }, nextPage: () => { this.setState({ page: page + 1 }); this.focusRes(); },
+      retry: () => this.setState({ view: 'live', error: false }),
+      resetQ: () => this.setState({ view: 'live', qName: '', qDx: '', qCat: '', qOwner: '', qSt: '', qSort: 'new', run: this.q0(), page: 1 }),
+      onRole: (e) => { const nr = e.target.value, nm = nr === 'admin' ? '이서준' : '박지현'; this.setState({ role: nr, qOwner: this.state.qOwner === nm ? 'me' : this.state.qOwner }); },
+      onView: (e) => {
+        const nv = e.target.value;
+        if (nv === 'back') { const q = this.q0(); const res = this.search(q, me); this.setState({ view: 'live', qName: '', qDx: '', qCat: '', qOwner: '', qSt: '', qSort: 'new', run: q, page: 2, seen: res[25] ? res[25].id : '', busy: false, error: false }); return this.focusSeen(); }
+        const patch = { view: nv, seen: '' };
+        if (nv === 'empty') { patch.qName = '홍길순'; patch.qDx = ''; patch.qCat = ''; patch.qOwner = ''; patch.qSt = ''; patch.qSort = 'new'; }
+        if (nv === 'live') { patch.busy = false; patch.error = false; }
+        this.setState(patch);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

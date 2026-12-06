@@ -1,0 +1,130 @@
+/* S30 시안의 조건 입력 높이와 짧은 결과 행을 사용합니다. */
+.case-search-page {
+  --case-search-control-height: calc(var(--space-xl) + var(--space-xs));
+  --case-search-reset-width: calc(var(--space-xxl) * 2 + var(--space-xs));
+  min-height: calc(100vh - var(--space-xxl));
+  background: var(--color-surface-1);
+}
+.case-search-head {
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+.case-search-head .page-header-inner {
+  max-width: var(--size-page-max);
+  margin-inline: auto;
+  padding: var(--space-sm) var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+}
+.case-search-head h1 {
+  margin: 0;
+}
+.case-search-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.4fr)
+    minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-sm);
+}
+.case-search-form .field-label {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: var(--type-caption-track);
+}
+.case-search-form .input,
+.case-search-form .select {
+  height: var(--case-search-control-height);
+  padding-block: 0;
+  padding-left: var(--space-sm);
+  text-overflow: ellipsis;
+}
+.case-search-form .input {
+  padding-right: var(--space-sm);
+}
+.case-search-form .select {
+  padding-right: var(--space-xl);
+  background-position: right var(--space-xs) center;
+}
+.case-search-actions {
+  display: grid;
+  grid-template-columns: calc(var(--space-xxl) * 2) var(--case-search-reset-width);
+  gap: var(--space-xs);
+  margin-top: calc(var(--type-caption-size) * var(--type-caption-line) + var(--space-xxs));
+}
+.case-search-actions .btn {
+  height: var(--case-search-control-height);
+  padding-block: 0;
+}
+.case-search-changed {
+  margin-left: var(--space-xxs);
+}
+.case-search-page > .page {
+  padding: var(--space-lg);
+}
+.case-search-results .data-table-bar {
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm) var(--space-xs);
+}
+.case-search-results .progress-text {
+  margin-left: auto;
+}
+.case-search-pending {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-left: var(--space-md);
+  color: var(--color-ink);
+}
+.case-search-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.4fr) calc(var(--space-xxl) * 2 + var(--space-md))
+    calc(var(--space-xxl) * 2 - var(--space-xs)) var(--case-search-reset-width);
+  gap: var(--space-xs);
+  align-items: baseline;
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+  overflow-wrap: anywhere;
+}
+.case-search-row .is-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.case-search-row .cell-strong {
+  font-weight: var(--font-weight-semibold);
+}
+.case-search-row .cell-muted,
+.case-search-grid.is-stale .case-search-row:not(.grid-head),
+.case-search-grid.is-stale .case-search-row a {
+  color: var(--color-ink-muted);
+}
+.case-search-row:not(.grid-head):hover,
+.case-search-row.is-selected,
+.case-search-row .hit {
+  background: var(--color-surface-2);
+}
+.case-search-row.is-selected {
+  box-shadow: inset var(--size-focus) 0 0 var(--color-primary);
+}
+.case-search-diagnoses summary {
+  cursor: pointer;
+  font-size: var(--type-caption-size);
+}
+.case-search-diagnoses ul {
+  margin: var(--space-xxs) 0 0;
+  padding-left: var(--space-md);
+}
+@media (max-width: 1080px) {
+  .case-search-form {
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  }
+  .case-search-actions {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .case-search-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(3, minmax(0, auto));
+  }
+}

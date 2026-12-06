@@ -1,0 +1,264 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-11T09:00:00Z"
+  },
+  "title": "wccm 와이어프레임",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1366,
+      "h": 980,
+      "title": "S-01 로그인",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S10.dc.html": {
+      "x": 1446,
+      "y": 0,
+      "w": 1366,
+      "h": 1500,
+      "title": "S-10 마이페이지",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S20.dc.html": {
+      "x": 2892,
+      "y": 0,
+      "w": 1366,
+      "h": 1250,
+      "title": "S-20 환자 찾기",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S32.dc.html": {
+      "x": 4338,
+      "y": 0,
+      "w": 1366,
+      "h": 1900,
+      "title": "S-32 사건 상세",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S21.dc.html": {
+      "x": 0,
+      "y": 2400,
+      "w": 1366,
+      "h": 1300,
+      "title": "S-21 환자 상세",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S22.dc.html": {
+      "x": 1446,
+      "y": 2400,
+      "w": 1366,
+      "h": 1300,
+      "title": "S-22 환자 등록",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S23.dc.html": {
+      "x": 2892,
+      "y": 2400,
+      "w": 1366,
+      "h": 1500,
+      "title": "S-23 환자 정보 수정",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S30.dc.html": {
+      "x": 4338,
+      "y": 2400,
+      "w": 1366,
+      "h": 1600,
+      "title": "S-30 사건 검색",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S31.dc.html": {
+      "x": 5784,
+      "y": 2400,
+      "w": 1366,
+      "h": 1250,
+      "title": "S-31 사건 등록",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S41.dc.html": {
+      "x": 0,
+      "y": 4400,
+      "w": 1366,
+      "h": 1200,
+      "title": "S-41 양식 묶음 선택",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S42.dc.html": {
+      "x": 1446,
+      "y": 4400,
+      "w": 1366,
+      "h": 2000,
+      "title": "S-42 값 확인·입력",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S45.dc.html": {
+      "x": 2892,
+      "y": 4400,
+      "w": 1366,
+      "h": 1500,
+      "title": "S-45 생성 문서 미리보기",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S43.dc.html": {
+      "x": 4338,
+      "y": 4400,
+      "w": 1366,
+      "h": 1150,
+      "title": "S-43 선택 문서 rhwp 편집",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S00.dc.html": {
+      "x": 0,
+      "y": 6900,
+      "w": 1366,
+      "h": 1100,
+      "title": "S-00 최초 관리자 설정",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S02.dc.html": {
+      "x": 1446,
+      "y": 6900,
+      "w": 1366,
+      "h": 1100,
+      "title": "S-02 첫 비밀번호 변경",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S03.dc.html": {
+      "x": 2892,
+      "y": 6900,
+      "w": 1366,
+      "h": 1150,
+      "title": "S-03 관리자 복구 이메일 등록·인증",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S04.dc.html": {
+      "x": 4338,
+      "y": 6900,
+      "w": 1366,
+      "h": 1150,
+      "title": "S-04 관리자 비밀번호 찾기",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S50.dc.html": {
+      "x": 0,
+      "y": 8600,
+      "w": 1366,
+      "h": 1400,
+      "title": "S-50 직원 계정",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S51.dc.html": {
+      "x": 1446,
+      "y": 8600,
+      "w": 1366,
+      "h": 1500,
+      "title": "S-51 공통 입력 항목",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S52.dc.html": {
+      "x": 2892,
+      "y": 8600,
+      "w": 1366,
+      "h": 1450,
+      "title": "S-52 양식 목록·등록",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "S53.dc.html": {
+      "x": 4338,
+      "y": 8600,
+      "w": 1366,
+      "h": 2100,
+      "title": "S-53 공용 폼 설정",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "S10.dc.html",
+    "S20.dc.html",
+    "S32.dc.html",
+    "S21.dc.html",
+    "S22.dc.html",
+    "S23.dc.html",
+    "S30.dc.html",
+    "S31.dc.html",
+    "S41.dc.html",
+    "S42.dc.html",
+    "S45.dc.html",
+    "S43.dc.html",
+    "S00.dc.html",
+    "S02.dc.html",
+    "S03.dc.html",
+    "S04.dc.html",
+    "S50.dc.html",
+    "S51.dc.html",
+    "S52.dc.html",
+    "S53.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": -320,
+      "text": "1차 와이어프레임 — S-01 · S-10 · S-20 · S-32",
+      "kind": "title1",
+      "maxW": 7150
+    },
+    "row2": {
+      "x": 0,
+      "y": 2080,
+      "text": "2묶음 환자·사건 — S-21 · S-22 · S-23 · S-30 · S-31",
+      "kind": "title1",
+      "maxW": 7150
+    },
+    "row3": {
+      "x": 0,
+      "y": 4080,
+      "text": "3묶음 문서 작업 — S-41 · S-42 · S-45 · S-43 (S-40은 S-32의 작성 문서 탭)",
+      "kind": "title1",
+      "maxW": 7150
+    },
+    "row4": {
+      "x": 0,
+      "y": 6580,
+      "text": "4묶음 접속·진입 — S-00 · S-02 · S-03 · S-04",
+      "kind": "title1",
+      "maxW": 7150
+    },
+    "row5": {
+      "x": 0,
+      "y": 8280,
+      "text": "5묶음 관리자 — S-50 · S-51 · S-52 · S-53 (관리자 메뉴는 관리자에게만)",
+      "kind": "title1",
+      "maxW": 7150
+    }
+  },
+  "designSystems": []
+}

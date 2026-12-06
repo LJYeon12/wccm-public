@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1094" height="1195" viewBox="0 0 1094 1195" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6573"/></marker></defs>
+<rect width="1094" height="1195" fill="#ffffff"/>
+<text x="30" y="26" font-size="16" font-weight="700" fill="#1a202c">F-07 — 사건 안의 분류·자유 입력 행과 빈 행 저장 확인</text>
+<polyline points="207,122 207,168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="258,122 258,150 639,150 639,304" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="639,360 639,378 509,378 509,406" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="308,122 308,140 903,140 903,406" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="903,462 903,518" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="837,518 837,480 534,480 534,462" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="249,243 249,276 446,276 446,406" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="166,243 166,406" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="133,462 133,527" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="133,566 133,652" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="133,708 133,759 297,759 297,809" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="359,787 359,480 199,480 199,462" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="420,809 420,759 421,759 421,462" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="459,462 459,500 578,500 578,620" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="624,721 624,759 634,759 634,923" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="666,996 666,1081 602,1081 602,1109" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="699,923 699,895 752,895 752,490 496,490 496,462" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="532,721 532,1109" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="157" y="66" width="201" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="258" y="86">S-31 사건 등록 / S-32 사건</tspan><tspan x="258" y="103">정보 영역</tspan></text>
+<polygon points="207,168 331,213 207,258 84,213" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="207" y="205">직원: 입력 행을 추가할</tspan><tspan x="207" y="222">것인가?</tspan></text>
+<rect x="533" y="304" width="213" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="639" y="324">선택한 행의 세 칸 묶음만 제거</tspan><tspan x="639" y="341">다른 행·사건 정보 유지</tspan></text>
+<rect x="383" y="406" width="188" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="477" y="426">사건 정보 관리 계속: 입력</tspan><tspan x="477" y="443">행은 선택 사항</tspan></text>
+<rect x="813" y="406" width="181" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="903" y="426">하위 카테고리 비움</tspan><tspan x="903" y="443">자유 입력과 다른 행 유지</tspan></text>
+<rect x="771" y="518" width="199" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="870" y="538">하위 목록이 있으면 사용자가</tspan><tspan x="870" y="555">다시 선택</tspan></text>
+<rect x="67" y="406" width="199" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="166" y="426">시스템: 큰 분류·하위</tspan><tspan x="166" y="443">카테고리·자유 입력의 새 행</tspan></text>
+<rect x="39" y="527" width="188" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="133" y="546">직원: 해당 행의 분류 선택</tspan></text>
+<rect x="30" y="652" width="206" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="133" y="672">직원: 병명과 부위를 구분하지</tspan><tspan x="133" y="689">않고 자유 입력</tspan></text>
+<polygon points="359,787 482,832 359,877 235,832" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="359" y="823">직원: 다른 행도 추가할</tspan><tspan x="359" y="840">것인가?</tspan></text>
+<polygon points="578,620 716,680 578,741 440,680" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="578" y="663">추가한 행이 완전히 비거나</tspan><tspan x="578" y="680">분류·내용 중 하나만</tspan><tspan x="578" y="697">입력됐는가?</tspan></text>
+<rect x="569" y="923" width="195" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="666" y="942">팝업: 빈 행 또는 빠진 항목</tspan><tspan x="666" y="959">안내</tspan><tspan x="666" y="976">그대로 저장할지 확인</tspan></text>
+<rect x="462" y="1109" width="209" height="56" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="567" y="1128">F-10 영역별 저장 기준에 따라</tspan><tspan x="567" y="1145">저장 진행</tspan></text>
+<rect x="480" y="203" width="158" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="558" y="213">직원: 특정 행 삭제 버튼</tspan></text>
+<rect x="906" y="195" width="158" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="985" y="206">직원: 해당 행의 큰 분류</tspan><tspan x="985" y="221">변경</tspan></text>
+<rect x="449" y="322" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="473" y="332">아니요</tspan></text>
+<rect x="71" y="322" width="94" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="117" y="332">예: 추가 버튼</tspan></text>
+<rect x="263" y="536" width="94" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="310" y="546">예: 추가 버튼</tspan></text>
+<rect x="372" y="536" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="395" y="546">아니요</tspan></text>
+<rect x="470" y="536" width="106" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="523" y="546">직원: 저장 요청</tspan></text>
+<rect x="609" y="821" width="23" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="621" y="832">예</tspan></text>
+<rect x="669" y="1042" width="80" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="709" y="1052">그대로 저장</tspan></text>
+<rect x="755" y="670" width="92" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="801" y="680">돌아가서 수정</tspan></text>
+<rect x="482" y="949" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="506" y="959">아니요</tspan></text>
+</svg>

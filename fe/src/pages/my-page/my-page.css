@@ -1,0 +1,246 @@
+/* S10 시안의 머리말과 계정 영역. 색·간격은 기존 디자인 토큰입니다. */
+.my-page-root {
+  --my-account-field-max: calc(var(--space-xxl) * 5 + var(--space-lg));
+  --my-cases-stage-width: calc(var(--space-xl) + var(--space-xs));
+  --my-cases-date-width: calc(var(--space-xxl) * 2 - var(--space-xs));
+  min-height: calc(100vh - var(--space-xxl));
+  background: var(--color-surface-1);
+}
+.my-page-root > .page {
+  padding: var(--space-lg);
+}
+.my-page-head h1 {
+  margin: 0;
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-card-title-line);
+  font-weight: var(--font-weight-regular);
+}
+.acct-panel .auth-fields {
+  gap: var(--space-md);
+}
+.my-page-head {
+  background: var(--color-canvas);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+.my-page-head .page-header-inner {
+  max-width: var(--size-page-max);
+  margin-inline: auto;
+  padding: var(--space-sm) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.my-page-head .page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs) var(--space-lg);
+}
+.my-page-head .page-header-main {
+  /* S10이 불러오는 docs/design/ui/ui.css의 .page-header-main 값입니다. */
+  flex: 1 1 calc(var(--space-xxl) * 10);
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xxs) var(--space-lg);
+}
+.my-page-head .page-header-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: none;
+}
+.my-page-head .meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: var(--space-xxs) var(--space-lg);
+}
+.my-page-head .meta-list > div {
+  display: flex;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.my-page-head .meta-list dt {
+  color: var(--color-ink-muted);
+  flex-shrink: 0;
+}
+.my-page-head .meta-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.my-page-head .acct-note {
+  color: var(--color-ink-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.acct-panel {
+  max-width: calc(var(--space-xxl) * 18 + var(--space-md));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+.acct-panel .acct-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xxs) var(--space-sm);
+}
+.acct-panel h2 {
+  margin: 0;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--font-weight-regular);
+}
+.acct-panel .field {
+  max-width: var(--my-account-field-max);
+}
+.acct-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(var(--space-xxl) * 4 + var(--space-xs)), var(--my-account-field-max))
+  );
+  gap: var(--space-md);
+  align-items: start;
+}
+/* S10 시안의 5개 요약 열과 10개 구간 열. */
+.my-cases {
+  margin-top: var(--space-md);
+}
+.my-cases:first-child {
+  margin-top: 0;
+}
+.my-cases .data-table-bar {
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+}
+.my-cases .bar-end {
+  margin-left: auto;
+}
+.my-cases-sort,
+.my-cases-filter {
+  display: inline-flex;
+  align-items: center;
+}
+.my-cases-sort {
+  gap: var(--space-xs);
+  color: var(--color-ink-muted);
+  font-size: var(--type-body-sm-size);
+  white-space: nowrap;
+}
+.my-cases-sort .select {
+  width: auto;
+  min-width: calc(var(--space-xxl) * 4 - var(--space-xs));
+  padding-block: var(--space-xs);
+  padding-left: var(--space-sm);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+  background-position: right var(--space-sm) center;
+}
+.my-cases-filter .btn + .btn {
+  margin-left: calc(var(--size-border) * -1);
+}
+.my-cases-filter .btn[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-inverse-ink);
+  border-color: var(--color-ink);
+}
+.my-cases-grid {
+  /* 읽기 프로그램용 구간 이름도 표의 스크롤 영역 안에 둡니다. */
+  position: relative;
+  overflow-x: auto;
+}
+.my-cases-row {
+  display: grid;
+  grid-template-columns:
+    minmax(calc(var(--space-xxl) * 2 + var(--space-lg)), 1fr) minmax(
+      calc(var(--space-xxl) * 4 + var(--space-xs)),
+      2fr
+    )
+    calc(var(--space-xxl) * 3 + var(--space-xs)) var(--my-cases-date-width) var(
+      --my-cases-date-width
+    )
+    repeat(10, var(--my-cases-stage-width));
+  column-gap: var(--space-xs);
+  min-width: calc(var(--space-xxl) * 22 + var(--space-xxs));
+  align-items: center;
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: var(--size-border) solid var(--color-hairline);
+}
+.my-cases-row:not(.grid-head):hover {
+  background: var(--color-surface-1);
+}
+.my-cases-label {
+  grid-row: span 2;
+}
+.my-cases-row [aria-sort] {
+  font-weight: var(--font-weight-semibold);
+}
+.my-cases-row [aria-sort='ascending']::after {
+  content: ' ↑';
+}
+.my-cases-row [aria-sort='descending']::after {
+  content: ' ↓';
+}
+.my-cases-stage,
+.my-cases-group {
+  text-align: center;
+}
+.my-cases-group {
+  box-shadow: inset var(--size-border) 0 0 var(--color-hairline);
+}
+.my-cases-group-three {
+  grid-column: span 3;
+}
+.my-cases-group-four {
+  grid-column: span 4;
+}
+.my-cases-row:not(.grid-head) .my-cases-stage {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+.my-cases-mark {
+  display: inline-block;
+  width: calc(var(--space-xs) + var(--size-focus));
+  height: calc(var(--space-xs) + var(--size-focus));
+  border: var(--size-border) solid var(--color-ink-subtle);
+  vertical-align: baseline;
+}
+.my-cases-mark.is-done {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.my-cases-clip {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.my-cases-clip:focus-within {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.my-cases-clip a:focus-visible {
+  outline-offset: calc(var(--size-focus) * -1);
+}
+.my-cases-next {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.my-cases-next strong {
+  font-weight: var(--font-weight-semibold);
+}
+.my-cases-date,
+.my-cases-next .field-help {
+  font-variant-numeric: tabular-nums;
+}

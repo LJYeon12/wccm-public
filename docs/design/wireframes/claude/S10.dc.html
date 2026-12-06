@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-10 마이페이지</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn[aria-pressed=true]{background:#222;color:#fff}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld input{font:inherit;padding:8px;border:1px solid #555;min-height:40px}
+.fld input.bad{border:2px solid #b3261e}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.sec{border:1px solid #999;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec h2{margin:0;font-size:16px}
+.tbox{overflow-x:auto;border:1px solid #999}
+.gr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.8fr) 92px 60px repeat(10,40px);column-gap:4px;padding:6px 8px;border-bottom:1px solid #ccc;align-items:start}
+.gh{background:#eee;font-weight:bold;font-size:13px}
+.c{text-align:center}
+.toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:5}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>담당 사건 목록
+<select value="{{listState}}" onChange="{{onListState}}">
+<option value="normal">정상</option>
+<option value="many">사건 많음 (페이지 나눔)</option>
+<option value="loading">불러오는 중</option>
+<option value="noOpen">진행 중 사건 없음</option>
+<option value="none">담당 사건 없음</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>비밀번호 변경
+<select value="{{pwState}}" onChange="{{onPwState}}">
+<option value="closed">닫힘</option>
+<option value="input">입력</option>
+<option value="busy">변경 중</option>
+<option value="badCurrent">현재 비밀번호 오류</option>
+<option value="mismatch">새 비밀번호 확인 불일치</option>
+<option value="format">형식 오류</option>
+<option value="same">현재와 같은 번호</option>
+<option value="fail">변경 실패</option>
+<option value="unknown">결과 확인 중</option>
+<option value="done">변경 완료</option>
+</select>
+</label>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}">
+<label>복구 이메일 변경
+<select value="{{mailState}}" onChange="{{onMailState}}">
+<option value="closed">닫힘</option>
+<option value="input">입력</option>
+<option value="badPw">현재 비밀번호 오류</option>
+<option value="sendFail">발송 실패</option>
+<option value="sent">인증번호 보냄</option>
+<option value="wrong">번호 오류</option>
+<option value="expired">번호 만료</option>
+<option value="locked">시도 초과</option>
+<option value="done">변경 완료</option>
+</select>
+</label>
+</sc-if>
+</div>
+
+<div class="meta">
+<b>S-10 마이페이지</b>
+<span>근거 기능 명세: FS-03-04, FS-03-05, FS-09-04, FS-09-06, FS-09-08</span>
+<span>흐름: F-00, F-08 · 로그인 후 첫 화면</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a class="on" href="S10.dc.html" aria-current="page">마이페이지</a>
+<a href="S20.dc.html">환자</a>
+<a href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a href="S50.dc.html">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html">로그아웃</a>
+</nav>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 16px; align-items: flex-start">
+
+<section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px" aria-labelledby="h-my">
+<h1 id="h-my" style="margin: 0; font-size: 20px">내 담당 사건</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<div role="group" aria-label="상태 필터" style="display: flex; gap: 0">
+<button type="button" class="btn sm" aria-pressed="{{fAll}}" onClick="{{setAll}}">전체</button>
+<button type="button" class="btn sm" aria-pressed="{{fOpen}}" onClick="{{setOpen}}">진행 중</button>
+<button type="button" class="btn sm" aria-pressed="{{fDone}}" onClick="{{setDone}}">완료</button>
+</div>
+<span class="hint">{{countText}}</span>
+</div>
+
+<sc-if value="{{showLoading}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status">담당 사건을 불러오는 중입니다…</div>
+</sc-if>
+<sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert" style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center">
+<span>내용을 불러오지 못했습니다. 문의 번호: M-20261011-0932</span>
+<button type="button" class="btn sm" onClick="{{reload}}">다시 불러오기</button>
+</div>
+</sc-if>
+<sc-if value="{{showNone}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status">지금 담당 중인 사건이 없습니다. 다른 사건은 상단의 환자 또는 사건 검색에서 찾을 수 있습니다.</div>
+</sc-if>
+<sc-if value="{{showNoOpen}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status" style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center">
+<span>{{emptyFilterText}}</span>
+<sc-if value="{{fOpen}}" hint-placeholder-val="{{true}}">
+<button type="button" class="btn sm" onClick="{{setAll}}">전체 보기</button>
+<button type="button" class="btn sm" onClick="{{setDone}}">완료 보기</button>
+</sc-if>
+<sc-if value="{{fDone}}" hint-placeholder-val="{{false}}">
+<button type="button" class="btn sm" onClick="{{setAll}}">전체 보기</button>
+<button type="button" class="btn sm" onClick="{{setOpen}}">진행 중 보기</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showTable}}" hint-placeholder-val="{{true}}">
+<div class="tbox" role="table" aria-label="내 담당 사건 목록. 최근 등록순.">
+<div class="gr gh" role="row">
+<span role="columnheader" style="grid-row: span 2">환자 이름</span>
+<span role="columnheader" style="grid-row: span 2">사건 이름</span>
+<span role="columnheader" style="grid-row: span 2">등록일</span>
+<span role="columnheader" style="grid-row: span 2">상태</span>
+<span role="columnheader" class="c" style="grid-column: span 3">청구예정</span>
+<span role="columnheader" class="c" style="grid-column: span 3">청구함</span>
+<span role="columnheader" class="c" style="grid-column: span 4">승인 후</span>
+<span class="c">서류</span><span class="c">소견서</span><span class="c">기타</span>
+<span class="c">특진</span><span class="c">질판위</span><span class="c">기타</span>
+<span class="c">요양비</span><span class="c">휴업</span><span class="c">장해</span><span class="c">기타</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div class="gr" role="row">
+<span role="cell" style="overflow-wrap: anywhere">{{r.patient}}</span>
+<span role="cell" style="overflow-wrap: anywhere"><a href="S32.dc.html">{{r.caseName}}</a></span>
+<span role="cell">{{r.date}}</span>
+<span role="cell">{{r.status}}</span>
+<sc-for list="{{r.stages}}" as="g" hint-placeholder-count="10">
+<span role="cell" class="c"><span aria-hidden="true">{{g.mark}}</span><span class="sr">{{g.sr}}</span></span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<nav aria-label="페이지" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" class="btn sm" onClick="{{prevPage}}" disabled="{{noPrev}}">이전</button>
+<span>{{pageText}}</span>
+<button type="button" class="btn sm" onClick="{{nextPage}}" disabled="{{noNext}}">다음</button>
+<span class="hint">(제안: 사건 검색 S-30과 같이 20건씩)</span>
+</nav>
+<span class="hint">✓ 완료 · – 미완료. 최근 등록한 사건부터 보입니다. 사건 이름을 누르면 사건 상세(S-32)로 갑니다. 돌아오면 필터와 스크롤 위치를 유지합니다.</span>
+</sc-if>
+</section>
+
+<aside style="flex: 1 1 340px; min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 16px" aria-label="내 정보와 계정 설정">
+
+<section class="sec" aria-labelledby="h-info">
+<h2 id="h-info">내 정보</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px 12px">
+<dt>이름</dt><dd style="margin: 0">박지현</dd>
+<dt>권한</dt><dd style="margin: 0">{{roleText}}</dd>
+<dt>계정 상태</dt><dd style="margin: 0">사용 중</dd>
+</dl>
+<span class="hint">이름은 관리자가 직원 계정 화면(S-50)에서 바꿉니다. 로그인 아이디는 따로 없습니다.</span>
+</section>
+
+<section class="sec" aria-labelledby="h-pw">
+<h2 id="h-pw">비밀번호</h2>
+<sc-if value="{{pwClosed}}" hint-placeholder-val="{{true}}">
+<div><button type="button" class="btn" onClick="{{openPw}}">비밀번호 변경</button></div>
+</sc-if>
+<sc-if value="{{pwOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px" onKeyDown="{{enter_submitPw}}">
+<sc-if value="{{pwBanner}}" hint-placeholder-val="{{false}}">
+<div class="{{pwBannerClass}}" role="{{pwBannerRole}}" style="display: flex; flex-direction: column; gap: 8px">
+<span>{{pwBanner}}</span>
+<sc-if value="{{pwShowRecheck}}" hint-placeholder-val="{{false}}"><div><button type="button" class="btn sm" onClick="{{recheckPw}}">다시 확인</button></div></sc-if>
+</div>
+</sc-if>
+<div class="fld">
+<label for="pc">현재 비밀번호</label>
+<input id="pc" type="password" inputmode="numeric" class="{{pcClass}}" value="{{pc}}" onInput="{{onPc}}" disabled="{{pwLocked}}">
+<sc-if value="{{pcErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{pcErr}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="pn">새 비밀번호</label>
+<input id="pn" type="password" inputmode="numeric" class="{{pnClass}}" value="{{pn}}" onInput="{{onPn}}" disabled="{{pwLocked}}">
+<span class="hint">숫자 4~10자리. 현재 비밀번호와 달라야 합니다.</span>
+<sc-if value="{{pnErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{pnErr}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="pk">새 비밀번호 확인</label>
+<input id="pk" type="password" inputmode="numeric" class="{{pkClass}}" value="{{pk}}" onInput="{{onPk}}" disabled="{{pwLocked}}">
+<sc-if value="{{pkErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{pkErr}}</span></sc-if>
+</div>
+<span class="hint">바꾸면 이 기기의 로그인은 유지되고, 같은 계정의 다른 기기는 로그아웃됩니다. 다른 기기에서 저장하지 않은 내용은 남지 않습니다.</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="btn pri" disabled="{{pwLocked}}" onClick="{{submitPw}}">{{pwBtn}}</button>
+<button type="button" class="btn" onClick="{{closePw}}" disabled="{{pwLocked}}">취소</button>
+</div>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}">
+<section class="sec" aria-labelledby="h-mail">
+<h2 id="h-mail">복구 이메일 (관리자 본인)</h2>
+<div>현재 주소: <b>{{mailCurrent}}</b> (인증됨)</div>
+<span class="hint">관리자 비밀번호를 잊었을 때 이 주소로 재설정 링크를 받습니다.</span>
+<sc-if value="{{mailClosed}}" hint-placeholder-val="{{true}}">
+<div><button type="button" class="btn" onClick="{{openMail}}">복구 이메일 변경</button></div>
+</sc-if>
+<sc-if value="{{mailOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span class="hint">새 주소의 인증을 마칠 때까지 기존 주소를 그대로 씁니다.</span>
+<sc-if value="{{mailBanner}}" hint-placeholder-val="{{false}}">
+<div class="{{mailBannerClass}}" role="{{mailBannerRole}}">{{mailBanner}}</div>
+</sc-if>
+<div class="fld">
+<label for="mp">현재 비밀번호</label>
+<input id="mp" type="password" inputmode="numeric" class="{{mpClass}}" value="{{mp}}" onInput="{{onMp}}" disabled="{{codeStep}}">
+<sc-if value="{{mpErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{mpErr}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="ma">새 복구 이메일</label>
+<input id="ma" type="email" value="{{ma}}" onInput="{{onMa}}" disabled="{{codeStep}}">
+</div>
+<sc-if value="{{notCodeStep}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="btn pri" onClick="{{sendCode}}">인증번호 보내기</button>
+<button type="button" class="btn" onClick="{{closeMail}}">취소</button>
+</div>
+</sc-if>
+<sc-if value="{{codeStep}}" hint-placeholder-val="{{false}}">
+<div class="fld">
+<label for="mc">인증번호 6자리</label>
+<input id="mc" inputmode="numeric" maxlength="6" class="{{mcClass}}" value="{{mc}}" onInput="{{onMc}}" disabled="{{codeLocked}}">
+<span class="hint">{{codeHint}}</span>
+<sc-if value="{{mcErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{mcErr}}</span></sc-if>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<button type="button" class="btn pri" onClick="{{verify}}" disabled="{{codeLocked}}">인증</button>
+<button type="button" class="btn" onClick="{{resend}}" disabled="{{resendWait}}">인증번호 다시 보내기</button>
+<button type="button" class="btn" onClick="{{closeMail}}">취소</button>
+</div>
+<sc-if value="{{resendWait}}" hint-placeholder-val="{{false}}"><span class="hint">42초 뒤 다시 보낼 수 있습니다. 다시 보내면 이전 번호는 쓸 수 없습니다.</span></sc-if>
+</sc-if>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+</aside>
+</div>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 관리자 메뉴는 IA 결정대로 관리자에게만 보입니다. 복구 이메일 영역도 관리자 본인 기능이므로 직원에게는 숨겼습니다. 직원이 할 수 없는 일을 알릴 필요가 없는 개인 설정이라 비활성 표시 대신 숨김을 택했습니다.</li>
+<li><b>동명이인 환자 (고객 확인 질문)</b> 명세(FS-03-04)대로 환자 이름만 보입니다. 그래서 동명이인 환자(김민수 두 명)를 이 목록에서 구분할 수 없습니다. 구분 정보를 더할지 고객 확인이 필요합니다.</li>
+<li><b>계정 정보 (2026-10-11 사용자 확인)</b> 내 정보는 이름, 권한, 계정 상태로 충분합니다.</li>
+<li><b>문구 제안</b> 담당 사건 없음, 진행 중 사건 없음, 비밀번호 오류 종류별 문구, 인증번호 오류 문구는 명세에 정해진 문구가 없어 copy.md 형식으로 썼습니다.</li>
+<li><b>목록 길이 (제안)</b> 명세에는 페이지 나눔이 없습니다. 2026-10-11 사용자 지시에 따라 사건 검색(S-30)과 같이 20건씩 나누는 제안으로 그렸습니다. 필터를 바꾸면 첫 페이지로 갑니다.</li>
+<li><b>구간 표시</b> 10개 구간 완료 여부를 ✓와 – 두 표시로 보여 줍니다. 완료 날짜까지 보여 줄지는 정하지 않았습니다.</li>
+<li><b>발송 제한 (보류)</b> 인증번호의 계정·접속 경로별 발송 제한(FS-09-08) 수치가 정해지지 않아, 제한에 걸린 상태는 그리지 않았습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'staff', listState: 'normal', filter: 'open', pwState: 'closed', mailState: 'closed',
+      pc: '', pn: '', pk: '', mp: '', ma: '', mc: '', toast: '' };
+  }
+  data() {
+    const S = (a) => a;
+    return [
+      { patient: '응우옌 티 투 흐엉', caseName: '요양급여 청구 (요추·우측 어깨)', date: '2026-10-02', open: true, st: S([1,1,0,0,0,0,0,0,0,0]) },
+      { patient: '박성호', caseName: '이름 없는 사건 · 2026-09-15', date: '2026-09-15', open: true, st: S([1,0,0,0,0,0,0,0,0,0]) },
+      { patient: '박성호', caseName: '이름 없는 사건(1) · 2026-09-15', date: '2026-09-15', open: true, st: S([0,0,0,0,0,0,0,0,0,0]) },
+      { patient: '김민수', caseName: '출퇴근 재해 요양 및 휴업급여 청구 — 계단 낙상, 좌측 발목 골절과 인대 손상 동반', date: '2026-09-03', open: true, st: S([1,1,1,1,0,0,1,0,0,0]) },
+      { patient: '김민수', caseName: '업무상 질병(소음성 난청) 요양 신청', date: '2026-08-20', open: true, st: S([1,1,0,1,1,0,0,0,0,0]) },
+      { patient: '황보 알렉산드라 크리스티나', caseName: '진폐 장해급여 청구', date: '2026-08-11', open: false, st: S([1,1,1,1,1,1,1,1,1,0]) },
+      { patient: '이영자', caseName: '요양급여 청구', date: '2026-07-03', open: false, st: S([1,1,0,1,1,0,1,1,0,0]) }
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const names = ['서류 발급','소견서 발급','청구예정 기타 진행사항','특진 날짜','질판위 날짜','청구함 기타 진행사항','요양비 청구','휴업급여 청구','장해 청구','승인 후 기타 진행사항'];
+    let all = this.data();
+    if (s.listState === 'many') {
+      const fam = ['김','이','박','최','정','강','조','윤','장','임'], giv = ['서연','도윤','하준','지우','민준','수아','예준','지호','은서','시우'];
+      const kinds = ['요양급여 청구','휴업급여 청구','장해급여 청구','업무상 질병 요양 신청'];
+      for (let i = 0; i < 38; i++) {
+        const d = new Date(2026, 6, 1 - i * 3); const p = (n) => String(n).padStart(2, '0');
+        all.push({ patient: fam[i % 10] + giv[(i * 3) % 10], caseName: kinds[i % 4], date: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), open: i % 5 !== 0, st: [1,1,i % 2,i % 3 ? 1 : 0,0,0,0,0,0,0] });
+      }
+    }
+    if (s.listState === 'noOpen') all = all.filter((r) => !r.open);
+    if (s.listState === 'none') all = [];
+    const f = s.filter;
+    const filtered = all.filter((r) => f === 'all' || (f === 'open' ? r.open : !r.open));
+    const pages = Math.max(1, Math.ceil(filtered.length / 20));
+    const page = Math.min(s.page || 1, pages);
+    const rows = filtered.slice((page - 1) * 20, page * 20).map((r) => ({
+      patient: r.patient, caseName: r.caseName, date: r.date, status: r.open ? '진행 중' : '완료',
+      stages: r.st.map((v, i) => ({ mark: v ? '✓' : '–', sr: names[i] + (v ? ' 완료' : ' 미완료') }))
+    }));
+    const ls = s.listState;
+    const loadingOrErr = ls === 'loading' || ls === 'error';
+    const showNone = ls === 'none';
+    const showNoOpen = !loadingOrErr && !showNone && rows.length === 0;
+    const fl = { all: '전체', open: '진행 중', done: '완료' }[f];
+    // password
+    const ps = s.pwState;
+    const pwOpen = ps !== 'closed';
+    const pwLocked = ps === 'busy' || ps === 'unknown';
+    let pcErr = '', pnErr = '', pkErr = '';
+    if (ps === 'badCurrent') pcErr = '현재 비밀번호가 맞지 않습니다.';
+    if (ps === 'format') pnErr = '숫자 4~10자리로 입력하세요.';
+    if (ps === 'same') pnErr = '현재 비밀번호와 다른 번호를 입력하세요.';
+    if (ps === 'mismatch') pkErr = '새 비밀번호와 확인이 다릅니다. 같은 번호를 입력하세요.';
+    const pwB = {
+      fail: ['비밀번호를 바꾸지 못했습니다. 입력 내용은 유지되어 있습니다. 다시 시도하세요. 문의 번호: P-20261011-1108', 'ban e', 'alert'],
+      unknown: ['변경 결과를 확인 중입니다. 확인이 끝나기 전에는 바뀌었다고 보지 마세요.', 'ban', 'status'],
+      busy: ['비밀번호를 바꾸는 중입니다…', 'ban', 'status']
+    }[ps] || ['', '', ''];
+    // mail
+    const ms = s.mailState;
+    const mailOpen = ms !== 'closed' && ms !== 'done';
+    const codeStep = ['sent','wrong','expired','locked'].indexOf(ms) >= 0;
+    const mB = {
+      sendFail: ['인증번호를 보내지 못했습니다. 주소를 확인하고 다시 보내세요. 기존 주소는 그대로입니다.', 'ban e', 'alert'],
+      sent: ['ne*****@example.com으로 인증번호를 보냈습니다. 10분 안에 입력하세요.', 'ban', 'status']
+    }[ms] || ['', '', ''];
+    let mcErr = '';
+    if (ms === 'wrong') mcErr = '인증번호가 맞지 않습니다. 남은 시도 3회.';
+    if (ms === 'expired') mcErr = '인증번호의 유효 시간 10분이 지났습니다. 인증번호를 다시 보내세요.';
+    if (ms === 'locked') mcErr = '인증번호를 5회 틀려 이 번호는 쓸 수 없습니다. 인증번호를 다시 보내세요.';
+    const toastT = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); };
+    const setF = (v) => () => this.setState({ filter: v, page: 1 });
+    const submitPw = () => {
+      if (ps === 'busy' || ps === 'unknown') return;
+      if (!/^\d{4,10}$/.test(s.pn)) return this.setState({ pwState: 'format' });
+      if (s.pn === s.pc) return this.setState({ pwState: 'same' });
+      if (s.pn !== s.pk) return this.setState({ pwState: 'mismatch' });
+      this.setState({ pwState: 'busy' });
+      setTimeout(() => { this.setState({ pwState: 'closed', pc: '', pn: '', pk: '' }); toastT('비밀번호를 바꿨습니다. 다른 기기의 로그인은 종료되었습니다.'); }, 1200);
+    };
+    return {
+      role: s.role, listState: ls, pwState: ps, mailState: ms,
+      isAdmin: s.role === 'admin',
+      userLabel: s.role === 'admin' ? '박지현 (관리자)' : '박지현 (직원)',
+      roleText: s.role === 'admin' ? '관리자' : '직원',
+      fAll: f === 'all', fOpen: f === 'open', fDone: f === 'done',
+      setAll: setF('all'), setOpen: setF('open'), setDone: setF('done'),
+      countText: loadingOrErr || showNone ? '' : fl + ' ' + filtered.length + '건',
+      pageText: (filtered.length ? ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, filtered.length) + '번째' : '') + ' · ' + page + ' / ' + pages + ' 페이지',
+      noPrev: page <= 1, noNext: page >= pages,
+      prevPage: () => this.setState({ page: page - 1 }), nextPage: () => this.setState({ page: page + 1 }),
+      rows, showTable: !loadingOrErr && !showNone && rows.length > 0,
+      showLoading: ls === 'loading', showError: ls === 'error', showNone, showNoOpen,
+      emptyFilterText: f === 'open' ? '진행 중인 담당 사건이 없습니다.' : (f === 'done' ? '완료된 담당 사건이 없습니다.' : '담당 사건이 없습니다.'),
+      reload: () => this.setState({ listState: 'loading' }),
+      toast: s.toast,
+      pwOpen, pwClosed: !pwOpen, pwLocked,
+      pc: s.pc, pn: s.pn, pk: s.pk, pcErr, pnErr, pkErr,
+      pcClass: pcErr ? 'bad' : '', pnClass: pnErr ? 'bad' : '', pkClass: pkErr ? 'bad' : '',
+      pwBanner: pwB[0], pwBannerClass: pwB[1], pwBannerRole: pwB[2],
+      pwShowRecheck: ps === 'unknown',
+      pwBtn: ps === 'busy' ? '변경 중…' : (ps === 'fail' ? '다시 변경' : '비밀번호 변경'),
+      onPc: (e) => this.setState({ pc: e.target.value }),
+      onPn: (e) => this.setState({ pn: e.target.value }),
+      onPk: (e) => this.setState({ pk: e.target.value }),
+      openPw: () => this.setState({ pwState: 'input' }),
+      closePw: () => this.setState({ pwState: 'closed', pc: '', pn: '', pk: '' }),
+      enter_submitPw: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') submitPw(); },
+      submitPw,
+      recheckPw: () => { this.setState({ pwState: 'closed', pc: '', pn: '', pk: '' }); toastT('비밀번호를 바꿨습니다. 다른 기기의 로그인은 종료되었습니다.'); },
+      mailCurrent: s.mailState === 'done' ? 'ne*****@example.com' : 'ji*****@example.com',
+      mailOpen, mailClosed: !mailOpen, codeStep, notCodeStep: !codeStep,
+      codeLocked: ms === 'expired' || ms === 'locked', resendWait: ms === 'sent' || ms === 'wrong',
+      codeHint: ms === 'sent' || ms === 'wrong' ? '남은 시간 09:18' : '',
+      mailBanner: mB[0], mailBannerClass: mB[1], mailBannerRole: mB[2],
+      mpErr: ms === 'badPw' ? '현재 비밀번호가 맞지 않습니다.' : '', mpClass: ms === 'badPw' ? 'bad' : '',
+      mcErr, mcClass: mcErr ? 'bad' : '',
+      mp: s.mp, ma: s.ma, mc: s.mc,
+      onMp: (e) => this.setState({ mp: e.target.value }),
+      onMa: (e) => this.setState({ ma: e.target.value }),
+      onMc: (e) => this.setState({ mc: e.target.value }),
+      openMail: () => this.setState({ mailState: 'input' }),
+      closeMail: () => this.setState({ mailState: 'closed', mp: '', ma: '', mc: '' }),
+      sendCode: () => this.setState({ mailState: 'sent' }),
+      resend: () => this.setState({ mailState: 'sent', mc: '' }),
+      verify: () => {
+        if (!/^\d{6}$/.test(s.mc)) return this.setState({ mailState: 'wrong' });
+        this.setState({ mailState: 'done', mp: '', ma: '', mc: '' });
+        toastT('복구 이메일을 바꿨습니다. 새 주소로 알림을 보냈습니다.');
+      },
+      onRole: (e) => this.setState({ role: e.target.value, mailState: 'closed' }),
+      onListState: (e) => {
+        const v = e.target.value;
+        this.setState({ listState: v, page: 1, filter: v === 'noOpen' ? 'open' : s.filter });
+      },
+      onPwState: (e) => {
+        const v = e.target.value;
+        const fill = v === 'closed' || v === 'input' ? { pc: '', pn: '', pk: '' } : { pc: '4821', pn: v === 'format' ? '12ab' : (v === 'same' ? '4821' : '730915'), pk: v === 'mismatch' ? '730951' : (v === 'same' ? '4821' : '730915') };
+        if (v === 'done') { this.setState({ pwState: 'closed', pc: '', pn: '', pk: '' }); return toastT('비밀번호를 바꿨습니다. 다른 기기의 로그인은 종료되었습니다.'); }
+        this.setState(Object.assign({ pwState: v }, fill));
+      },
+      onMailState: (e) => {
+        const v = e.target.value;
+        const fill = v === 'closed' ? { mp: '', ma: '', mc: '' } : { mp: '4821', ma: 'new.recovery@example.com', mc: v === 'wrong' || v === 'locked' ? '381920' : '' };
+        if (v === 'done') { this.setState({ mailState: 'done', mp: '', ma: '', mc: '' }); return toastT('복구 이메일을 바꿨습니다. 새 주소로 알림을 보냈습니다.'); }
+        this.setState(Object.assign({ mailState: v }, fill));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

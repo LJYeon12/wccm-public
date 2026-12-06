@@ -1,0 +1,210 @@
+<div id="wccm-case-ten-units" aria-label="사건 상세 와이어프레임">
+<style>
+#wccm-case-ten-units { --wc-paper:light-dark(#fff,#202020); --wc-ink:light-dark(#272725,#ededeb); --wc-soft:light-dark(#f3f3f1,#2d2d2b); --wc-line:light-dark(#d5d5d0,#555550); --wc-muted:light-dark(#65655f,#bcbcb4); --wc-active:light-dark(#343b39,#ddddda); --wc-on:light-dark(#fff,#222421); color:var(--wc-ink); font:14px/1.5 "Malgun Gothic",system-ui,sans-serif; }
+#wccm-case-ten-units * { box-sizing:border-box; }
+#wccm-case-ten-units [hidden] { display:none!important; }
+#wccm-case-ten-units .wc-app { background:var(--wc-paper); border:1px solid var(--wc-line); border-radius:6px; overflow-wrap:anywhere; }
+#wccm-case-ten-units .wc-chrome { padding:16px 110px 16px 22px; display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; border-bottom:1px solid var(--wc-line); }
+#wccm-case-ten-units .wc-brand { font-weight:500; }
+#wccm-case-ten-units .wc-muted { color:var(--wc-muted); font-size:12px; }
+#wccm-case-ten-units .wc-main { padding:22px; }
+#wccm-case-ten-units .wc-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:14px 0 10px; }
+#wccm-case-ten-units h2 { font-size:22px; font-weight:500; margin:0; }
+#wccm-case-ten-units h3 { font-size:16px; font-weight:500; margin:0; }
+#wccm-case-ten-units p { margin:8px 0; }
+#wccm-case-ten-units button,#wccm-case-ten-units input,#wccm-case-ten-units select,#wccm-case-ten-units textarea { font:inherit; color:inherit; }
+#wccm-case-ten-units button { border:1px solid var(--wc-line); border-radius:4px; background:var(--wc-paper); padding:7px 11px; min-height:36px; }
+#wccm-case-ten-units button.wc-primary { background:var(--wc-active); color:var(--wc-on); border-color:var(--wc-active); }
+#wccm-case-ten-units button:disabled { opacity:.5; }
+#wccm-case-ten-units input:not([type=checkbox]),#wccm-case-ten-units select,#wccm-case-ten-units textarea { display:block; width:100%; min-width:0; background:var(--wc-paper); border:1px solid var(--wc-line); border-radius:4px; padding:7px 8px; min-height:36px; }
+#wccm-case-ten-units input:disabled,#wccm-case-ten-units select:disabled,#wccm-case-ten-units textarea:disabled { background:var(--wc-soft); color:var(--wc-muted); opacity:1; }
+#wccm-case-ten-units input[readonly] { background:var(--wc-soft); }
+#wccm-case-ten-units input[type=checkbox] { width:18px; height:18px; margin:0; accent-color:var(--wc-active); }
+#wccm-case-ten-units textarea { resize:vertical; }
+#wccm-case-ten-units .wc-meta { display:flex; flex-wrap:wrap; gap:6px 20px; color:var(--wc-muted); margin-bottom:18px; font-size:13px; }
+#wccm-case-ten-units .wc-badge { padding:3px 8px; border:1px solid var(--wc-line); border-radius:3px; font-size:12px; white-space:nowrap; }
+#wccm-case-ten-units .wc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#wccm-case-ten-units .wc-nav { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--wc-line); padding-bottom:10px; margin-bottom:18px; }
+#wccm-case-ten-units .wc-nav button { border-color:transparent; background:var(--wc-soft); }
+#wccm-case-ten-units .wc-nav button[aria-current=page] { background:var(--wc-active); color:var(--wc-on); }
+#wccm-case-ten-units .wc-notice { padding:10px 12px; background:var(--wc-soft); margin-bottom:16px; border-left:3px solid var(--wc-line); }
+#wccm-case-ten-units .wc-group { margin-bottom:18px; border:1px solid var(--wc-line); border-radius:4px; }
+#wccm-case-ten-units .wc-group-title { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--wc-soft); }
+#wccm-case-ten-units .wc-columns,#wccm-case-ten-units .wc-unit { display:grid; grid-template-columns:minmax(135px,1fr) 65px 156px 130px; align-items:center; gap:10px; padding:var(--wc-row-pad,10px) 12px; }
+#wccm-case-ten-units .wc-columns { color:var(--wc-muted); font-size:12px; padding-top:8px; padding-bottom:8px; border-bottom:1px solid var(--wc-line); }
+#wccm-case-ten-units .wc-unit { border-top:1px solid var(--wc-line); }
+#wccm-case-ten-units .wc-columns+.wc-unit { border-top:0; }
+#wccm-case-ten-units .wc-unit-name { font-weight:500; }
+#wccm-case-ten-units .wc-check { display:flex; align-items:center; gap:6px; min-height:36px; }
+#wccm-case-ten-units .wc-check-text,#wccm-case-ten-units .wc-mobile-label { display:none; }
+#wccm-case-ten-units .wc-mobile-label { font-size:12px; color:var(--wc-muted); margin-bottom:4px; }
+#wccm-case-ten-units .wc-misc { grid-column:1/-1; }
+#wccm-case-ten-units .wc-misc label { display:block; color:var(--wc-muted); font-size:12px; margin-bottom:4px; }
+#wccm-case-ten-units .wc-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:20px 0; }
+#wccm-case-ten-units .wc-field label { display:block; margin-bottom:5px; }
+#wccm-case-ten-units .wc-assignee-edit { display:flex; align-items:center; gap:8px; }
+#wccm-case-ten-units .wc-assignee-edit select { flex:1; }
+#wccm-case-ten-units .wc-assignee-edit button { flex:none; white-space:nowrap; }
+
+#wccm-case-ten-units .wc-diagnosis { display:grid; grid-template-columns:150px 190px minmax(100px,1fr); gap:10px; margin:12px 0; }
+#wccm-case-ten-units .wc-journal { min-height:220px; }
+#wccm-case-ten-units .wc-document { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--wc-line); }
+#wccm-case-ten-units .wc-subview { padding:16px; margin:16px 0; border:1px solid var(--wc-line); border-radius:4px; background:var(--wc-soft); }
+#wccm-case-ten-units .wc-doc-flow { display:flex; flex-wrap:wrap; gap:8px 24px; padding-left:22px; }
+#wccm-case-ten-units .wc-case-list { display:grid; gap:12px; margin:16px 0; }
+#wccm-case-ten-units .wc-list-case { border:1px solid var(--wc-line); border-radius:4px; padding:16px; }
+#wccm-case-ten-units .wc-list-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+#wccm-case-ten-units .wc-mini-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
+#wccm-case-ten-units .wc-mini-groups ul { list-style:none; padding:0; margin:6px 0 0; color:var(--wc-muted); font-size:12px; }
+#wccm-case-ten-units .wc-footer { padding:12px 22px; background:var(--wc-soft); border-top:1px solid var(--wc-line); font-size:12px; color:var(--wc-muted); }
+#wccm-case-ten-units .wc-live { margin:12px 0 0; color:var(--wc-muted); font-size:12px; }
+#wccm-case-ten-units .wc-live:empty { display:none; }
+@media(max-width:650px) {
+  #wccm-case-ten-units .wc-main { padding:16px; }
+  #wccm-case-ten-units .wc-chrome { padding-left:16px; }
+  #wccm-case-ten-units .wc-columns { display:none; }
+  #wccm-case-ten-units .wc-unit { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+  #wccm-case-ten-units .wc-unit-name { grid-column:1; }
+  #wccm-case-ten-units .wc-check { justify-self:end; }
+  #wccm-case-ten-units .wc-check-text { display:inline; }
+  #wccm-case-ten-units .wc-mobile-label { display:block; }
+  #wccm-case-ten-units .wc-unit>label:not(.wc-check) { grid-column:1/-1; }
+  #wccm-case-ten-units .wc-fields,#wccm-case-ten-units .wc-diagnosis,#wccm-case-ten-units .wc-mini-groups { grid-template-columns:1fr; }
+  #wccm-case-ten-units input:not([type=checkbox]),#wccm-case-ten-units select,#wccm-case-ten-units textarea { font-size:16px; }
+  #wccm-case-ten-units .wc-document { align-items:start; flex-wrap:wrap; }
+  #wccm-case-ten-units .wc-footer { padding:12px 16px; }
+}
+@media(pointer:coarse) {
+  #wccm-case-ten-units button,#wccm-case-ten-units select,#wccm-case-ten-units input:not([type=checkbox]),#wccm-case-ten-units .wc-check { min-height:44px; }
+}
+</style>
+<div class="wc-app">
+  <header class="wc-chrome"><span class="wc-brand">산재환자 노무 관리</span><span class="wc-muted">검토용 · 가상 자료</span></header>
+  <main class="wc-main"></main>
+  <footer class="wc-footer">입력은 체험용 · 실제 저장 절차는 미정 · 화면 배치는 검토 중</footer>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('wccm-case-ten-units'), main=root.querySelector('.wc-main');
+  const groups=[
+    {name:'청구예정',units:[['papers','서류 발급'],['opinion','소견서 발급'],['plannedOther','기타 진행사항']]},
+    {name:'청구함',units:[['exam','특진 날짜'],['committee','질판위 날짜'],['claimedOther','기타 진행사항']]},
+    {name:'승인 후',units:[['medical','요양비 청구'],['leave','휴업급여 청구'],['disability','장해 청구'],['approvedOther','기타 진행사항']]}
+  ];
+  const unitDefs=groups.flatMap(g=>g.units.map(([id,name])=>({id,name,group:g.name,misc:name==='기타 진행사항'})));
+  const staff=['김담당','박지원','이실무'], me='김담당';
+  const categories={
+    '사고로 인한 부상':['머리·얼굴','목','어깨','팔·팔꿈치','손목·손','가슴·배','등·허리','골반·엉덩이','다리·무릎','발목·발','기타'],
+    '질환':['근골격계 질환','뇌·심혈관 질환','정신질환','호흡기 질환·진폐','소음성 난청 등 귀 질환','직업성 암','피부 질환','중독·감염','기타'],
+    '기타':[]
+  };
+  const documentGroups=['위임장(국세증명신청서)','제증명발급신청서','요양급여신청서 및 소견서','특진의료기관 선택확인서','휴업급여 및 상병보상연금 청구서','본인부담치료비 청구서','장해급여 관련 서류 묶음','국민연금 증명서 발급 신청서'];
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  const caseName=c=>c.name||`이름 없는 사건 · ${c.registered}`;
+  const opts=(values,selected)=>values.map(v=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(v)}</option>`).join('');
+  const button=(text,attrs='')=>`<button type="button" class="cursor-interaction" ${attrs}>${text}</button>`;
+  function makeCase(id,patient,name,status) {
+    return {id,patient,name,status,registered:'2026-09-21',assignee:me,units:Object.fromEntries(unitDefs.map(u=>[u.id,{done:false,date:'',owner:me,...(u.misc?{note:''}:{})}])),diagnoses:[{category:'질환',sub:'근골격계 질환',text:'오른쪽 어깨 회전근개 파열'}],journal:'반복 작업 중 어깨 통증이 발생한 경위를 확인함. ※ 체험을 위한 가상 내용입니다.',documents:[{name:'제증명발급신청서',date:'2026-09-22',author:me}]};
+  }
+  const a=makeCase('case-a','가상환자 A','어깨 질환 산재 신청','진행 중');
+  a.units.papers={done:true,date:'2026-09-22',owner:me};
+  a.units.opinion={done:true,date:'2026-09-25',owner:'박지원'};
+  a.units.plannedOther.note='병원에서 추가로 요청한 자료 확인 중';
+  a.units.claimedOther.note='특진 안내를 받으면 환자에게 전달';
+  const b=makeCase('case-b','가상환자 B','허리 질환 산재 신청','진행 중'); b.diagnoses[0].text='허리 통증';
+  const c=makeCase('case-c','가상환자 C','장해급여 청구','완료'); c.diagnoses[0].text='왼쪽 손목 운동 제한';
+  ['papers','opinion','exam','committee','disability'].forEach(id=>{c.units[id]={done:true,date:'2026-09-30',owner:me};});
+  let state={version:3,view:'case',active:'case-a',tab:'basic',cases:[a,b,c]};
+  let notice='',docMode='',docChoice=documentGroups[0];
+  const emittedSnapshots=new Set();
+  const current=()=>state.cases.find(x=>x.id===state.active);
+  function restore(saved) {
+    const s=saved?.privateContent?.caseDemo;
+    if(s&&s.version===3&&['case','mypage'].includes(s.view)&&Array.isArray(s.cases)&&s.cases.every(x=>x?.units&&unitDefs.every(u=>x.units[u.id]&&typeof x.units[u.id].done==='boolean')&&Array.isArray(x.diagnoses)&&Array.isArray(x.documents)))state=clone(s);
+  }
+  try{restore(window.openai?.widgetState);}catch(_){}
+  function persist() {
+    try {
+      const item=current(), snapshot=clone(state);
+      const payload={modelContent:{wireframe:'사건 상세 · 세부 구간 10개',screen:state.view,section:state.tab,caseStatus:item?.status,approval:'미확인'},privateContent:{caseDemo:snapshot}};
+      if(new TextEncoder().encode(JSON.stringify(payload)).length<15500){emittedSnapshots.add(JSON.stringify(snapshot));if(emittedSnapshots.size>40)emittedSnapshots.delete(emittedSnapshots.values().next().value);window.openai?.setWidgetState?.(payload)?.catch?.(()=>{});}
+    }catch(_){}
+  }
+  function render(focusSelector) {
+    if(state.view==='case'&&!current())state.view='mypage';
+    main.innerHTML=state.view==='case'?casePage(current()):myPage();
+    if(focusSelector)main.querySelector(focusSelector)?.focus();
+  }
+  function casePage(item) {
+    const tabs=[['basic','기본정보'],['progress','진행 기록'],['journal','재해일지'],['documents','작성 문서']];
+    if(!tabs.some(([id])=>id===state.tab))state.tab='progress';
+    return `${button('← 마이페이지','data-action="mypage"')}<div class="wc-heading"><h2>사건 상세</h2><div class="wc-actions"><span class="wc-badge">${esc(item.status)}</span><button type="button" class="wc-primary cursor-interaction" data-action="lifecycle" ${item.assignee!==me?'disabled':''}>${item.status==='완료'?'다시 진행 중으로':'사건 완료로 변경'}</button></div></div><p>${esc(item.patient)} · ${esc(caseName(item))}</p><div class="wc-meta"><span>등록일 ${esc(item.registered)}</span><span>사건 담당자 ${esc(item.assignee)}</span></div><nav class="wc-nav" aria-label="사건 상세 영역">${tabs.map(([id,name])=>button(name,`data-tab="${id}"${state.tab===id?' aria-current="page"':''}`)).join('')}</nav><section aria-label="${tabs.find(([id])=>id===state.tab)[1]}">${state.tab==='progress'?progress(item):state.tab==='basic'?basic(item):state.tab==='journal'?journal(item):documents(item)}</section><div class="wc-live" role="status" aria-live="polite">${esc(notice)}</div>`;
+  }
+  function progress(item) {
+    const locked=item.status==='완료',disabled=locked?' disabled':'';
+    return `${locked?'<div class="wc-notice">완료된 사건입니다. 진행정보는 읽기만 가능합니다. 다시 진행 중으로 바꾸면 편집할 수 있습니다.</div>':''}${groups.map(g=>`<section class="wc-group" aria-label="${g.name}"><div class="wc-group-title"><h3>${g.name}</h3><span class="wc-muted">${g.units.length}개 세부 구간</span></div><div class="wc-columns" aria-hidden="true"><span>세부 구간</span><span>완료</span><span>완료 날짜</span><span>구간 담당자</span></div>${g.units.map(([id,name])=>{
+      const u=item.units[id],full=`${g.name} ${name}`;
+      return `<div class="wc-unit" data-unit="${id}"><span class="wc-unit-name">${name}</span><label class="wc-check cursor-interaction"><input type="checkbox" data-progress="done" data-id="${id}" aria-label="${full} 완료"${u.done?' checked':''}${disabled}><span class="wc-check-text">완료</span></label><label><span class="wc-mobile-label">완료 날짜</span><input type="date" value="${esc(u.date)}" data-progress="date" data-id="${id}" aria-label="${full} 완료 날짜"${locked||!u.done?' disabled':''}></label><label><span class="wc-mobile-label">구간 담당자</span><select data-progress="owner" data-id="${id}" aria-label="${full} 구간 담당자"${disabled}>${opts(staff,u.owner)}</select></label>${name==='기타 진행사항'?`<div class="wc-misc"><label for="wc-note-${id}">내용</label><textarea id="wc-note-${id}" rows="2" data-progress="note" data-id="${id}" aria-label="${full} 내용"${disabled}>${esc(u.note)}</textarea></div>`:''}</div>`;
+    }).join('')}</section>`).join('')}<p class="wc-muted">각 세부 구간을 개별 체크합니다. 체크하면 오늘 날짜가 들어가며 수정할 수 있습니다.</p>`;
+  }
+  function basic(item) {
+    return `<h3>사건 기본정보</h3><div class="wc-fields"><div class="wc-field"><label for="wc-patient">연결된 환자</label><input id="wc-patient" value="${esc(item.patient)}" readonly></div><div class="wc-field"><label for="wc-name">사건명 <span class="wc-muted">선택 입력</span></label><input id="wc-name" data-basic="name" value="${esc(item.name)}"></div><div class="wc-field"><label for="wc-registration">등록일</label><input id="wc-registration" value="${esc(item.registered)}" readonly></div><div class="wc-field"><label for="wc-assignee">사건 담당자</label><div class="wc-assignee-edit"><select id="wc-assignee" aria-label="사건 담당자 선택" ${item.assignee!==me?'disabled':''}>${opts(staff,item.assignee)}</select>${button('변경',`data-action="transfer" aria-label="사건 담당자 변경" ${item.assignee!==me?'disabled':''}`)}</div></div></div><h3>병명·부위</h3>${item.diagnoses.map((d,i)=>`<div class="wc-diagnosis" data-diagnosis="${i}"><label><span class="wc-muted">큰 분류</span><select data-diagnosis-field="category" data-index="${i}" aria-label="${i+1}행 큰 분류"><option value="">선택 안 함</option>${opts(Object.keys(categories),d.category)}</select></label><label><span class="wc-muted">하위 카테고리</span><select data-diagnosis-field="sub" data-index="${i}" aria-label="${i+1}행 하위 카테고리"${!categories[d.category]?.length?' disabled':''}><option value="">${d.category==='기타'?'구성 미정':'선택 안 함'}</option>${opts(categories[d.category]||[],d.sub)}</select></label><label><span class="wc-muted">병명·부위 자유 입력</span><input data-diagnosis-field="text" data-index="${i}" aria-label="${i+1}행 병명·부위 자유 입력" value="${esc(d.text)}"></label></div>`).join('')}${button('+ 입력 행 추가','data-action="add-diagnosis"')}`;
+  }
+  function journal(item) {return `<h3>재해일지</h3><p class="wc-muted">사건의 경위와 필요한 내용을 자유롭게 적습니다.</p><textarea class="wc-journal" aria-label="재해일지 내용" data-basic="journal">${esc(item.journal)}</textarea>`;}
+  function documents(item) {
+    return `<div class="wc-heading"><h3>이 사건의 작성 문서</h3>${button('+ 문서 작성','data-action="new-document"')}</div>${item.documents.map((d,i)=>`<div class="wc-document"><div>${esc(d.name)}<br><span class="wc-muted">${esc(d.date)} · 작성자 ${esc(d.author)}</span></div>${button('열기',`data-document="${i}"`)}</div>`).join('')}${docMode==='new'?`<div class="wc-subview"><h3>문서 묶음 선택</h3><label for="wc-document-choice" class="wc-muted">작성할 문서</label><select id="wc-document-choice" data-doc-choice>${opts(documentGroups,docChoice)}</select><ol class="wc-doc-flow"><li>문서 묶음 선택</li><li>입력값 확인</li><li>한 번 채우기</li><li>검토·편집</li><li>저장·출력</li></ol><p class="wc-muted">선택 이후 문서 편집·저장·출력은 이번 체험에 포함하지 않습니다.</p>${button('닫기','data-action="close-document"')}</div>`:docMode.startsWith('open:')?`<div class="wc-subview"><h3>${esc(item.documents[Number(docMode.split(':')[1])]?.name||'작성 문서')}</h3><p>저장한 문서의 내용과 작성 당시 값을 불러오는 화면으로 이동합니다.</p><p class="wc-muted">문서 편집기와 실제 저장·출력은 이번 체험에 포함하지 않습니다.</p>${button('닫기','data-action="close-document"')}</div>`:''}`;
+  }
+  function myPage() {
+    const info=state.tab==='info',own=state.cases.filter(x=>x.assignee===me);
+    return `<div class="wc-heading"><h2>마이페이지</h2><span class="wc-muted">${me} · 직원</span></div><nav class="wc-nav" aria-label="마이페이지 영역">${button('내 담당 사건',`data-action="mycases"${!info?' aria-current="page"':''}`)}${button('내 정보',`data-action="myinfo"${info?' aria-current="page"':''}`)}</nav>${info?`<div class="wc-fields"><div class="wc-field"><label for="wc-profile-name">이름</label><input id="wc-profile-name" value="김담당" readonly></div><div class="wc-field"><label for="wc-profile-id">로그인 아이디</label><input id="wc-profile-id" value="staff.kim" readonly></div><div class="wc-field"><label for="wc-profile-role">권한</label><input id="wc-profile-role" value="직원" readonly></div></div>${button('비밀번호 변경','disabled')}<p class="wc-muted">비밀번호 변경 화면은 이번 체험에 포함하지 않았습니다.</p>`:`<p>내 담당 사건 ${own.length}건 <span class="wc-muted">진행 중·완료 전체</span></p><div class="wc-case-list">${own.map(item=>`<article class="wc-list-case"><div class="wc-list-heading"><div>${esc(item.patient)} · ${esc(caseName(item))}<br><span class="wc-muted">${esc(item.status)}</span></div>${button('사건 열기',`data-open-case="${item.id}" aria-label="${esc(item.patient)} 사건 열기"`)}</div><div class="wc-mini-groups">${groups.map(g=>`<div>${g.name}<ul>${g.units.map(([id,name])=>`<li>${item.units[id].done?'☑':'☐'} ${name} · ${item.units[id].done?'완료':'미완료'}</li>`).join('')}</ul></div>`).join('')}</div></article>`).join('')}</div>`}<div class="wc-live" role="status" aria-live="polite">${esc(notice)}</div>`;
+  }
+  main.addEventListener('click',e=>{
+    const target=e.target.closest('button');if(!target||target.disabled)return;
+    const item=current();notice='';let focus='';
+    if(target.dataset.tab){state.tab=target.dataset.tab;docMode='';focus=`[data-tab="${state.tab}"]`;}
+    else if(target.dataset.openCase){state.active=target.dataset.openCase;state.view='case';state.tab='progress';focus='[data-tab="progress"]';}
+    else if(target.dataset.document!==undefined){docMode=`open:${target.dataset.document}`;focus='[data-action="close-document"]';}
+    else switch(target.dataset.action){
+      case 'mypage':state.view='mypage';state.tab='progress';focus='[data-action="mycases"]';break;
+      case 'mycases':state.tab='progress';focus='[data-action="mycases"]';break;
+      case 'myinfo':state.tab='info';focus='[data-action="myinfo"]';break;
+      case 'lifecycle':if(!item||item.assignee!==me)return;item.status=item.status==='완료'?'진행 중':'완료';notice=item.status==='완료'?'사건을 완료했습니다. 진행정보의 값은 유지되며 편집이 잠깁니다.':'진행정보의 기존 값을 유지하고 편집을 다시 허용했습니다.';focus='[data-action="lifecycle"]';break;
+      case 'transfer':{if(!item||item.assignee!==me)return;const next=main.querySelector('#wc-assignee').value;if(next!==item.assignee){item.assignee=next;notice='사건 담당자를 변경했습니다. 세부 구간의 기존 담당자는 유지됩니다. '+(item.status==='완료'?'완료 사건의 진행정보는 계속 편집할 수 없습니다.':'진행정보는 모든 직원이 계속 수정할 수 있습니다.');}else{notice='현재 지정된 사건 담당자입니다.';}focus='[data-tab="basic"]';break;}
+      case 'add-diagnosis':item.diagnoses.push({category:'',sub:'',text:''});focus=`[data-index="${item.diagnoses.length-1}"][data-diagnosis-field="category"]`;break;
+      case 'new-document':docMode='new';focus='[data-doc-choice]';break;
+      case 'close-document':docMode='';focus='[data-action="new-document"]';break;
+    }
+    render();
+    if(focus)main.querySelector(focus)?.focus();
+    persist();
+  });
+  main.addEventListener('change',e=>{
+    const el=e.target,item=current();notice='';
+    if(el.dataset.docChoice!==undefined){docChoice=el.value;return;}
+    if(!item)return;
+    const key=el.dataset.progress;
+    if(key){
+      if(item.status==='완료'){render();return;}
+      const id=el.dataset.id,u=item.units[id];if(!u)return;
+      if(key==='done'){
+        u.done=el.checked;u.date=u.done?today():'';
+        notice=u.done?'해당 세부 구간만 완료했습니다. 오늘 날짜를 수정할 수 있습니다.':'해당 세부 구간의 완료 날짜만 비웠습니다. 담당자와 내용은 유지됩니다.';
+        if(u.done&&unitDefs.slice(0,unitDefs.findIndex(x=>x.id===id)).some(x=>!item.units[x.id].done))notice+=' 앞에 미완료 구간이 있습니다. 순서와 관계없이 체크할 수 있습니다.';
+      }else{
+        if(key==='date'&&!u.done)return;
+        if(key==='note'&&!unitDefs.find(x=>x.id===id)?.misc)return;
+        u[key]=el.value;notice='선택한 세부 구간의 정보만 바꿨습니다.';
+      }
+      render(`[data-progress="${key}"][data-id="${id}"]`);persist();return;
+    }
+    if(el.dataset.basic){item[el.dataset.basic]=el.value;persist();if(el.dataset.basic==='name')render('[data-basic="name"]');return;}
+    if(el.dataset.diagnosisField){const row=item.diagnoses[Number(el.dataset.index)];row[el.dataset.diagnosisField]=el.value;if(el.dataset.diagnosisField==='category'){row.sub='';render(`[data-index="${el.dataset.index}"][data-diagnosis-field="category"]`);}persist();}
+  });
+  window.addEventListener('openai:set_globals',e=>{const saved=e.detail?.globals?.widgetState;if(saved&&!emittedSnapshots.has(JSON.stringify(saved.privateContent?.caseDemo))){restore(saved);render();}});
+  render();
+  if(globalThis.Tweak){const layout={padding:10};const tweak=new Tweak({container:root,onChange:()=>root.style.setProperty('--wc-row-pad',`${layout.padding}px`)});tweak.addSlider(layout,'padding',{label:'세부 구간 행 여백',min:7,max:16,unit:'px'});}
+})();
+</script>
+</div>

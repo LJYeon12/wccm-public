@@ -1,0 +1,649 @@
+// DB 구조. 표와 열 이름은 DB 설계 문서의 snake_case를 그대로 쓰고 @map, @@map으로 연결합니다(BR-SY-06).
+// 근거: docs/design/backend/database/01~04, docs/design/backend/auth-permissions.md 12절, API 공통 규칙 13절.
+// Prisma 스키마로 표현할 수 없는 부분 고유 색인, 검사 제약, 트리거, 계산 열, ICU 정렬은
+// 이전 파일(prisma/migrations)에 직접 쓴 SQL로 둡니다(BR-DI-20, DB 통합 검토 7절).
+// 계산 열은 @default(dbgenerated("<PostgreSQL이 정규화한 식>"))로 적습니다. 서버 코드는 이 열에 쓰지 않습니다.
+// 저장 기록 열(created_*, last_saved_*)은 서버가 직접 채웁니다. @updatedAt을 쓰지 않습니다(BR-DI-17).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── 계정과 로그인 (02 1~5절, 인증·권한 설계) ─────────────────────────
+
+model StaffAccount {
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  baseName                String    @map("base_name")
+  loginName               String    @unique(map: "staff_accounts_login_name_key") @map("login_name")
+  passwordHash            String    @map("password_hash")
+  mustChangePassword      Boolean   @map("must_change_password")
+  role                    String
+  status                  String
+  recoveryEmail           String?   @map("recovery_email")
+  recoveryEmailVerifiedAt DateTime? @map("recovery_email_verified_at") @db.Timestamptz(3)
+  passwordChangedAt       DateTime  @map("password_changed_at") @db.Timestamptz(3)
+  recoveryNoticeSeenAt    DateTime? @map("recovery_notice_seen_at") @db.Timestamptz(3)
+  createdBy               String    @map("created_by") @db.Uuid
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy             String    @map("last_saved_by") @db.Uuid
+  lastSavedByName         String    @map("last_saved_by_name")
+  lastSavedAt             DateTime  @map("last_saved_at") @db.Timestamptz(3)
+
+  creator   StaffAccount @relation("StaffAccountCreatedBy", fields: [createdBy], references: [id])
+  lastSaver StaffAccount @relation("StaffAccountLastSavedBy", fields: [lastSavedBy], references: [id])
+
+  createdAccounts    StaffAccount[]        @relation("StaffAccountCreatedBy")
+  lastSavedAccounts  StaffAccount[]        @relation("StaffAccountLastSavedBy")
+  installation       Installation[]
+  sessions           Session[]
+  emailVerification  EmailVerification?
+  passwordResets     PasswordResetToken[]
+  authMailSends      AuthMailSend[]
+  createdPatients    Patient[]             @relation("PatientCreatedBy")
+  savedPatients      Patient[]             @relation("PatientLastSavedBy")
+  assignedCases      Case[]                @relation("CaseAssignee")
+  statusChangedCases Case[]                @relation("CaseStatusChangedBy")
+  assigneeChanges    Case[]                @relation("CaseAssigneeChangedBy")
+  createdCases       Case[]                @relation("CaseCreatedBy")
+  savedCases         Case[]                @relation("CaseLastSavedBy")
+  createdProgress    CaseProgress[]        @relation("CaseProgressCreatedBy")
+  savedProgress      CaseProgress[]        @relation("CaseProgressLastSavedBy")
+  stageAssignments   CaseStage[]
+  createdLogs        DisasterLog[]         @relation("DisasterLogCreatedBy")
+  savedLogs          DisasterLog[]         @relation("DisasterLogLastSavedBy")
+  createdForms       Form[]                @relation("FormCreatedBy")
+  savedForms         Form[]                @relation("FormLastSavedBy")
+  appliedRevisions   FormRevision[]        @relation("FormRevisionAppliedBy")
+  createdRevisions   FormRevision[]        @relation("FormRevisionCreatedBy")
+  savedRevisions     FormRevision[]        @relation("FormRevisionLastSavedBy")
+  createdItems       CommonItem[]          @relation("CommonItemCreatedBy")
+  savedItems         CommonItem[]          @relation("CommonItemLastSavedBy")
+  createdItemLists   CommonItemList[]      @relation("CommonItemListCreatedBy")
+  savedItemLists     CommonItemList[]      @relation("CommonItemListLastSavedBy")
+  startedJobs        DocumentJob[]
+  createdDocuments   Document[]            @relation("DocumentCreatedBy")
+  savedDocuments     Document[]            @relation("DocumentLastSavedBy")
+  lastCommonValues   CaseLastCommonValue[]
+  saveRequests       SaveRequest[]
+
+  @@map("staff_accounts")
+}
+
+/// 최초 설정 기록. 행은 하나만 들어갑니다(id는 항상 true, CHECK는 이전 파일).
+model Installation {
+  id            Boolean  @id @default(true)
+  initializedAt DateTime @map("initialized_at") @db.Timestamptz(3)
+  firstAdminId  String   @map("first_admin_id") @db.Uuid
+
+  firstAdmin StaffAccount @relation(fields: [firstAdminId], references: [id])
+
+  @@map("installation")
+}
+
+model Session {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  tokenHash          Bytes     @unique(map: "sessions_token_hash_key") @map("token_hash")
+  accountId          String    @map("account_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt         DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt          DateTime  @map("expires_at") @db.Timestamptz(3)
+  passwordVerifiedAt DateTime  @map("password_verified_at") @db.Timestamptz(3)
+  revokedAt          DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason       String?   @map("revoke_reason")
+
+  account      StaffAccount  @relation(fields: [accountId], references: [id])
+  documentJobs DocumentJob[]
+
+  @@index([accountId], map: "sessions_account_id_idx")
+  @@map("sessions")
+}
+
+model EmailVerification {
+  accountId    String   @id @map("account_id") @db.Uuid
+  email        String
+  codeHash     Bytes    @map("code_hash")
+  sentAt       DateTime @map("sent_at") @db.Timestamptz(3)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  attemptCount Int      @map("attempt_count")
+
+  account StaffAccount @relation(fields: [accountId], references: [id])
+
+  @@map("email_verifications")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  accountId  String    @map("account_id") @db.Uuid
+  tokenHash  Bytes     @unique(map: "password_reset_tokens_token_hash_key") @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(3)
+  replacedAt DateTime? @map("replaced_at") @db.Timestamptz(3)
+
+  account StaffAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId], map: "password_reset_tokens_account_id_idx")
+  @@map("password_reset_tokens")
+}
+
+model LoginThrottle {
+  nameKey     String    @id @map("name_key")
+  failedCount Int       @map("failed_count")
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz(3)
+  lockLevel   Int       @map("lock_level")
+  updatedAt   DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@map("login_throttles")
+}
+
+model AuthMailSend {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  kind      String
+  sentAt    DateTime @map("sent_at") @db.Timestamptz(3)
+
+  account StaffAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, kind, sentAt], map: "auth_mail_sends_account_kind_sent_idx")
+  @@map("auth_mail_sends")
+}
+
+model RecoveryEvent {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  recoveredAt DateTime @map("recovered_at") @db.Timestamptz(3)
+  restoredTo  DateTime @map("restored_to") @db.Timestamptz(3)
+
+  @@map("recovery_events")
+}
+
+/// 접속기록(02 5-4절). 계정 표와 연결하지 않습니다. 앱 계정은 INSERT와 SELECT만 합니다.
+model AccessLog {
+  id          BigInt   @id @default(autoincrement())
+  occurredAt  DateTime @map("occurred_at") @db.Timestamptz(3)
+  accountId   String?  @map("account_id") @db.Uuid
+  accountName String?  @map("account_name")
+  clientIp    String   @map("client_ip") @db.Inet
+  appVersion  String?  @map("app_version")
+  action      String
+  requestCode String   @map("request_code")
+  result      String
+  patientIds  String[] @default([]) @map("patient_ids") @db.Uuid
+  caseId      String?  @map("case_id") @db.Uuid
+  documentId  String?  @map("document_id") @db.Uuid
+  prevHash    Bytes?   @map("prev_hash")
+  rowHash     Bytes?   @map("row_hash")
+
+  @@index([occurredAt], map: "access_logs_occurred_at_idx")
+  @@index([accountId], map: "access_logs_account_id_idx")
+  @@index([patientIds], map: "access_logs_patient_ids_idx", type: Gin)
+  @@map("access_logs")
+}
+
+/// 권한 변경 기록(02 5-5절). 계정 표와 연결하지 않습니다.
+model PermissionChange {
+  id          BigInt   @id @default(autoincrement())
+  occurredAt  DateTime @map("occurred_at") @db.Timestamptz(3)
+  actorId     String   @map("actor_id") @db.Uuid
+  actorName   String   @map("actor_name")
+  targetId    String   @map("target_id") @db.Uuid
+  targetName  String   @map("target_name")
+  change      String
+  requestCode String   @map("request_code")
+  clientIp    String   @map("client_ip") @db.Inet
+  prevHash    Bytes?   @map("prev_hash")
+  rowHash     Bytes?   @map("row_hash")
+
+  @@map("permission_changes")
+}
+
+// ───────────────────────── 환자와 사건 (02 6~10절) ─────────────────────────
+
+model Patient {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  /// 한국어 정렬(ICU ko-KR)은 이전 파일에서 지정합니다.
+  name            String
+  phone           String
+  phoneCountry    String   @map("phone_country")
+  phoneLast4      String?  @default(dbgenerated("\"right\"(phone, 4)")) @map("phone_last4")
+  address         String
+  occupation      String
+  rrnCiphertext   Bytes    @map("rrn_ciphertext")
+  rrnHmac         Bytes    @unique(map: "patients_rrn_hmac_key") @map("rrn_hmac")
+  rrnHead7        String   @map("rrn_head7")
+  birth6          String?  @default(dbgenerated("\"left\"(rrn_head7, 6)")) @map("birth6")
+  nameCompact     String?  @default(dbgenerated("regexp_replace(name, '\\s+'::text, ''::text, 'g'::text)")) @map("name_compact")
+  version         Int      @default(1)
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String   @map("last_saved_by") @db.Uuid
+  lastSavedByName String   @map("last_saved_by_name")
+  lastSavedAt     DateTime @map("last_saved_at") @db.Timestamptz(3)
+
+  creator   StaffAccount @relation("PatientCreatedBy", fields: [createdBy], references: [id])
+  lastSaver StaffAccount @relation("PatientLastSavedBy", fields: [lastSavedBy], references: [id])
+  cases     Case[]
+
+  @@index([phoneLast4], map: "patients_phone_last4_idx")
+  @@index([birth6], map: "patients_birth6_idx")
+  @@map("patients")
+}
+
+model Case {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  patientId         String    @map("patient_id") @db.Uuid
+  name              String
+  status            String
+  statusChangedAt   DateTime? @map("status_changed_at") @db.Timestamptz(3)
+  statusChangedBy   String?   @map("status_changed_by") @db.Uuid
+  assigneeId        String    @map("assignee_id") @db.Uuid
+  assigneeChangedAt DateTime? @map("assignee_changed_at") @db.Timestamptz(3)
+  assigneeChangedBy String?   @map("assignee_changed_by") @db.Uuid
+  basicVersion      Int       @default(1) @map("basic_version")
+  lastChangedAt     DateTime  @map("last_changed_at") @db.Timestamptz(3)
+  createdBy         String    @map("created_by") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy       String    @map("last_saved_by") @db.Uuid
+  lastSavedByName   String    @map("last_saved_by_name")
+  lastSavedAt       DateTime  @map("last_saved_at") @db.Timestamptz(3)
+
+  patient          Patient              @relation(fields: [patientId], references: [id])
+  assignee         StaffAccount         @relation("CaseAssignee", fields: [assigneeId], references: [id])
+  statusChanger    StaffAccount?        @relation("CaseStatusChangedBy", fields: [statusChangedBy], references: [id], onDelete: Restrict)
+  assigneeChanger  StaffAccount?        @relation("CaseAssigneeChangedBy", fields: [assigneeChangedBy], references: [id], onDelete: Restrict)
+  creator          StaffAccount         @relation("CaseCreatedBy", fields: [createdBy], references: [id])
+  lastSaver        StaffAccount         @relation("CaseLastSavedBy", fields: [lastSavedBy], references: [id])
+  diagnoses        CaseDiagnosis[]
+  progress         CaseProgress?
+  disasterLog      DisasterLog?
+  documentJobs     DocumentJob[]
+  documents        Document[]
+  lastCommonValues CaseLastCommonValue?
+
+  @@index([patientId, createdAt, id], map: "cases_patient_created_idx")
+  @@index([assigneeId, status, createdAt, id], map: "cases_assignee_status_created_idx")
+  @@index([assigneeId, lastChangedAt, id], map: "cases_assignee_last_changed_idx")
+  @@index([createdAt, id], map: "cases_created_idx")
+  @@map("cases")
+}
+
+model DiagnosisCategory {
+  majorCode String @map("major_code")
+  code      String
+  label     String
+  sortOrder Int    @map("sort_order")
+
+  diagnoses CaseDiagnosis[]
+
+  @@id([majorCode, code], map: "diagnosis_categories_pkey")
+  @@map("diagnosis_categories")
+}
+
+model CaseDiagnosis {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  caseId          String  @map("case_id") @db.Uuid
+  position        Int
+  majorCode       String? @map("major_code")
+  subCode         String? @map("sub_code")
+  freeText        String  @map("free_text")
+  freeTextCompact String? @default(dbgenerated("regexp_replace(free_text, '\\s+'::text, ''::text, 'g'::text)")) @map("free_text_compact")
+
+  case     Case               @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  category DiagnosisCategory? @relation(fields: [majorCode, subCode], references: [majorCode, code], onDelete: Restrict)
+
+  @@unique([caseId, position], map: "case_diagnoses_case_position_key")
+  @@index([majorCode, subCode], map: "case_diagnoses_category_idx")
+  @@map("case_diagnoses")
+}
+
+model CaseProgress {
+  caseId          String   @id @map("case_id") @db.Uuid
+  version         Int      @default(1)
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String   @map("last_saved_by") @db.Uuid
+  lastSavedByName String   @map("last_saved_by_name")
+  lastSavedAt     DateTime @map("last_saved_at") @db.Timestamptz(3)
+
+  case      Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  creator   StaffAccount @relation("CaseProgressCreatedBy", fields: [createdBy], references: [id])
+  lastSaver StaffAccount @relation("CaseProgressLastSavedBy", fields: [lastSavedBy], references: [id])
+  stages    CaseStage[]
+
+  @@map("case_progress")
+}
+
+model CaseStage {
+  caseId          String    @map("case_id") @db.Uuid
+  stageCode       String    @map("stage_code")
+  isDone          Boolean   @map("is_done")
+  doneDate        DateTime? @map("done_date") @db.Date
+  stageAssigneeId String?   @map("stage_assignee_id") @db.Uuid
+  note            String?
+
+  progress      CaseProgress  @relation(fields: [caseId], references: [caseId], onDelete: Cascade)
+  stageAssignee StaffAccount? @relation(fields: [stageAssigneeId], references: [id], onDelete: Restrict)
+
+  @@id([caseId, stageCode], map: "case_stages_pkey")
+  @@index([stageAssigneeId], map: "case_stages_stage_assignee_id_idx")
+  @@map("case_stages")
+}
+
+model DisasterLog {
+  caseId          String   @id @map("case_id") @db.Uuid
+  body            String
+  version         Int      @default(1)
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String   @map("last_saved_by") @db.Uuid
+  lastSavedByName String   @map("last_saved_by_name")
+  lastSavedAt     DateTime @map("last_saved_at") @db.Timestamptz(3)
+
+  case      Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  creator   StaffAccount @relation("DisasterLogCreatedBy", fields: [createdBy], references: [id])
+  lastSaver StaffAccount @relation("DisasterLogLastSavedBy", fields: [lastSavedBy], references: [id])
+
+  @@map("disaster_logs")
+}
+
+// ───────────────────────── 양식과 공통 항목 (03 1~5절) ─────────────────────────
+
+model FormGroup {
+  code      Int    @id
+  label     String
+  sortOrder Int    @map("sort_order")
+
+  forms Form[]
+
+  @@map("form_groups")
+}
+
+model Form {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  name              String
+  groupCode         Int?      @map("group_code")
+  editionLabel      String    @map("edition_label")
+  fileKey           String    @map("file_key")
+  fileFormat        String    @map("file_format")
+  fileSize          Int       @map("file_size")
+  fileSha256        Bytes     @map("file_sha256")
+  pageCount         Int       @map("page_count")
+  isSuspended       Boolean   @default(false) @map("is_suspended")
+  appliedRevisionId String?   @unique(map: "forms_applied_revision_id_key") @map("applied_revision_id") @db.Uuid
+  draftRevisionId   String?   @unique(map: "forms_draft_revision_id_key") @map("draft_revision_id") @db.Uuid
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdBy         String    @map("created_by") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy       String    @map("last_saved_by") @db.Uuid
+  lastSavedByName   String    @map("last_saved_by_name")
+  lastSavedAt       DateTime  @map("last_saved_at") @db.Timestamptz(3)
+
+  group           FormGroup?        @relation(fields: [groupCode], references: [code], onDelete: Restrict)
+  appliedRevision FormRevision?     @relation("AppliedRevision", fields: [appliedRevisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  draftRevision   FormRevision?     @relation("DraftRevision", fields: [draftRevisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator         StaffAccount      @relation("FormCreatedBy", fields: [createdBy], references: [id])
+  lastSaver       StaffAccount      @relation("FormLastSavedBy", fields: [lastSavedBy], references: [id])
+  revisions       FormRevision[]    @relation("FormRevisions")
+  jobForms        DocumentJobForm[]
+  documents       Document[]
+
+  @@map("forms")
+}
+
+model FormRevision {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  formId          String    @map("form_id") @db.Uuid
+  revisionNo      Int       @map("revision_no")
+  appliedAt       DateTime? @map("applied_at") @db.Timestamptz(3)
+  appliedBy       String?   @map("applied_by") @db.Uuid
+  checkPreviewAt  DateTime? @map("check_preview_at") @db.Timestamptz(3)
+  checkHwpAt      DateTime? @map("check_hwp_at") @db.Timestamptz(3)
+  checkPdfAt      DateTime? @map("check_pdf_at") @db.Timestamptz(3)
+  checkPrintAt    DateTime? @map("check_print_at") @db.Timestamptz(3)
+  version         Int       @default(1)
+  createdBy       String    @map("created_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String    @map("last_saved_by") @db.Uuid
+  lastSavedByName String    @map("last_saved_by_name")
+  lastSavedAt     DateTime  @map("last_saved_at") @db.Timestamptz(3)
+
+  form       Form              @relation("FormRevisions", fields: [formId], references: [id])
+  applier    StaffAccount?     @relation("FormRevisionAppliedBy", fields: [appliedBy], references: [id], onDelete: Restrict)
+  creator    StaffAccount      @relation("FormRevisionCreatedBy", fields: [createdBy], references: [id])
+  lastSaver  StaffAccount      @relation("FormRevisionLastSavedBy", fields: [lastSavedBy], references: [id])
+  appliedFor Form?             @relation("AppliedRevision")
+  draftFor   Form?             @relation("DraftRevision")
+  fields     FormField[]
+  jobForms   DocumentJobForm[]
+  documents  Document[]
+
+  @@unique([formId, revisionNo], map: "form_revisions_form_revision_no_key")
+  @@map("form_revisions")
+}
+
+model FormField {
+  revisionId     String   @map("revision_id") @db.Uuid
+  fieldRef       String   @map("field_ref")
+  fieldLabel     String   @map("field_label")
+  pageNo         Int      @map("page_no")
+  sortOrder      Int      @map("sort_order")
+  mode           String?
+  sourceKey      String?  @map("source_key")
+  commonItemId   String?  @map("common_item_id") @db.Uuid
+  fixedText      String?  @map("fixed_text")
+  defaultChecked Boolean? @map("default_checked")
+
+  revision   FormRevision @relation(fields: [revisionId], references: [id])
+  commonItem CommonItem?  @relation(fields: [commonItemId], references: [id], onDelete: Restrict)
+
+  @@id([revisionId, fieldRef], map: "form_fields_pkey")
+  @@index([commonItemId], map: "form_fields_common_item_id_idx")
+  @@map("form_fields")
+}
+
+model CommonItem {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  kind            String
+  name            String
+  sortOrder       Int       @map("sort_order")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdBy       String    @map("created_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String    @map("last_saved_by") @db.Uuid
+  lastSavedByName String    @map("last_saved_by_name")
+  lastSavedAt     DateTime  @map("last_saved_at") @db.Timestamptz(3)
+
+  creator          StaffAccount              @relation("CommonItemCreatedBy", fields: [createdBy], references: [id])
+  lastSaver        StaffAccount              @relation("CommonItemLastSavedBy", fields: [lastSavedBy], references: [id])
+  formFields       FormField[]
+  jobItems         DocumentJobItem[]
+  documentValues   DocumentCommonValue[]
+  lastCommonValues CaseLastCommonValueItem[]
+
+  @@map("common_items")
+}
+
+/// 공통 항목 목록 전체의 버전(03 5절). 행은 하나(id = 1, CHECK는 이전 파일).
+model CommonItemList {
+  id              Int      @id
+  version         Int      @default(1)
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String   @map("last_saved_by") @db.Uuid
+  lastSavedByName String   @map("last_saved_by_name")
+  lastSavedAt     DateTime @map("last_saved_at") @db.Timestamptz(3)
+
+  creator   StaffAccount @relation("CommonItemListCreatedBy", fields: [createdBy], references: [id])
+  lastSaver StaffAccount @relation("CommonItemListLastSavedBy", fields: [lastSavedBy], references: [id])
+
+  @@map("common_item_list")
+}
+
+// ───────────────────────── 작성 작업과 문서 (03 6~9절) ─────────────────────────
+
+model DocumentJob {
+  id        String   @id @db.Uuid
+  caseId    String   @map("case_id") @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  startedBy String   @map("started_by") @db.Uuid
+  startedAt DateTime @map("started_at") @db.Timestamptz(3)
+
+  case             Case                  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  session          Session               @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  starter          StaffAccount          @relation(fields: [startedBy], references: [id])
+  forms            DocumentJobForm[]
+  items            DocumentJobItem[]
+  createdDocuments Document[]
+  lastCommonValues CaseLastCommonValue[]
+
+  @@index([caseId], map: "document_jobs_case_id_idx")
+  @@index([sessionId], map: "document_jobs_session_id_idx")
+  @@map("document_jobs")
+}
+
+model DocumentJobForm {
+  jobId      String @map("job_id") @db.Uuid
+  formId     String @map("form_id") @db.Uuid
+  revisionId String @map("revision_id") @db.Uuid
+
+  job      DocumentJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  form     Form         @relation(fields: [formId], references: [id])
+  revision FormRevision @relation(fields: [revisionId], references: [id])
+
+  @@id([jobId, formId], map: "document_job_forms_pkey")
+  @@index([revisionId], map: "document_job_forms_revision_id_idx")
+  @@map("document_job_forms")
+}
+
+model DocumentJobItem {
+  jobId        String @map("job_id") @db.Uuid
+  commonItemId String @map("common_item_id") @db.Uuid
+  name         String
+  sortOrder    Int    @map("sort_order")
+
+  job        DocumentJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  commonItem CommonItem  @relation(fields: [commonItemId], references: [id])
+
+  @@id([jobId, commonItemId], map: "document_job_items_pkey")
+  @@index([commonItemId], map: "document_job_items_common_item_id_idx")
+  @@map("document_job_items")
+}
+
+model Document {
+  id              String   @id @db.Uuid
+  caseId          String   @map("case_id") @db.Uuid
+  formId          String   @map("form_id") @db.Uuid
+  formRevisionId  String   @map("form_revision_id") @db.Uuid
+  createdJobId    String?  @map("created_job_id") @db.Uuid
+  name            String
+  nameKey         String?  @default(dbgenerated("lower(btrim(name))")) @map("name_key")
+  authorValue     String?  @map("author_value")
+  writeDate       DateTime @map("write_date") @db.Date
+  fileKey         String   @map("file_key")
+  fileFormat      String   @map("file_format")
+  fileSize        Int      @map("file_size")
+  fileSha256      Bytes    @map("file_sha256")
+  version         Int      @default(1)
+  createdBy       String   @map("created_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSavedBy     String   @map("last_saved_by") @db.Uuid
+  lastSavedByName String   @map("last_saved_by_name")
+  lastSavedAt     DateTime @map("last_saved_at") @db.Timestamptz(3)
+
+  case         Case                  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  form         Form                  @relation(fields: [formId], references: [id])
+  formRevision FormRevision          @relation(fields: [formRevisionId], references: [id])
+  createdJob   DocumentJob?          @relation(fields: [createdJobId], references: [id], onDelete: SetNull)
+  creator      StaffAccount          @relation("DocumentCreatedBy", fields: [createdBy], references: [id])
+  lastSaver    StaffAccount          @relation("DocumentLastSavedBy", fields: [lastSavedBy], references: [id])
+  commonValues DocumentCommonValue[]
+
+  @@unique([caseId, nameKey], map: "documents_case_name_key")
+  @@index([caseId, createdAt, id], map: "documents_case_created_idx")
+  @@index([formRevisionId], map: "documents_form_revision_id_idx")
+  @@index([createdJobId], map: "documents_created_job_id_idx")
+  @@map("documents")
+}
+
+model DocumentCommonValue {
+  documentId   String @map("document_id") @db.Uuid
+  commonItemId String @map("common_item_id") @db.Uuid
+  itemName     String @map("item_name")
+  sortOrder    Int    @map("sort_order")
+  value        String
+
+  document   Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  commonItem CommonItem @relation(fields: [commonItemId], references: [id])
+
+  @@id([documentId, commonItemId], map: "document_common_values_pkey")
+  @@index([commonItemId], map: "document_common_values_common_item_id_idx")
+  @@map("document_common_values")
+}
+
+model CaseLastCommonValue {
+  caseId      String   @id @map("case_id") @db.Uuid
+  jobId       String?  @map("job_id") @db.Uuid
+  savedBy     String   @map("saved_by") @db.Uuid
+  savedByName String   @map("saved_by_name")
+  savedAt     DateTime @map("saved_at") @db.Timestamptz(3)
+
+  case  Case                      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  job   DocumentJob?              @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  saver StaffAccount              @relation(fields: [savedBy], references: [id])
+  items CaseLastCommonValueItem[]
+
+  @@index([jobId], map: "case_last_common_values_job_id_idx")
+  @@map("case_last_common_values")
+}
+
+model CaseLastCommonValueItem {
+  caseId       String @map("case_id") @db.Uuid
+  commonItemId String @map("common_item_id") @db.Uuid
+  value        String
+
+  lastValues CaseLastCommonValue @relation(fields: [caseId], references: [caseId], onDelete: Cascade)
+  commonItem CommonItem          @relation(fields: [commonItemId], references: [id])
+
+  @@id([caseId, commonItemId], map: "case_last_common_value_items_pkey")
+  @@index([commonItemId], map: "case_last_common_value_items_common_item_id_idx")
+  @@map("case_last_common_value_items")
+}
+
+// ───────────────────────── 공통 기록 (03 10절, API 공통 규칙 3·4·13절) ─────────────────────────
+
+model SaveRequest {
+  requestId    String    @id @map("request_id") @db.Uuid
+  accountId    String    @map("account_id") @db.Uuid
+  kind         String?
+  targetId     String?   @map("target_id") @db.Uuid
+  result       Json?
+  resultStatus Int?      @map("result_status")
+  bodySha256   String?   @map("body_sha256")
+  closedAt     DateTime? @map("closed_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  account StaffAccount @relation(fields: [accountId], references: [id])
+
+  @@index([createdAt], map: "save_requests_created_at_idx")
+  @@map("save_requests")
+}
+
+model ReleasedFile {
+  fileKey              String    @id @map("file_key")
+  releasedAt           DateTime  @map("released_at") @db.Timestamptz(3)
+  deletedFromStorageAt DateTime? @map("deleted_from_storage_at") @db.Timestamptz(3)
+
+  @@map("released_files")
+}
+
+model DeletedId {
+  id        String   @id @db.Uuid
+  deletedAt DateTime @map("deleted_at") @db.Timestamptz(3)
+
+  @@map("deleted_ids")
+}

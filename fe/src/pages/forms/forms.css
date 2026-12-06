@@ -1,0 +1,46 @@
+.forms-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.forms-columns {
+  grid-template-columns:
+    minmax(0, 1.6fr) minmax(calc(var(--space-xl) * 2), 0.72fr) calc(var(--space-xl) * 4)
+    var(--space-xl) minmax(0, 1.3fr) minmax(0, 1.15fr);
+}
+
+.forms-columns > [role='cell'],
+.forms-file-picker > .field-help {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.forms-columns .status {
+  white-space: normal;
+}
+
+.forms-columns .btn-ghost {
+  padding: var(--space-xxs) var(--space-xs);
+}
+
+.forms-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.forms-file-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.forms-screen .field-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.forms-screen .staff-header p {
+  margin-bottom: var(--space-md);
+}

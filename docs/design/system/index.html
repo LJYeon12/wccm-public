@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 시스템 견본</title>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<style>
+  /* 견본 페이지 전용 배치. 제품 화면에는 쓰지 않습니다 */
+  body { margin: 0; background: var(--color-canvas); }
+  .g-wrap { max-width: var(--size-content-max); margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xxl); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-xl); }
+  .g-toc { position: sticky; top: var(--space-md); align-self: start; display: flex; flex-direction: column; gap: var(--space-xxs); }
+  .g-toc a { color: var(--color-ink-muted); text-decoration: none; padding: var(--space-xxs) var(--space-xs); border-left: var(--size-focus) solid transparent; }
+  .g-toc a:hover { color: var(--color-ink); background: var(--color-surface-1); }
+  .g-toc a:focus-visible { outline: var(--size-focus) solid var(--color-primary); outline-offset: -2px; }
+  .g-main { display: flex; flex-direction: column; gap: var(--space-xxl); min-width: 0; }
+  .g-sec { display: flex; flex-direction: column; gap: var(--space-md); scroll-margin-top: var(--space-md); }
+  .g-sec > header { display: flex; flex-direction: column; gap: var(--space-xxs); padding-bottom: var(--space-xs); border-bottom: var(--size-border) solid var(--color-hairline-strong); }
+  .g-sec h2 { font-size: var(--type-card-title-size); line-height: var(--type-card-title-line); font-weight: var(--font-weight-regular); margin: 0; }
+  .g-sec > h3, .g-col > h3 { font-size: var(--type-body-sm-size); font-weight: var(--font-weight-semibold); margin: var(--space-xs) 0 0; }
+  .g-desc { color: var(--color-ink-muted); margin: 0; max-width: 72ch; }
+  .g-matrix { display: grid; grid-template-columns: 120px repeat(var(--cols, 6), minmax(0, 1fr)); border: var(--size-border) solid var(--color-hairline); }
+  .g-matrix > * { padding: var(--space-sm); border-bottom: var(--size-border) solid var(--color-hairline); border-right: var(--size-border) solid var(--color-hairline); display: flex; align-items: center; min-width: 0; }
+  .g-matrix > .g-h { background: var(--color-surface-1); color: var(--color-ink-muted); font-size: var(--type-caption-size); }
+  .g-matrix > .g-rh { color: var(--color-ink-muted); font-size: var(--type-caption-size); }
+  .g-matrix .field { width: 100%; }
+  .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-md); }
+  .g-sw { border: var(--size-border) solid var(--color-hairline); display: flex; flex-direction: column; }
+  .g-sw i { display: block; height: 48px; border-bottom: var(--size-border) solid var(--color-hairline); }
+  .g-sw div { padding: var(--space-xs) var(--space-sm); display: flex; flex-direction: column; gap: 2px; }
+  .g-tag { display: inline-block; font-size: var(--type-caption-size); padding: 0 var(--space-xxs); border: var(--size-border) solid var(--color-ink-subtle); border-radius: var(--radius-xs); color: var(--color-ink-muted); }
+  .g-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: flex-start; }
+  .g-col { display: flex; flex-direction: column; gap: var(--space-md); }
+  .g-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+  .g-stage { position: relative; background: var(--color-surface-1); border: var(--size-border) solid var(--color-hairline); padding: var(--space-md); }
+  .g-stage .dialog-backdrop { position: relative; inset: auto; min-height: 320px; z-index: auto; }
+  .g-stage .toast-layer { position: static; transform: none; }
+  .g-cap { color: var(--color-ink-muted); font-size: var(--type-caption-size); }
+  .g-scale { display: flex; flex-direction: column; border: var(--size-border) solid var(--color-hairline); }
+  .g-scale > div { display: grid; grid-template-columns: 180px 160px minmax(0, 1fr); gap: var(--space-md); align-items: baseline; padding: var(--space-sm) var(--space-md); border-bottom: var(--size-border) solid var(--color-hairline); }
+  .g-scale > div:last-child { border-bottom: 0; }
+  .g-bar { height: 12px; background: var(--color-primary); }
+  .g-frame { border: var(--size-border) solid var(--color-hairline); }
+  @media (max-width: 1100px) { .g-wrap { grid-template-columns: minmax(0, 1fr); } .g-toc { display: none; } }
+</style>
+</head>
+<body class="ds">
+<div class="g-wrap">
+
+<nav class="g-toc" aria-label="견본 목차">
+  <strong class="t-body-sm t-strong" style="padding: var(--space-xxs) var(--space-xs)">디자인 시스템 견본</strong>
+  <a href="#tokens-color">색</a>
+  <a href="#tokens-type">글자</a>
+  <a href="#tokens-space">간격과 모양</a>
+  <a href="#buttons">버튼</a>
+  <a href="#inputs">입력 칸</a>
+  <a href="#checks">체크 상자와 단일 선택</a>
+  <a href="#nav">상단 메뉴와 하위 메뉴</a>
+  <a href="#tabs">탭</a>
+  <a href="#steps">단계 표시</a>
+  <a href="#sections">영역</a>
+  <a href="#tables">표</a>
+  <a href="#status">상태 표시</a>
+  <a href="#notices">안내</a>
+  <a href="#dialogs">확인 창</a>
+  <a href="#compare">비교 보기</a>
+  <a href="#pick">선택 목록</a>
+  <a href="#docpage">문서 미리보기</a>
+  <a href="#example">조합 예시</a>
+</nav>
+
+<main class="g-main">
+
+<header class="g-col" style="gap: var(--space-xs)">
+  <h1 class="t-page-title" style="font-size: var(--type-headline-size); line-height: var(--type-headline-line)">디자인 시스템 견본</h1>
+  <p class="g-desc">산재환자 노무 관리 프로그램의 토큰과 기본 컴포넌트입니다. 값은 루트 DESIGN.md(IBM, Carbon 분석)에서 가져왔습니다. <span class="g-tag">추가 제안</span> 표시는 DESIGN.md에 없는 값이며 2026-10-18 사용자 확인을 받았습니다. 마우스 올림, 누름, 포커스 칸은 상태를 고정해 보여 주는 견본입니다.</p>
+  <p class="g-cap">Claude 작성 (2026-10-18). 2026-10-18 사용자 검토 완료. 고객 승인이나 구현 허가가 아닙니다.</p>
+</header>
+
+<!-- ================= 색 ================= -->
+<section class="g-sec" id="tokens-color">
+  <header><h2>색</h2><p class="g-desc">흰 바탕, 연회색 면, 먹색 글자가 화면 대부분을 차지합니다. 파란색은 행동과 선택에만, 상태 색은 상태에만 씁니다. 대비는 흰 바탕 기준입니다.</p></header>
+  <h3>바탕과 글자</h3>
+  <div class="g-swatches">
+    <div class="g-sw"><i style="background:var(--color-canvas)"></i><div><b>canvas</b><span class="t-caption t-muted">#ffffff · 화면 바탕</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-surface-1)"></i><div><b>surface-1</b><span class="t-caption t-muted">#f4f4f4 · 입력 칸, 마우스 올림, 띠</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-surface-2)"></i><div><b>surface-2</b><span class="t-caption t-muted">#e0e0e0 · 표 머리, 선택한 행, 비활성 버튼</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-hairline)"></i><div><b>hairline</b><span class="t-caption t-muted">#e0e0e0 · 영역과 표의 1px 선</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-ink)"></i><div><b>ink</b><span class="t-caption t-muted">#161616 · 본문 글자 · 대비 18.1</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-ink-muted)"></i><div><b>ink-muted</b><span class="t-caption t-muted">#525252 · 보조 글자, 도움말, 항목 이름 · 대비 7.8</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-ink-subtle)"></i><div><b>ink-subtle</b><span class="t-caption t-muted">#8c8c8c · 비활성 글자, 칸 테두리만 · 대비 3.4(본문 불가)</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-inverse-canvas)"></i><div><b>inverse-canvas</b><span class="t-caption t-muted">#161616 · 짧은 알림 바탕</span></div></div>
+  </div>
+  <h3>강조색</h3>
+  <div class="g-swatches">
+    <div class="g-sw"><i style="background:var(--color-primary)"></i><div><b>primary</b><span class="t-caption t-muted">#0f62fe · 주요 버튼, 링크, 선택 메뉴, 포커스 · 대비 5.0</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-blue-hover)"></i><div><b>blue-hover</b><span class="t-caption t-muted">#0050e6 · 주요 버튼 마우스 올림</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-blue-80)"></i><div><b>blue-80</b><span class="t-caption t-muted">#002d9c · 주요 버튼 누름</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-blue-60)"></i><div><b>blue-60</b><span class="t-caption t-muted">#0043ce · 링크 마우스 올림</span></div></div>
+  </div>
+  <h3>상태 색</h3>
+  <div class="g-swatches">
+    <div class="g-sw"><i style="background:var(--color-error)"></i><div><b>error</b><span class="t-caption t-muted">#da1e28 · 오류, 위험 · 글자로 써도 됨(5.0)</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-warning)"></i><div><b>warning</b><span class="t-caption t-muted">#f1c21b · 경고 · 점과 선에만, 글자 불가(1.7)</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-success)"></i><div><b>success</b><span class="t-caption t-muted">#24a148 · 성공 · 점과 선에만, 글자 불가(3.4)</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-info)"></i><div><b>info</b><span class="t-caption t-muted">#0f62fe · 알림 · primary와 같은 값</span></div></div>
+  </div>
+  <h3>떠 있는 요소 <span class="g-tag">추가 제안</span></h3>
+  <div class="g-swatches">
+    <div class="g-sw"><i style="background:var(--color-error-hover)"></i><div><b>error-hover</b><span class="t-caption t-muted">#b81921 · 위험 버튼 마우스 올림</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-overlay)"></i><div><b>overlay</b><span class="t-caption t-muted">rgba(22,22,22,.5) · 확인 창 뒤 가림</span></div></div>
+    <div class="g-sw"><i style="background:var(--color-canvas); box-shadow:var(--shadow-float); margin:var(--space-sm); height:24px; border:0"></i><div><b>shadow-float</b><span class="t-caption t-muted">0 2px 6px rgba(0,0,0,.3) · 확인 창, 짧은 알림</span></div></div>
+  </div>
+</section>
+
+<!-- ================= 글자 ================= -->
+<section class="g-sec" id="tokens-type">
+  <header><h2>글자</h2><p class="g-desc">영문은 IBM Plex Sans, 한글은 IBM Plex Sans KR입니다. 굵기는 400과 600만 씁니다. 홍보용 큰 제목(display)은 쓰지 않습니다. 숫자는 고정폭 숫자로 줄을 맞춥니다.</p></header>
+  <div class="g-scale">
+    <div><span class="t-caption t-muted">subhead 20 / 1.40</span><span class="t-caption t-muted">화면 제목</span><span class="t-page-title">사건 상세 — 홍길동</span></div>
+    <div><span class="t-caption t-muted">body-lg 18 / 1.50</span><span class="t-caption t-muted">영역 제목</span><span class="t-section-title">진행정보</span></div>
+    <div><span class="t-caption t-muted">body 16 / 1.50</span><span class="t-caption t-muted">입력한 값, 문서 본문</span><span class="t-body">요양급여 신청서 작성을 위해 재해 경위를 입력합니다.</span></div>
+    <div><span class="t-caption t-muted">body-sm 14 / 1.29</span><span class="t-caption t-muted">기본 글자, 표, 버튼, 항목 이름</span><span class="t-body-sm">재해일 2026-10-18 · 담당 김민수 · Plex Sans 0123456789</span></div>
+    <div><span class="t-caption t-muted">body-sm 14 · 600</span><span class="t-caption t-muted">표 머리, 강조, 선택한 탭</span><span class="t-body-sm t-strong">진행 중인 사건 12건</span></div>
+    <div><span class="t-caption t-muted">caption 12 / 1.33</span><span class="t-caption t-muted">도움말, 오류 안내, 저장 정보</span><span class="t-caption">마지막 저장 김민수 · 2026-10-18 14:02</span></div>
+  </div>
+  <h3>고정폭 숫자</h3>
+  <div class="g-row">
+    <div class="table-wrap" style="width: 320px"><table class="table table-compact"><thead><tr><th>날짜</th><th class="is-num">금액(원)</th></tr></thead><tbody>
+      <tr><td>2026-01-11</td><td class="is-num">1,111,111</td></tr>
+      <tr><td>2026-10-08</td><td class="is-num">98,800,000</td></tr>
+      <tr><td>2026-12-31</td><td class="is-num">47,020</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= 간격 ================= -->
+<section class="g-sec" id="tokens-space">
+  <header><h2>간격과 모양</h2><p class="g-desc">간격은 4px 단위 값만 씁니다. 모서리는 모두 0px이며, 둥근 모양은 상태 점과 단일 선택 단추에만 씁니다. 영역은 선으로 나누고 그림자는 떠 있는 요소에만 씁니다.</p></header>
+  <div class="g-scale">
+    <div><span class="t-caption t-muted">space-xxs 4</span><span class="t-caption t-muted">이름과 칸 사이</span><span class="g-bar" style="width:4px"></span></div>
+    <div><span class="t-caption t-muted">space-xs 8</span><span class="t-caption t-muted">버튼 사이, 작은 묶음</span><span class="g-bar" style="width:8px"></span></div>
+    <div><span class="t-caption t-muted">space-sm 12</span><span class="t-caption t-muted">버튼 위아래, 표 칸 위아래</span><span class="g-bar" style="width:12px"></span></div>
+    <div><span class="t-caption t-muted">space-md 16</span><span class="t-caption t-muted">영역 안쪽, 칸 사이, 버튼 좌우</span><span class="g-bar" style="width:16px"></span></div>
+    <div><span class="t-caption t-muted">space-lg 24</span><span class="t-caption t-muted">확인 창 안쪽, 입력 칸 열 사이</span><span class="g-bar" style="width:24px"></span></div>
+    <div><span class="t-caption t-muted">space-xl 32</span><span class="t-caption t-muted">빈 상태 위아래</span><span class="g-bar" style="width:32px"></span></div>
+    <div><span class="t-caption t-muted">space-xxl 48</span><span class="t-caption t-muted">큰 묶음 사이</span><span class="g-bar" style="width:48px"></span></div>
+  </div>
+</section>
+
+<!-- ================= 버튼 ================= -->
+<section class="g-sec" id="buttons">
+  <header><h2>버튼</h2><p class="g-desc">파랗게 채운 주요 버튼은 한 영역에 하나만 둡니다. 나머지는 흰 보조 버튼이나 글자 버튼입니다. 빨간 위험 버튼은 삭제처럼 되돌릴 수 없는 행동의 확인 창 안에서만 씁니다. 버튼 이름은 동사로 씁니다. 표 줄마다 반복되는 행동은 회색 조용한 글자 버튼으로 둡니다.</p></header>
+  <div class="g-matrix" style="--cols: 6">
+    <span class="g-h"></span><span class="g-h">기본</span><span class="g-h">마우스 올림</span><span class="g-h">누름</span><span class="g-h">키보드 포커스</span><span class="g-h">비활성</span><span class="g-h">처리 중</span>
+    <span class="g-rh">주요</span>
+    <span><button class="btn btn-primary">저장</button></span>
+    <span><button class="btn btn-primary" data-state="hover">저장</button></span>
+    <span><button class="btn btn-primary" data-state="active">저장</button></span>
+    <span><button class="btn btn-primary" data-state="focus">저장</button></span>
+    <span><button class="btn btn-primary" disabled>저장</button></span>
+    <span><button class="btn btn-primary" aria-busy="true">저장 중…</button></span>
+    <span class="g-rh">보조</span>
+    <span><button class="btn btn-secondary">취소</button></span>
+    <span><button class="btn btn-secondary" data-state="hover">취소</button></span>
+    <span><button class="btn btn-secondary" data-state="active">취소</button></span>
+    <span><button class="btn btn-secondary" data-state="focus">취소</button></span>
+    <span><button class="btn btn-secondary" disabled>취소</button></span>
+    <span><button class="btn btn-secondary" aria-busy="true">불러오는 중…</button></span>
+    <span class="g-rh">글자</span>
+    <span><button class="btn btn-ghost">조건 초기화</button></span>
+    <span><button class="btn btn-ghost" data-state="hover">조건 초기화</button></span>
+    <span><button class="btn btn-ghost" data-state="active">조건 초기화</button></span>
+    <span><button class="btn btn-ghost" data-state="focus">조건 초기화</button></span>
+    <span><button class="btn btn-ghost" disabled>조건 초기화</button></span>
+    <span class="g-cap">해당 없음</span>
+    <span class="g-rh">조용한 글자</span>
+    <span><button class="btn btn-ghost btn-quiet btn-sm">열기</button></span>
+    <span><button class="btn btn-ghost btn-quiet btn-sm" data-state="hover">열기</button></span>
+    <span><button class="btn btn-ghost btn-quiet btn-sm" data-state="active">열기</button></span>
+    <span><button class="btn btn-ghost btn-quiet btn-sm" data-state="focus">열기</button></span>
+    <span><button class="btn btn-ghost btn-quiet btn-sm" disabled>열기</button></span>
+    <span class="g-cap">해당 없음</span>
+    <span class="g-rh">위험</span>
+    <span><button class="btn btn-danger">삭제</button></span>
+    <span><button class="btn btn-danger" data-state="hover">삭제</button></span>
+    <span><button class="btn btn-danger" data-state="active">삭제</button></span>
+    <span><button class="btn btn-danger" data-state="focus">삭제</button></span>
+    <span><button class="btn btn-danger" disabled>삭제</button></span>
+    <span><button class="btn btn-danger" aria-busy="true">삭제 중…</button></span>
+    <span class="g-rh">작은 버튼</span>
+    <span><button class="btn btn-secondary btn-sm">다시 불러오기</button></span>
+    <span><button class="btn btn-secondary btn-sm" data-state="hover">다시 불러오기</button></span>
+    <span><button class="btn btn-secondary btn-sm" data-state="active">다시 불러오기</button></span>
+    <span><button class="btn btn-secondary btn-sm" data-state="focus">다시 불러오기</button></span>
+    <span><button class="btn btn-secondary btn-sm" disabled>다시 불러오기</button></span>
+    <span><button class="btn btn-secondary btn-sm" aria-busy="true">확인 중…</button></span>
+  </div>
+  <h3>권한이 없어 막힌 행동: 비활성과 이유</h3>
+  <p class="g-desc">사건의 특별 행동(완료, 재개, 담당 변경, 사건 삭제)은 숨기지 않고 비활성으로 두며, 바로 옆에 이유를 씁니다.</p>
+  <div class="btn-row">
+    <button class="btn btn-secondary" disabled aria-describedby="r1">사건 완료</button>
+    <button class="btn btn-secondary" disabled aria-describedby="r1">담당 변경</button>
+    <span class="reason" id="r1">현재 담당자와 관리자만 할 수 있습니다.</span>
+  </div>
+</section>
+
+<!-- ================= 입력 칸 ================= -->
+<section class="g-sec" id="inputs">
+  <header><h2>입력 칸</h2><p class="g-desc">연회색 면에 아래쪽 선이 있는 칸입니다. 포커스는 파란 2px 테두리, 오류는 빨간 2px 테두리와 칸 아래 안내입니다. 필수 칸은 이름 옆에 "필수"를 씁니다. 오류가 나도 입력한 값은 그대로 둡니다.</p></header>
+  <div class="g-matrix" style="--cols: 6">
+    <span class="g-h"></span><span class="g-h">기본</span><span class="g-h">마우스 올림</span><span class="g-h">포커스</span><span class="g-h">오류</span><span class="g-h">비활성</span><span class="g-h">읽기 전용</span>
+    <span class="g-rh">한 줄 입력</span>
+    <span><label class="field"><span class="field-label">환자 이름<span class="field-req">필수</span></span><input class="input" value="홍길동"></label></span>
+    <span><label class="field"><span class="field-label">환자 이름<span class="field-req">필수</span></span><input class="input" value="홍길동" data-state="hover"></label></span>
+    <span><label class="field"><span class="field-label">환자 이름<span class="field-req">필수</span></span><input class="input" value="홍길동" data-state="focus"></label></span>
+    <span><label class="field"><span class="field-label">환자 이름<span class="field-req">필수</span></span><input class="input" value="" aria-invalid="true" aria-describedby="e1"><span class="field-error" id="e1">환자 이름을 입력하세요.</span></label></span>
+    <span><label class="field"><span class="field-label">환자 이름</span><input class="input" value="홍길동" disabled></label></span>
+    <span><label class="field"><span class="field-label">환자 이름</span><input class="input" value="홍길동" readonly></label></span>
+    <span class="g-rh">펼침 선택</span>
+    <span><label class="field"><span class="field-label">담당 직원</span><select class="select"><option>김민수</option></select></label></span>
+    <span><label class="field"><span class="field-label">담당 직원</span><select class="select" data-state="hover"><option>김민수</option></select></label></span>
+    <span><label class="field"><span class="field-label">담당 직원</span><select class="select" data-state="focus"><option>김민수</option></select></label></span>
+    <span><label class="field"><span class="field-label">담당 직원<span class="field-req">필수</span></span><select class="select" aria-invalid="true"><option>선택하세요</option></select><span class="field-error">담당 직원을 고르세요.</span></label></span>
+    <span><label class="field"><span class="field-label">담당 직원</span><select class="select" disabled><option>김민수</option></select></label></span>
+    <span class="g-cap">펼침 선택은 읽기 전용 대신 값 글자로 보여 줍니다.</span>
+    <span class="g-rh">여러 줄 입력</span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3">작업 중 사다리에서 떨어짐</textarea></label></span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3" data-state="hover">작업 중 사다리에서 떨어짐</textarea></label></span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3" data-state="focus">작업 중 사다리에서 떨어짐</textarea></label></span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3" aria-invalid="true">작업 중 사다리에서 떨어짐…</textarea><span class="field-foot"><span class="field-error">500자를 넘었습니다. 12자를 줄이세요.</span><span class="field-count is-over">512/500자</span></span></label></span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3" disabled>작업 중 사다리에서 떨어짐</textarea></label></span>
+    <span><label class="field"><span class="field-label">재해 경위</span><textarea class="textarea" rows="3" readonly>작업 중 사다리에서 떨어짐</textarea></label></span>
+  </div>
+  <h3>도움말, 글자 수, 날짜, 비밀번호</h3>
+  <div class="form-grid" style="max-width: 1040px">
+    <label class="field"><span class="field-label">주민번호<span class="field-req">필수</span></span><input class="input t-num" value="800101-1234567"><span class="field-help">- 없이 13자리를 입력해도 됩니다.</span></label>
+    <label class="field"><span class="field-label">사업장 이름</span><input class="input" value="한빛건설"><span class="field-foot"><span class="field-help">공통 입력 항목에 들어갑니다.</span><span class="field-count">4/50자</span></span></label>
+    <label class="field"><span class="field-label">재해일<span class="field-req">필수</span></span><input class="input t-num" value="2026-10-18" placeholder="YYYY-MM-DD"><span class="field-help">YYYY-MM-DD 형식입니다. 달력 고르기는 6/4에서 정합니다.</span></label>
+    <label class="field"><span class="field-label">새 비밀번호</span><input class="input" type="password" value="12345678" aria-invalid="true"><span class="field-error">숫자 8자리 이상으로 입력하세요.</span></label>
+  </div>
+</section>
+
+<!-- ================= 체크 ================= -->
+<section class="g-sec" id="checks">
+  <header><h2>체크 상자와 단일 선택</h2><p class="g-desc">고른 상태는 먹색으로 채웁니다. 파란색은 포커스에만 씁니다.</p></header>
+  <div class="g-matrix" style="--cols: 6">
+    <span class="g-h"></span><span class="g-h">기본</span><span class="g-h">마우스 올림</span><span class="g-h">선택</span><span class="g-h">포커스</span><span class="g-h">오류</span><span class="g-h">비활성</span>
+    <span class="g-rh">체크 상자</span>
+    <span><label class="check"><input type="checkbox">요양급여 신청서</label></span>
+    <span><label class="check" data-state="hover"><input type="checkbox">요양급여 신청서</label></span>
+    <span><label class="check"><input type="checkbox" checked>요양급여 신청서</label></span>
+    <span><label class="check"><input type="checkbox" data-state="focus">요양급여 신청서</label></span>
+    <span><span class="field"><label class="check"><input type="checkbox" aria-invalid="true">개인정보 동의</label><span class="field-error">동의해야 진행할 수 있습니다.</span></span></span>
+    <span><label class="check is-disabled"><input type="checkbox" checked disabled>요양급여 신청서</label></span>
+    <span class="g-rh">단일 선택</span>
+    <span><label class="check"><input type="radio" name="r0">직원</label></span>
+    <span><label class="check" data-state="hover"><input type="radio" name="r1">직원</label></span>
+    <span><label class="check"><input type="radio" name="r2" checked>직원</label></span>
+    <span><label class="check"><input type="radio" name="r3" data-state="focus">직원</label></span>
+    <span><label class="check"><input type="radio" name="r4" aria-invalid="true">직원</label></span>
+    <span><label class="check is-disabled"><input type="radio" name="r5" disabled>관리자</label></span>
+  </div>
+</section>
+
+<!-- ================= 메뉴 ================= -->
+<section class="g-sec" id="nav">
+  <header><h2>상단 메뉴와 하위 메뉴</h2><p class="g-desc">상단 메뉴는 어두운 띠입니다. 왼쪽에 임시 로고를 둡니다. 지금 화면의 메뉴는 흰 글자, 한 단계 밝은 바탕, 파란 밑줄로 표시합니다. 관리자 메뉴는 관리자에게만 보입니다. 하위 메뉴는 관리자 화면 안에서 씁니다.</p></header>
+  <div class="g-frame">
+    <nav class="top-nav" aria-label="주 메뉴">
+      <span class="top-nav-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+      <ul class="top-nav-menu">
+        <li><a class="top-nav-link" href="#nav">마이페이지</a></li>
+        <li><a class="top-nav-link" href="#nav" aria-current="page">환자 찾기</a></li>
+        <li><a class="top-nav-link" href="#nav" data-state="hover">사건 검색</a></li>
+        <li><a class="top-nav-link" href="#nav" data-state="focus">관리자</a></li>
+      </ul>
+      <span class="top-nav-spacer"></span>
+      <span class="top-nav-user"><span>김민수 · 직원</span><button class="btn btn-ghost btn-sm">로그아웃</button></span>
+    </nav>
+    <ul class="sub-nav" aria-label="관리자 메뉴">
+      <li><a class="sub-nav-link" href="#nav" aria-current="page">직원 계정</a></li>
+      <li><a class="sub-nav-link" href="#nav" data-state="hover">양식 묶음</a></li>
+      <li><a class="sub-nav-link" href="#nav">공통 입력 항목</a></li>
+      <li><a class="sub-nav-link" href="#nav">양식 칸 연결</a></li>
+    </ul>
+  </div>
+  <p class="g-cap">위 견본: "환자 찾기"는 선택, "사건 검색"은 마우스 올림, "관리자"는 키보드 포커스 상태입니다.</p>
+</section>
+
+<!-- ================= 탭 ================= -->
+<section class="g-sec" id="tabs">
+  <header><h2>탭</h2><p class="g-desc">사건 상세의 네 영역처럼 한 화면 안의 영역을 나눕니다. 저장하지 않은 수정이 있는 탭에는 "저장 안 함"을 붙입니다.</p></header>
+  <div class="tabs" role="tablist" aria-label="사건 영역">
+    <button class="tab" role="tab" aria-selected="true">기본정보</button>
+    <button class="tab" role="tab" aria-selected="false">진행정보 <span class="tab-dirty">저장 안 함</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-state="hover">재해일지</button>
+    <button class="tab" role="tab" aria-selected="false" data-state="focus">작성 문서</button>
+    <button class="tab" role="tab" aria-selected="false" disabled>비활성 탭</button>
+  </div>
+  <p class="g-cap">순서대로 선택, 수정 있음, 마우스 올림, 키보드 포커스, 비활성 상태입니다.</p>
+</section>
+
+<!-- ================= 단계 ================= -->
+<section class="g-sec" id="steps">
+  <header><h2>단계 표시</h2><p class="g-desc">관리자 이메일 인증, 양식 칸 연결처럼 순서가 있는 절차에 씁니다.</p></header>
+  <ol class="steps">
+    <li class="step is-done">이메일 입력</li>
+    <li class="step" aria-current="step">인증번호 확인</li>
+    <li class="step">완료</li>
+  </ol>
+</section>
+
+<!-- ================= 영역 ================= -->
+<section class="g-sec" id="sections">
+  <header><h2>영역</h2><p class="g-desc">한 화면 안에서 따로 저장하는 묶음입니다. 1px 선으로 나누고, 저장 버튼은 영역 안 아래쪽에 둡니다. 안내는 영역 위에 고정으로 두어 다른 영역을 가리지 않습니다.</p></header>
+  <div class="g-grid2">
+    <section class="section" aria-labelledby="s1">
+      <div class="section-head"><h3 class="t-section-title" id="s1">기본정보</h3><span class="tab-dirty">저장 안 함</span></div>
+      <div class="section-body">
+        <div class="form-grid">
+          <label class="field"><span class="field-label">사건 이름</span><input class="input" value="요양급여 청구"></label>
+          <label class="field"><span class="field-label">담당 직원</span><select class="select"><option>김민수</option></select></label>
+        </div>
+      </div>
+      <div class="section-foot"><span class="meta-line">마지막 저장 김민수 · 2026-10-18 14:02</span><div class="btn-row"><button class="btn btn-primary">기본정보 저장</button></div></div>
+    </section>
+    <section class="section" aria-labelledby="s2">
+      <div class="section-head"><h3 class="t-section-title" id="s2">진행정보</h3></div>
+      <div class="section-body">
+        <div class="notice notice-neutral" role="status"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span>완료된 사건은 진행정보를 수정할 수 없습니다. 수정하려면 사건을 재개하세요.</span></div></div>
+        <dl class="kv"><dt>진행 단계</dt><dd>요양 승인</dd><dt>승인일</dt><dd class="t-num">2026-09-30</dd></dl>
+      </div>
+      <div class="section-foot"><div class="btn-row"><button class="btn btn-primary" disabled>진행정보 저장</button></div></div>
+    </section>
+    <section class="section" aria-labelledby="s3">
+      <div class="section-head"><h3 class="t-section-title" id="s3">재해일지</h3></div>
+      <div class="section-body">
+        <div class="notice notice-error" role="alert"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span class="notice-title">저장하지 못했습니다. 입력 내용은 유지되어 있습니다.</span><span class="t-caption t-muted">연결이 잠시 끊겼습니다. 문의 번호 E-2041</span></div><div class="btn-row"><button class="btn btn-secondary btn-sm">다시 저장</button></div></div>
+        <label class="field"><span class="field-label">2026-10-18 기록</span><textarea class="textarea" rows="2">병원 방문, 진단서 발급 요청</textarea></label>
+      </div>
+      <div class="section-foot"><div class="btn-row"><button class="btn btn-primary">재해일지 저장</button></div></div>
+    </section>
+    <section class="section" aria-labelledby="s4">
+      <div class="section-head"><h3 class="t-section-title" id="s4">작성 문서</h3></div>
+      <div class="section-body">
+        <div class="notice notice-info" role="status"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span>저장 결과를 확인 중입니다.</span></div><div class="btn-row"><button class="btn btn-secondary btn-sm">다시 확인</button></div></div>
+        <p class="t-muted" style="margin:0">결과가 확인될 때까지 같은 저장을 다시 보내지 않습니다.</p>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ================= 표 ================= -->
+<section class="g-sec" id="tables">
+  <header><h2>표</h2><p class="g-desc">목록과 검색 결과에 씁니다. 머리는 회색, 줄은 1px 선, 마우스를 올린 줄은 연회색, 고른 줄은 회색입니다. 숫자 열은 오른쪽 정렬합니다. 주민번호는 가립니다. 표 안 링크는 먹색 굵은 글자이고, 마우스를 올리면 파란 밑줄이 됩니다.</p></header>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>이름</th><th>주민번호</th><th>연락처</th><th>등록일</th><th class="is-num">사건 수</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><a class="link link-table" href="#tables"><mark class="hit">홍길</mark>동</a></td><td class="t-num">800101-1******</td><td class="t-num">010-1234-5678</td><td class="t-num">2026-03-02</td><td class="is-num">2</td><td><span class="status status-progress">진행 중</span></td></tr>
+        <tr data-state="hover"><td><a class="link link-table" href="#tables"><mark class="hit">홍길</mark>동</a></td><td class="t-num">750505-1******</td><td class="t-num">010-9876-5432</td><td class="t-num">2025-11-20</td><td class="is-num">1</td><td><span class="status status-done">완료</span></td></tr>
+        <tr aria-selected="true"><td><a class="link link-table" href="#tables"><mark class="hit">홍길</mark>순</a></td><td class="t-num">920312-2******</td><td class="t-muted">없음</td><td class="t-num">2026-10-01</td><td class="is-num">0</td><td><span class="status status-neutral">사건 없음</span></td></tr>
+      </tbody>
+    </table>
+    <div class="pager"><span class="pager-info t-num">1–20 / 전체 57건</span><div class="btn-row"><button class="btn btn-secondary btn-sm" disabled>이전</button><button class="btn btn-secondary btn-sm">다음</button></div></div>
+  </div>
+  <p class="g-cap">둘째 줄은 마우스 올림, 셋째 줄은 고른 줄입니다. 검색어와 맞는 부분은 굵게 회색 바탕으로 표시합니다.</p>
+  <div class="g-grid2">
+    <div class="g-col" style="gap: var(--space-xs)"><h3>빈 결과</h3>
+      <div class="table-wrap"><table class="table"><thead><tr><th>사건</th><th>담당</th><th>등록일</th></tr></thead></table>
+        <div class="table-state"><span>조건에 맞는 사건이 없습니다.</span><button class="btn btn-secondary btn-sm">조건 초기화</button></div></div></div>
+    <div class="g-col" style="gap: var(--space-xs)"><h3>불러오는 중</h3>
+      <div class="table-wrap" aria-busy="true"><table class="table"><thead><tr><th>사건</th><th>담당</th><th>등록일</th></tr></thead></table>
+        <div class="table-state"><span class="progress-text" role="status">목록을 불러오는 중입니다.</span></div></div></div>
+    <div class="g-col" style="gap: var(--space-xs)"><h3>불러오기 실패</h3>
+      <div class="table-wrap"><table class="table"><thead><tr><th>사건</th><th>담당</th><th>등록일</th></tr></thead></table>
+        <div class="table-state" role="alert"><span style="color: var(--color-ink)">내용을 불러오지 못했습니다.</span><button class="btn btn-secondary btn-sm">다시 불러오기</button></div></div></div>
+    <div class="g-col" style="gap: var(--space-xs)"><h3>검색 중(이전 결과 유지)</h3>
+      <div class="table-wrap"><div class="pager" style="border-top:0; border-bottom: var(--size-border) solid var(--color-hairline)"><span class="progress-text" role="status">검색 중입니다. 아래는 이전 결과입니다.</span></div>
+        <table class="table table-compact is-stale"><thead><tr><th>사건</th><th>담당</th><th>등록일</th></tr></thead>
+        <tbody><tr><td>요양급여 청구</td><td>김민수</td><td class="t-num">2026-10-01</td></tr><tr><td>휴업급여 청구</td><td>이서연</td><td class="t-num">2026-09-14</td></tr></tbody></table></div></div>
+  </div>
+</section>
+
+<!-- ================= 상태 표시 ================= -->
+<section class="g-sec" id="status">
+  <header><h2>상태 표시</h2><p class="g-desc">사건 상태, 문서 처리 결과처럼 짧은 상태입니다. 색만으로 구분하지 않고 항상 글자를 함께 둡니다.</p></header>
+  <div class="g-row">
+    <span class="status status-progress">진행 중</span>
+    <span class="status status-done">완료</span>
+    <span class="status status-warning">확인 필요</span>
+    <span class="status status-error">실패</span>
+    <span class="status status-neutral">사용 중지</span>
+  </div>
+</section>
+
+<!-- ================= 안내 ================= -->
+<section class="g-sec" id="notices">
+  <header><h2>안내</h2><p class="g-desc">상황마다 쓰는 안내가 정해져 있습니다(ux-rules). 영역 위 고정 안내는 사용자가 해결할 때까지 남고, 짧은 알림은 저장 성공에만 씁니다.</p></header>
+  <h3>영역 위 고정 안내</h3>
+  <div class="g-col" style="gap: var(--space-xs)">
+    <div class="notice notice-error" role="alert"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span class="notice-title">저장하지 못했습니다. 입력 내용은 유지되어 있습니다.</span><span class="t-caption t-muted">권한이 바뀌어 저장할 수 없습니다. 문의 번호 E-1032</span></div><div class="btn-row"><button class="btn btn-secondary btn-sm">다시 저장</button></div></div>
+    <div class="notice notice-warning" role="alert"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span class="notice-title">다른 직원이 먼저 저장했습니다.</span><span>최신 내용과 비교해 필요한 부분을 옮기세요.</span></div><div class="btn-row"><button class="btn btn-secondary btn-sm">최신 내용과 비교</button></div></div>
+    <div class="notice notice-info" role="status"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span>이 사건에 저장된 지난 공통 입력값이 없습니다.</span></div></div>
+    <div class="notice notice-success" role="status"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span class="notice-title">3건 중 2건을 만들었습니다.</span><span>실패한 1건만 다시 시도할 수 있습니다.</span></div><div class="btn-row"><button class="btn btn-secondary btn-sm">실패한 문서 다시 만들기</button></div></div>
+    <div class="notice notice-neutral" role="status"><span class="notice-mark" aria-hidden="true"></span><div class="notice-text"><span>완료된 사건은 진행정보를 수정할 수 없습니다. 수정하려면 사건을 재개하세요.</span></div></div>
+  </div>
+  <p class="g-cap">순서대로 오류, 경고, 알림, 성공(부분 성공 포함), 읽기 전용 안내입니다.</p>
+  <div class="g-grid2">
+    <div class="g-col" style="gap: var(--space-xs)"><h3>칸 옆 작은 안내</h3>
+      <label class="field" style="max-width: 320px"><span class="field-label">승인일</span><input class="input t-num" value="2026-12-01"><span class="hint-inline">오늘보다 뒤의 날짜입니다. 맞으면 그대로 저장하세요.</span></label></div>
+    <div class="g-col" style="gap: var(--space-xs)"><h3>진행 상태 글</h3>
+      <span class="progress-text" role="status">미리보기를 불러오는 중입니다.</span>
+      <span class="progress-text" role="status">저장 결과를 확인 중입니다.</span></div>
+  </div>
+  <h3>짧은 알림</h3>
+  <div class="g-stage"><div class="toast-layer"><div class="toast" role="status"><span>저장했습니다.</span></div></div></div>
+</section>
+
+<!-- ================= 확인 창 ================= -->
+<section class="g-sec" id="dialogs">
+  <header><h2>확인 창</h2><p class="g-desc">제목에 행동을, 본문에 대상 이름과 결과를 씁니다. 실행 버튼은 행동 이름으로 쓰고, Enter 기본 선택은 위험하지 않은 쪽(취소)에 둡니다.</p></header>
+  <div class="g-grid2">
+    <div class="g-stage" style="padding:0"><div class="dialog-backdrop">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d1">
+        <div class="dialog-head"><h3 class="t-page-title" id="d1">사건 삭제</h3></div>
+        <div class="dialog-body"><p style="margin:0"><b>홍길동 / 요양급여 청구</b> 사건의 문서, 재해일지, 진행정보도 함께 삭제됩니다.</p><p style="margin:0">삭제하면 복구할 수 없습니다.</p></div>
+        <div class="dialog-foot"><button class="btn btn-secondary" data-state="focus">취소</button><button class="btn btn-danger">삭제</button></div>
+      </div></div></div>
+    <div class="g-stage" style="padding:0"><div class="dialog-backdrop">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d2">
+        <button type="button" class="dialog-close" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+        <div class="dialog-head"><span class="dialog-kicker">사건 상세</span><h3 class="t-page-title" id="d2">저장하지 않은 수정이 있습니다</h3></div>
+        <div class="dialog-body"><p style="margin:0"><b>진행정보</b>에 저장하지 않은 수정이 있습니다. 나가기 전에 저장할까요?</p><p class="field-help">닫기(X)나 Esc를 누르면 이동하지 않고 입력을 계속합니다.</p></div>
+        <div class="dialog-foot"><button class="btn btn-secondary">그냥 나가기</button><button class="btn btn-primary" data-state="focus">저장하고 나가기</button></div>
+      </div></div></div>
+  </div>
+  <p class="g-cap">왼쪽은 되돌릴 수 없는 삭제(위험 버튼, 포커스는 취소), 오른쪽은 미저장 이동 창입니다. X와 Esc는 이동을 취소하고 편집을 유지합니다. 2026-11-12 UI 시안의 확인 창 모양(위쪽 배치, 위치 글자, 닫기 X, 보조 버튼)을 합쳤습니다.</p>
+</section>
+
+<!-- ================= 비교 ================= -->
+<section class="g-sec" id="compare">
+  <header><h2>비교 보기</h2><p class="g-desc">다른 직원이 먼저 저장했을 때 내 입력과 최신 저장값을 나란히 보여 줍니다. 자동으로 합치지 않고 사용자가 직접 옮깁니다.</p></header>
+  <div class="g-stage" style="padding:0"><div class="dialog-backdrop">
+    <div class="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="d3">
+      <div class="dialog-head"><h3 class="t-page-title" id="d3">최신 내용과 비교</h3></div>
+      <div class="dialog-body">
+        <p style="margin:0">이서연 님이 2026-10-18 14:05에 먼저 저장했습니다. 최신 내용을 불러온 뒤 필요한 부분을 옮기세요.</p>
+        <div class="compare">
+          <div class="compare-col"><div class="compare-head"><b>내 입력</b><span class="t-caption t-muted">저장되지 않음</span></div><pre class="compare-box">병원 방문, 진단서 발급 요청
+<mark>회사 담당자와 통화, 사고 경위서 요청</mark></pre></div>
+          <div class="compare-col"><div class="compare-head"><b>최신 저장값</b><span class="t-caption t-muted">이서연 · 2026-10-18 14:05</span></div><pre class="compare-box">병원 방문, 진단서 발급 요청
+<mark>진단서 수령(전치 6주)</mark></pre></div>
+        </div>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-secondary">닫기</button><button class="btn btn-primary">최신 내용 불러오기</button></div>
+    </div></div></div>
+</section>
+
+<!-- ================= 선택 목록 ================= -->
+<section class="g-sec" id="pick">
+  <header><h2>선택 목록</h2><p class="g-desc">문서를 여러 개 고를 때처럼 한 줄씩 체크합니다. 고른 줄은 회색 바탕입니다.</p></header>
+  <ul class="pick-list" style="max-width: 720px">
+    <li class="pick-item"><label class="check"><input type="checkbox"><span class="sr-only">요양급여 신청서</span></label><div><div>요양급여 신청서</div><div class="t-caption t-muted">근로복지공단 · 2쪽</div></div><span class="t-caption t-muted">처음 작성</span></li>
+    <li class="pick-item is-selected"><label class="check"><input type="checkbox" checked><span class="sr-only">휴업급여 청구서</span></label><div><div>휴업급여 청구서</div><div class="t-caption t-muted">근로복지공단 · 1쪽</div></div><span class="t-caption t-muted">2026-10-02 작성</span></li>
+    <li class="pick-item" data-state="hover"><label class="check"><input type="checkbox"><span class="sr-only">위임장</span></label><div><div>위임장</div><div class="t-caption t-muted">사무소 양식 · 1쪽</div></div><span class="t-caption t-muted">처음 작성</span></li>
+    <li class="pick-item is-disabled"><label class="check is-disabled"><input type="checkbox" disabled><span class="sr-only">장해급여 청구서</span></label><div><div>장해급여 청구서</div><div class="t-caption">사용 중지된 양식이라 새로 만들 수 없습니다.</div></div><span class="t-caption">—</span></li>
+  </ul>
+  <p class="g-cap">순서대로 기본, 선택, 마우스 올림, 비활성입니다.</p>
+</section>
+
+<!-- ================= 문서 미리보기 ================= -->
+<section class="g-sec" id="docpage">
+  <header><h2>문서 미리보기</h2><p class="g-desc">작성 문서와 양식 칸 연결 화면에서 쪽 모양을 보여 줍니다. 칸 표시는 기본(점선), 선택(파란 테두리), 넘침(빨간 테두리와 글)이 있습니다.</p></header>
+  <div class="g-row">
+    <div class="doc-page" aria-label="요양급여 신청서 1쪽 미리보기" style="max-width: 320px">
+      <b class="t-body-sm">요양급여 신청서</b>
+      <span class="doc-mark">홍길동</span>
+      <span class="doc-mark is-selected">800101-1234567</span>
+      <span class="doc-mark" data-state="hover">한빛건설</span>
+      <span class="doc-mark is-over">서울특별시 강남구 테헤란로 123, 한빛빌딩 4층 </span>
+      <span class="doc-mark-label">글자가 칸을 넘습니다. 칸 크기나 글자 크기를 줄이세요.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 조합 예시 ================= -->
+<section class="g-sec" id="example">
+  <header><h2>조합 예시</h2><p class="g-desc">위 컴포넌트를 조합한 모습입니다. 화면 설계는 6/3 UI 디자인에서 와이어프레임을 따라 만듭니다.</p></header>
+  <div class="g-frame" style="background: var(--color-canvas)">
+    <nav class="top-nav" aria-label="주 메뉴 예시">
+      <span class="top-nav-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+      <ul class="top-nav-menu"><li><a class="top-nav-link" href="#example">마이페이지</a></li><li><a class="top-nav-link" href="#example" aria-current="page">환자 찾기</a></li><li><a class="top-nav-link" href="#example">사건 검색</a></li></ul>
+      <span class="top-nav-spacer"></span><span class="top-nav-user"><span>김민수 · 직원</span><button class="btn btn-ghost btn-sm">로그아웃</button></span>
+    </nav>
+    <div class="page">
+      <div class="page-head"><h3 class="t-page-title">환자 찾기</h3><div class="btn-row"><button class="btn btn-secondary">환자 등록</button></div></div>
+      <form class="input-group" role="search" style="max-width: 640px" onsubmit="return false">
+        <label class="sr-only" for="q">이름 또는 주민번호</label><input class="input" id="q" value="홍길" placeholder="이름 또는 주민번호">
+        <button class="btn btn-primary">검색</button>
+      </form>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>이름</th><th>주민번호</th><th>연락처</th><th>등록일</th><th class="is-num">사건 수</th></tr></thead>
+          <tbody>
+            <tr><td><a class="link" href="#example"><mark class="hit">홍길</mark>동</a></td><td class="t-num">800101-1******</td><td class="t-num">010-1234-5678</td><td class="t-num">2026-03-02</td><td class="is-num">2</td></tr>
+            <tr><td><a class="link" href="#example"><mark class="hit">홍길</mark>동</a></td><td class="t-num">750505-1******</td><td class="t-num">010-9876-5432</td><td class="t-num">2025-11-20</td><td class="is-num">1</td></tr>
+            <tr><td><a class="link" href="#example"><mark class="hit">홍길</mark>순</a></td><td class="t-num">920312-2******</td><td class="t-muted">없음</td><td class="t-num">2026-10-01</td><td class="is-num">0</td></tr>
+          </tbody>
+        </table>
+        <div class="pager"><span class="pager-info t-num">1–3 / 전체 3건</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

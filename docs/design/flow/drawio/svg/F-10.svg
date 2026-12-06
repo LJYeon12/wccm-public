@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1569" height="1953" viewBox="0 0 1569 1953" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6573"/></marker></defs>
+<rect width="1569" height="1953" fill="#ffffff"/>
+<text x="30" y="26" font-size="16" font-weight="700" fill="#1a202c">F-10 — 사건 상세의 영역별 편집·저장</text>
+<polyline points="866,105 866,123 127,123 127,280" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="888,105 888,133 418,133 418,161" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="909,105 909,143 811,143 811,280" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="931,105 931,161" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="952,105 952,133 1168,133 1168,161" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="418,217 418,263" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="378,338 378,371 245,371 245,466" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="457,338 457,466" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="411,539 411,557 247,557 247,652" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="457,539 457,652" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="504,539 504,557 693,557 693,661" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="127,336 127,756 711,756 711,774" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="247,708 247,746 736,746 736,774" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="457,708 457,736 761,736 761,774" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="693,700 693,726 786,726 786,774" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="811,336 811,774" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="761,813 761,859" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="673,940 673,998 388,998 388,1108" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="717,960 717,1008 577,1008 577,1294" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="506,1294 506,1266 388,1266 388,1181" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="594,1350 594,1368 695,1368 695,1463" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="488,1350 488,1368 490,1368 490,1463" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="541,1463 541,1350" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="761,980 761,1463" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="805,960 805,1008 933,1008 933,1108" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="850,940 850,998 1156,998 1156,1108" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="974,105 974,123 1287,123 1287,1664" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1184,1716 1184,1757 1196,1757 1196,1867" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1205,1664 1205,1621 728,1621 728,1536" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1246,1739 1246,1867" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1308,1716 1308,1757 1464,1757 1464,1867" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="845" y="66" width="150" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="920" y="86">S-32 사건 상세</tspan></text>
+<rect x="30" y="280" width="194" height="56" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="127" y="300">기본정보 영역: 사건 정보와</tspan><tspan x="127" y="317">병명·부위 행(F-07)</tspan></text>
+<rect x="311" y="161" width="215" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="418" y="181">진행정보 영역: 청구예정</tspan><tspan x="418" y="198">3·청구함 3·승인 후 4개 구간</tspan></text>
+<rect x="708" y="280" width="206" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="811" y="300">재해일지 영역: 줄바꿈 가능한</tspan><tspan x="811" y="317">자유 입력, 최대 1,000자</tspan></text>
+<rect x="830" y="161" width="201" height="56" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="931" y="181">S-40 작성 문서: F-03, 개별</tspan><tspan x="931" y="198">삭제: F-11</tspan></text>
+<rect x="1067" y="161" width="202" height="39" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1168" y="181">완료·재개·담당 변경: F-02</tspan></text>
+<polygon points="418,263 536,308 418,353 299,308" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="418" y="308">사건이 완료 상태인가?</tspan></text>
+<rect x="161" y="466" width="167" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="245" y="486">진행정보는 조회만 가능</tspan></text>
+<rect x="364" y="466" width="187" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="457" y="486">구간 완료 체크: 오늘</tspan><tspan x="457" y="503">날짜·사건 담당자 기본값,</tspan><tspan x="457" y="520">수정 가능</tspan></text>
+<rect x="172" y="652" width="150" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="247" y="672">작은 안내만 표시</tspan><tspan x="247" y="689">체크는 허용</tspan></text>
+<rect x="358" y="652" width="199" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="457" y="672">해당 날짜만 비움</tspan><tspan x="457" y="689">구간 담당자·기타 내용 유지</tspan></text>
+<rect x="593" y="661" width="201" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="693" y="680">기타 진행사항 3곳 자유 입력</tspan></text>
+<rect x="686" y="774" width="150" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="761" y="794">영역별 저장 버튼</tspan></text>
+<polygon points="761,859 894,919 761,980 629,919" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="761" y="902">저장 직전 현재</tspan><tspan x="761" y="919">권한·상태와 같은 영역의</tspan><tspan x="761" y="936">최신 저장 확인</tspan></text>
+<rect x="305" y="1108" width="167" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="388" y="1127">저장 완료</tspan><tspan x="388" y="1144">기본정보 영역은 마지막</tspan><tspan x="388" y="1161">저장자·시각 표시</tspan></text>
+<rect x="435" y="1294" width="213" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="541" y="1313">‘저장 결과를 확인 중입니다’</tspan><tspan x="541" y="1330">확인 후 성공 또는 실패로 안내</tspan></text>
+<rect x="629" y="1463" width="199" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="728" y="1482">‘저장하지 못했습니다. 입력</tspan><tspan x="728" y="1499">내용은 유지되어 있습니다’</tspan><tspan x="728" y="1516">이유·다시 저장</tspan></text>
+<rect x="438" y="1463" width="155" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="515" y="1482">완료로 표시하지 않음</tspan><tspan x="515" y="1499">다시 확인</tspan></text>
+<rect x="833" y="1108" width="201" height="56" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="933" y="1127">오래된 저장 차단</tspan><tspan x="933" y="1144">최신 내용 확인 후 직접 반영</tspan></text>
+<rect x="1069" y="1108" width="174" height="73" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1156" y="1127">진행정보 저장 차단</tspan><tspan x="1156" y="1144">열린 화면의 입력은 읽기</tspan><tspan x="1156" y="1161">전용으로 확인</tspan></text>
+<polygon points="1246,1649 1370,1694 1246,1739 1122,1694" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1246" y="1685">저장하고 나가기 / 그냥</tspan><tspan x="1246" y="1702">나가기 / X·Esc</tspan></text>
+<rect x="1146" y="1867" width="150" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1221" y="1886">이동</tspan></text>
+<rect x="1389" y="1867" width="150" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1464" y="1886">이동 취소</tspan><tspan x="1464" y="1903">편집 유지</tspan></text>
+<rect x="220" y="399" width="23" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="231" y="410">예</tspan></text>
+<rect x="305" y="399" width="151" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="380" y="410">아니요: 모든 직원 편집</tspan></text>
+<rect x="146" y="585" width="99" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="195" y="596">앞 구간 미완료</tspan></text>
+<rect x="388" y="585" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="422" y="596">체크 해제</tspan></text>
+<rect x="319" y="1033" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="353" y="1044">저장 성공</tspan></text>
+<rect x="508" y="1134" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="541" y="1144">응답 끊김</tspan></text>
+<rect x="319" y="1227" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="353" y="1237">저장 확인</tspan></text>
+<rect x="613" y="1396" width="80" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="653" y="1406">미저장 확인</tspan></text>
+<rect x="421" y="1396" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="454" y="1406">확인 불가</tspan></text>
+<rect x="692" y="1227" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="726" y="1237">일반 실패</tspan></text>
+<rect x="780" y="1026" width="151" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="856" y="1036">같은 영역의 더 새 저장</tspan><tspan x="856" y="1051">있음</tspan></text>
+<rect x="1018" y="1033" width="137" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1086" y="1044">완료 사건의 진행정보</tspan></text>
+<rect x="1290" y="901" width="124" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1352" y="912">미저장 상태로 다른</tspan><tspan x="1352" y="927">영역·화면 이동</tspan></text>
+<rect x="1057" y="1792" width="137" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1126" y="1803">저장하고 나가기 성공</tspan></text>
+<rect x="590" y="1582" width="137" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="658" y="1592">저장하고 나가기 실패</tspan></text>
+<rect x="1249" y="1785" width="151" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1324" y="1795">그냥 나가기: 현재 영역</tspan><tspan x="1324" y="1810">수정 버림</tspan></text>
+<rect x="1411" y="1792" width="51" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1437" y="1803">X·Esc</tspan></text>
+</svg>

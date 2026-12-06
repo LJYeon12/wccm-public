@@ -1,0 +1,19 @@
+# 코드 폴더만 서식을 맞춥니다. 문서와 기록은 손으로 쓴 원문을 보존합니다.
+/*
+!/shared
+!/be
+!/fe
+!/package.json
+!/tsconfig.base.json
+!/eslint.config.js
+!/.prettierrc.json
+**/node_modules
+**/dist
+**/coverage
+fe/e2e/.results
+fe/e2e/.captures
+**/generated
+# 디자인 시스템 CSS는 docs에서 옮긴 손으로 쓴 원문입니다(2026-11-12 ROOT8.1.3). 원래 줄 모양을 보존합니다.
+fe/src/styles/ds
+shared/src/api/openapi.json
+shared/src/api/schema.d.ts

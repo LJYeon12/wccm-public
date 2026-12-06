@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>산재환자 노무 관리 · 와이어프레임 v0.1</title>
+  <link rel="stylesheet" href="wireframe.css">
+  <script src="wireframe.js" defer></script>
+</head>
+<body>
+  <details id="review-tools" class="review-tools">
+    <summary>화면 보기</summary>
+    <aside class="review" aria-label="와이어프레임 검토 도구">
+      <label>화면 <select id="screen-picker"></select></label>
+      <label>보기 <select id="role-picker"><option value="owner">직원 · 현재 담당자</option><option value="staff">직원 · 다른 담당자</option><option value="admin">관리자</option></select></label>
+      <label>상태 <select id="state-picker"></select></label>
+      <button id="reset-demo">시안 초기화</button>
+    </aside>
+    <div class="review-reference"><span id="screen-reference"></span> · <a href="README.md">검토 안내</a> · <span>chatgpt 작성</span><p>가상 자료로 만든 시안입니다. 실제 저장·메일 발송·파일 출력은 연결되어 있지 않습니다.</p></div>
+  </details>
+  <header id="navigation"></header>
+  <main id="main" tabindex="-1"></main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>화면 이동과 상태 전환에는 JavaScript가 필요합니다.</noscript>
+</body>
+</html>

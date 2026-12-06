@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1787" height="1795" viewBox="0 0 1787 1795" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6573"/></marker></defs>
+<rect width="1787" height="1795" fill="#ffffff"/>
+<text x="30" y="26" font-size="16" font-weight="700" fill="#1a202c">F-04 — 문서 저장 결과·충돌과 출력</text>
+<polyline points="826,122 826,168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="868,269 868,307 1616,307 1616,410" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1616,483 1616,538" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="784,269 784,402" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="847,473 847,520 1156,520 1156,631" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="680,460 680,510 446,510 446,623" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="763,485 763,724 380,724 380,770" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="333,770 333,150 791,150 791,122" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="426,770 426,734 1622,734 1622,595 1604,595 1604,577" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="889,460 889,510 1385,510 1385,623" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1385,696 1385,777" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1474,777 1474,744 1697,744 1697,595 1679,595 1679,577" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1430,852 1430,937 1241,937 1241,980" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1156,980 1156,687" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1199,1055 1199,1168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1199,1224 1199,1270" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1270,1270 1270,1242 1756,1242 1756,140 897,140 897,122" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="722,473 722,520 643,520 643,714 267,714 267,985" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="355,1041 355,1073 537,1073 537,1168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="338,985 338,937 380,937 380,826" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="250,1041 250,1073 251,1073 251,1168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="303,1168 303,1041" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="805,485 805,510 782,510 782,1140 590,1140 590,1168" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="258,1360 258,1378 214,1378 214,1406" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="163,1406 163,140 755,140 755,122" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="265,1406 265,1388 439,1388 439,1242 537,1242 537,1224" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="643,1224 643,1242 992,1242 992,1281" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1025,1354 1025,1378 1156,1378 1156,1508" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="958,1354 958,1508" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="590,1224 590,1270" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="552,1345 552,1508" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="552,1581 552,1709" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="628,1345 628,1378 760,1378 760,1508" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="643,1168 643,1150 1641,1150 1641,577" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1666,538 1666,510 1737,510 1737,150 861,150 861,122" fill="none" stroke="#5b6573" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="720" y="66" width="212" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="826" y="86">S-45 미리보기 또는 S-43 편집</tspan><tspan x="826" y="103">문서 저장 요청</tspan></text>
+<polygon points="826,168 951,228 826,289 701,228" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="826" y="211">문서 이름이 1~30자이고</tspan><tspan x="826" y="228">같은 사건에서 겹치지</tspan><tspan x="826" y="245">않는가?</tspan></text>
+<rect x="1541" y="410" width="150" height="73" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1616" y="430">저장 차단</tspan><tspan x="1616" y="447">이름 직접 수정 안내</tspan><tspan x="1616" y="464">내용 유지</tspan></text>
+<rect x="1566" y="538" width="150" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1641" y="557">현재 작성 화면 유지</tspan></text>
+<polygon points="784,402 931,447 784,492 638,447" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="784" y="438">현재 대상·계정·권한·저장</tspan><tspan x="784" y="455">조건에 따른 결과</tspan></text>
+<rect x="1057" y="631" width="199" height="56" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1156" y="651">저장·최신 불러오기 불가</tspan><tspan x="1156" y="668">대상 재생성·권한 우회 금지</tspan></text>
+<rect x="353" y="623" width="185" height="56" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="446" y="642">‘삭제된 문서입니다’</tspan><tspan x="446" y="659">저장·다운로드·인쇄 차단</tspan></text>
+<rect x="286" y="770" width="187" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="380" y="790">편집 내용 유지·실패 안내</tspan><tspan x="380" y="807">완료 표시·출력 금지</tspan></text>
+<rect x="1292" y="623" width="187" height="73" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1385" y="642">예전 내용 덮어쓰기 차단</tspan><tspan x="1385" y="659">현재 화면 입력 유지·충돌</tspan><tspan x="1385" y="676">안내</tspan></text>
+<polygon points="1430,762 1563,807 1430,852 1296,807" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1430" y="798">직원: 최신 내용 불러오기</tspan><tspan x="1430" y="815">선택</tspan></text>
+<polygon points="1199,965 1326,1010 1199,1055 1072,1010" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1199" y="1001">현재 대상·계정·권한상</tspan><tspan x="1199" y="1018">불러올 수 있는가?</tspan></text>
+<rect x="1102" y="1168" width="194" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1199" y="1187">현재 화면의 내 입력과 최신</tspan><tspan x="1199" y="1204">문서 비교</tspan></text>
+<rect x="1128" y="1270" width="213" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1234" y="1289">직원: 필요한 내용을 수동 반영</tspan></text>
+<rect x="197" y="985" width="212" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="303" y="1005">‘저장 결과를 확인 중입니다’</tspan><tspan x="303" y="1022">실제 저장 여부 확인</tspan></text>
+<rect x="484" y="1168" width="212" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="590" y="1187">저장 성공 안내·저장한 사람과</tspan><tspan x="590" y="1204">시간 기록</tspan></text>
+<rect x="200" y="1168" width="155" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="277" y="1187">완료로 표시하지 않음</tspan><tspan x="277" y="1204">다시 확인</tspan></text>
+<rect x="182" y="1321" width="152" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="258" y="1340">S-45 전체 저장 요청</tspan></text>
+<rect x="112" y="1406" width="205" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="214" y="1425">합계와 문서별 결과 표시:</tspan><tspan x="214" y="1442">성공·실패·충돌 이유와 조치</tspan></text>
+<rect x="891" y="1281" width="201" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="992" y="1301">HWP 또는 PDF 선택 후</tspan><tspan x="992" y="1318">다운로드: 하나는 해당 파일,</tspan><tspan x="992" y="1335">여러 문서는 ZIP</tspan></text>
+<rect x="1069" y="1508" width="174" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="1156" y="1527">실패 문서·이유 표시</tspan><tspan x="1156" y="1544">성공 파일만 받을지 선택</tspan></text>
+<rect x="883" y="1508" width="150" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="958" y="1527">다시 받기</tspan><tspan x="958" y="1544">원래 문서 보존</tspan></text>
+<polygon points="590,1270 704,1315 590,1360 476,1315" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="590" y="1315">직원: 출력할 것인가?</tspan></text>
+<rect x="467" y="1508" width="170" height="73" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="552" y="1527">PC 인쇄 대화상자: 기본</tspan><tspan x="552" y="1544">1부·단면·원본 용지</tspan><tspan x="552" y="1561">원래 묶음 전체 출력</tspan></text>
+<rect x="465" y="1709" width="174" height="56" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="552" y="1728">자동 재출력 없음</tspan><tspan x="552" y="1745">사용자가 다시 인쇄 선택</tspan></text>
+<rect x="673" y="1508" width="174" height="39" rx="8" fill="#ffffff" stroke="#5b6573" stroke-width="1.4"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#1a202c"><tspan x="760" y="1527">저장한 문서의 관리 계속</tspan></text>
+<rect x="1567" y="335" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1591" y="345">아니요</tspan></text>
+<rect x="760" y="335" width="23" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="771" y="345">예</tspan></text>
+<rect x="1023" y="539" width="131" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1089" y="550">사건 삭제 또는 계정</tspan><tspan x="1089" y="565">중지 등 접근 불가</tspan></text>
+<rect x="352" y="547" width="92" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="398" y="557">문서가 삭제됨</tspan></text>
+<rect x="662" y="547" width="99" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="712" y="557">일반 저장 실패</tspan></text>
+<rect x="336" y="436" width="87" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="379" y="447">직원: 재시도</tspan></text>
+<rect x="1514" y="649" width="106" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1567" y="659">직원: 편집 계속</tspan></text>
+<rect x="1272" y="539" width="112" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1327" y="550">다른 저장이 먼저</tspan><tspan x="1327" y="565">성공함: 충돌</tspan></text>
+<rect x="1660" y="649" width="35" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1678" y="659">취소</tspan></text>
+<rect x="1368" y="898" width="60" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1398" y="908">불러오기</tspan></text>
+<rect x="1159" y="796" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1183" y="807">아니요</tspan></text>
+<rect x="1174" y="1101" width="23" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1186" y="1111">예</tspan></text>
+<rect x="574" y="649" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="608" y="659">응답 끊김</tspan></text>
+<rect x="468" y="1101" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="502" y="1111">저장 확인</tspan></text>
+<rect x="298" y="898" width="80" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="338" y="908">미저장 확인</tspan></text>
+<rect x="182" y="1101" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="216" y="1111">확인 불가</tspan></text>
+<rect x="681" y="796" width="99" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="731" y="807">실제 저장 성공</tspan></text>
+<rect x="30" y="796" width="131" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="96" y="807">실패 문서 다시 저장</tspan></text>
+<rect x="370" y="1304" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="404" y="1315">성공 문서</tspan></text>
+<rect x="1055" y="1423" width="99" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1105" y="1434">일부 변환 실패</tspan></text>
+<rect x="864" y="1423" width="92" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="910" y="1434">다운로드 실패</tspan></text>
+<rect x="528" y="1423" width="23" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="539" y="1434">예</tspan></text>
+<rect x="419" y="1627" width="131" height="36" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="485" y="1637">요청 실패 또는 출력</tspan><tspan x="485" y="1652">여부 불명확</tspan></text>
+<rect x="711" y="1423" width="48" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="734" y="1434">아니요</tspan></text>
+<rect x="1572" y="898" width="67" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1606" y="908">다시 편집</tspan></text>
+<rect x="1629" y="335" width="106" height="21" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#4a5568"><tspan x="1682" y="345">직원: 저장 요청</tspan></text>
+</svg>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-22 환자 등록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>미리 채우기
+<select value="{{preset}}" onChange="{{onPreset}}">
+<option value="blank">빈 양식</option>
+<option value="ok">정상 입력</option>
+<option value="errs">필수 빈칸·글자 수 초과</option>
+<option value="rrnBad">주민번호 생년월일 오류</option>
+<option value="dup">이미 있는 주민번호</option>
+</select>
+</label>
+<label>주민번호 중복 미리 확인
+<select value="{{preCheck}}" onChange="{{onPreCheck}}">
+<option value="ok">정상</option>
+<option value="fail">확인 실패</option>
+</select>
+</label>
+<label>다음 등록 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">등록 실패</option>
+<option value="unknown">응답 끊김</option>
+</select>
+</label>
+<label>결과 확인 응답
+<select value="{{checkRes}}" onChange="{{onCheckRes}}">
+<option value="done">등록됨</option>
+<option value="none">등록 안 됨</option>
+<option value="unknown">아직 모름</option>
+</select>
+</label>
+<span>중복 예: ‘이미 있는 주민번호’ 미리 채우기의 번호</span>
+</div>
+
+<div class="meta">
+<b>S-22 환자 등록</b>
+<span>근거 기능 명세: FS-01-01, FS-01-02 · 함께 반영: FS-10-01(실패·결과 확인)</span>
+<span>흐름: F-01</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" aria-current="page" onClick="{{guard}}">환자</a>
+<a class="shell-link" href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="shell-spacer"></span>
+<span class="shell-user">박지현 · 직원</span>
+<a class="shell-link" href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<header class="page-header">
+<div class="page-header-inner">
+<nav class="crumbs" aria-label="위치"><a href="S20.dc.html" onClick="{{guard}}">환자 찾기</a><span aria-hidden="true">/</span><span>환자 등록</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title">환자 등록</h1>
+<span class="field-help">다섯 항목 모두 필수입니다. 사건 없이 환자만 먼저 등록할 수 있습니다.</span>
+</div>
+</div>
+</div>
+</header>
+
+<div class="page page-form" onKeyDown="{{enterKey}}" role="main" aria-label="본문">
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div class="result-panel" role="status">
+<span class="status status-done">등록됨</span>
+<h2 id="done-t" tabIndex="-1">환자를 등록했습니다</h2>
+<p class="field-help" style="margin: 0">이 환자의 상세 화면으로 이동합니다.</p>
+<a class="btn btn-primary pri" href="S21.dc.html">환자 상세로 이동</a>
+</div>
+</sc-if>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<div class="form-notices patient-notices">
+<span class="sr-only" role="status">{{busyMsg}}</span>
+<sc-if value="{{errSum}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{errSum}}</span></div></sc-if>
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div id="bn-fail" tabIndex="-1" class="notice notice-error" role="alert"><span>등록하지 못했습니다. 입력 내용은 그대로 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: R-20261011-1015</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{submit}}">다시 등록</button></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div id="bn-unknown" tabIndex="-1" class="{{unkCls}}" role="status"><span>{{unknownMsg}}</span><sc-if value="{{chkMiss}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheck}}" aria-disabled="{{chkA}}">{{recheckLabel}}</button></sc-if></div></sc-if>
+<sc-if value="{{bnNone}}" hint-placeholder-val="{{false}}"><div id="bn-none" tabIndex="-1" class="notice notice-error" role="alert"><span>확인 결과 등록되지 않았습니다. 입력 내용은 그대로 있습니다. 필요하면 고친 뒤 다시 등록하세요.</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{submit}}">다시 등록</button></div></sc-if>
+<sc-if value="{{bnDup}}" hint-placeholder-val="{{false}}"><div id="bn-dup" tabIndex="-1" class="notice notice-error" role="alert"><span>같은 주민번호의 환자가 이미 있습니다: <b>박성호</b>. 새로 등록하지 않았습니다. 입력 내용은 그대로 있습니다.</span><a class="btn btn-secondary btn-sm" href="S21.dc.html" onClick="{{guardDuplicate}}">기존 환자 보기</a></div></sc-if>
+</div>
+
+<form class="form-sheet patient-form" onSubmit="{{noSubmit}}">
+<section class="form-sec" aria-labelledby="sec-who">
+<div class="form-sec-head"><h2 id="sec-who">신원</h2><p>주민번호로 같은 환자가 두 번 등록되는 것을 막습니다.</p></div>
+<div class="form-sec-body">
+<div class="field">
+<label class="field-label" for="f-nm">이름</label>
+<input id="f-nm" class="input {{c.name}}" value="{{v.name}}" onInput="{{on.name}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.name}}" aria-describedby="{{db.name}}">
+<span class="field-foot"><span id="help-name" class="field-help">띄어쓰기와 하이픈은 그대로 저장합니다.</span><span class="{{cnt.name}}">{{n.name}} / 100</span></span>
+<span class="sr-only" aria-live="polite">{{ov.name}}</span>
+<sc-if value="{{e.name}}" hint-placeholder-val="{{false}}"><span id="err-name" class="field-error">{{e.name}}</span></sc-if>
+</div>
+<div class="field">
+<label class="field-label" for="f-rr">주민번호</label>
+<div class="rrn-row">
+<input id="f-rr" inputMode="numeric" maxLength="{{14}}" autoComplete="off" placeholder="######-#######" class="input rrn-input {{c.rrn}}" value="{{v.rrn}}" onInput="{{rrnInput}}" onBlur="{{rrnBlur}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.rrn}}" aria-describedby="{{db.rrn}}">
+</div>
+<sc-if value="{{rb}}" hint-placeholder-val="{{false}}"><span id="rb-rrn" class="field-help rrn-readback">읽은 값: <b>{{rb}}</b>. 신분증과 대조하세요.</span></sc-if>
+<span id="help-rrn" class="field-help">숫자 13자리. 하이픈은 자동으로 넣습니다. 칸을 벗어나면 중복을 확인합니다.</span>
+<sc-if value="{{preDup}}" hint-placeholder-val="{{false}}"><div id="pre-rrn" class="notice notice-warning notice-compact pre-note" role="status"><span>같은 주민번호로 등록된 환자가 있습니다: <span class="pre-act"><b>박성호</b> · <a href="S21.dc.html" onClick="{{guardDuplicate}}">기존 환자 보기</a></span></span></div></sc-if>
+<sc-if value="{{preFail}}" hint-placeholder-val="{{false}}"><div id="pre-rrn" class="notice notice-neutral notice-compact pre-note" role="status"><span>지금은 중복 여부를 확인하지 못했습니다. 등록할 때 다시 확인합니다.</span></div></sc-if>
+<sc-if value="{{e.rrn}}" hint-placeholder-val="{{false}}"><span id="err-rrn" class="field-error">{{e.rrn}}</span></sc-if>
+</div>
+</div>
+</section>
+
+<section class="form-sec" aria-labelledby="sec-ct">
+<div class="form-sec-head"><h2 id="sec-ct">연락처와 생활 정보</h2><p>대표 번호 한 개만 받습니다. 국가번호를 붙여 저장합니다.</p></div>
+<div class="form-sec-body">
+<fieldset class="form-fieldset">
+<legend>연락처</legend>
+<div class="form-pair">
+<div class="field"><label class="field-label sr-only" for="f-cc">국가번호</label><input id="f-cc" class="input {{c.cc}}" value="{{v.cc}}" onInput="{{on.cc}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.cc}}" aria-describedby="{{db.cc}}"></div>
+<div class="field"><label class="field-label sr-only" for="f-ph">전화번호</label><input id="f-ph" inputmode="tel" class="input {{c.phone}}" value="{{v.phone}}" onInput="{{on.phone}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.phone}}" aria-describedby="{{db.phone}}"></div>
+</div>
+<span id="help-phone" class="field-help">국가번호, 전화번호 순입니다. 숫자, 공백, 하이픈, 괄호를 쓸 수 있습니다. 예: +82 / 010-1234-5678</span>
+<sc-if value="{{e.cc}}" hint-placeholder-val="{{false}}"><span id="err-cc" class="field-error">{{e.cc}}</span></sc-if>
+<sc-if value="{{e.phone}}" hint-placeholder-val="{{false}}"><span id="err-phone" class="field-error">{{e.phone}}</span></sc-if>
+</fieldset>
+<div class="field">
+<label class="field-label" for="f-jb">직업</label>
+<input id="f-jb" class="input {{c.job}}" value="{{v.job}}" onInput="{{on.job}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.job}}" aria-describedby="{{db.job}}">
+<span class="field-foot"><span></span><span id="cnt-job" class="{{cnt.job}}">{{n.job}} / 100</span></span>
+<span class="sr-only" aria-live="polite">{{ov.job}}</span>
+<sc-if value="{{e.job}}" hint-placeholder-val="{{false}}"><span id="err-job" class="field-error">{{e.job}}</span></sc-if>
+</div>
+<div class="field field-span">
+<label class="field-label" for="f-ad">주소</label>
+<input id="f-ad" class="input {{c.addr}}" value="{{v.addr}}" onInput="{{on.addr}}" readOnly="{{lock}}" aria-required="true" aria-invalid="{{a.addr}}" aria-describedby="{{db.addr}}">
+<span class="field-foot"><span></span><span id="cnt-addr" class="{{cnt.addr}}">{{n.addr}} / 300</span></span>
+<span class="sr-only" aria-live="polite">{{ov.addr}}</span>
+<sc-if value="{{e.addr}}" hint-placeholder-val="{{false}}"><span id="err-addr" class="field-error">{{e.addr}}</span></sc-if>
+</div>
+</div>
+</section>
+
+<div class="form-foot">
+<span class="save-info">등록하면 바로 사건을 추가할 수 있습니다.</span>
+<span class="btn-row">
+<a class="btn btn-secondary" href="S20.dc.html" onClick="{{guard}}">취소</a>
+<button type="button" class="btn btn-primary pri" onClick="{{submit}}" aria-disabled="{{lockA}}">{{submitLabel}}</button>
+</span>
+</div>
+</form>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{true}}">
+<button type="button" class="dlg-close" onClick="{{closeDlg}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<span class="dialog-kicker">환자 등록</span>
+<h2 id="dlg-t">등록하지 않고 나갈까요?</h2>
+<p style="margin: 0">그냥 나가면 입력한 내용은 남지 않습니다.</p>
+<p class="field-help" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 입력을 계속합니다.</p>
+<div class="dialog-acts">
+<a class="btn btn-secondary" href="{{leaveHref}}">그냥 나가기</a>
+<button type="button" class="btn btn-primary pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+<sc-if value="{{dPend}}" hint-placeholder-val="{{false}}">
+<button type="button" class="dlg-close" onClick="{{closeDlg}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<span class="dialog-kicker">환자 등록</span>
+<h2 id="dlg-t">등록 결과를 아직 확인하지 못했습니다</h2>
+<p style="margin: 0">{{pendMsg}}</p>
+<p class="field-help" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 이 화면에 남습니다.</p>
+<div class="dialog-acts">
+<a class="btn btn-secondary" href="{{leaveHref}}">확인하지 않고 나가기</a>
+<button type="button" class="btn btn-primary pri" onClick="{{pendCheck}}" autoFocus="{{true}}">결과 확인하기</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">환자를 등록했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 등록 뒤 바로 이동합니다.</p>
+<div class="dialog-acts"><a class="btn btn-primary pri" href="{{leaveHref}}" autoFocus="{{true}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { preset: 'blank', result: 'ok', checkRes: 'done', chk: false, chkMiss: false, preCheck: 'ok', pre: '', v: this.blank(), tried: false, st: 'idle', dup: false };
+  }
+  blank() { return { name: '', cc: '+82', phone: '', addr: '', job: '', rrn: '' }; }
+  presets() {
+    return {
+      blank: this.blank(),
+      ok: { name: '탁 미 경', cc: '+82', phone: '010-5821-3307', addr: '인천광역시 남동구 논현로 [번지 생략] 2층', job: '자동차 부품 조립원', rrn: '840517-2345678' },
+      errs: { name: '', cc: '+82', phone: '', addr: '서울특별시 '.repeat(55), job: '건설 현장 형틀 목공', rrn: '84051' },
+      rrnBad: { name: '응우옌 반 남', cc: '+84', phone: '91-777-0420', addr: '경기도 안산시 단원구 [번지 생략]', job: '도금 공장 생산직', rrn: '880231-5123456' },
+      dup: { name: '박성호', cc: '+82', phone: '010-4418-2075', addr: '경기도 성남시 중원구 [번지 생략]', job: '물류센터 상하차 작업원', rrn: '770925-1234567' }
+    };
+  }
+  validRrn(raw) {
+    const d = raw.replace(/[\s-]/g, '');
+    if (!/^\d{13}$/.test(d)) return 'len';
+    const g = d[6];
+    const cent = '1256'.indexOf(g) >= 0 ? 1900 : ('3478'.indexOf(g) >= 0 ? 2000 : ('90'.indexOf(g) >= 0 ? 1800 : 0));
+    if (!cent) return 'birth';
+    const y = cent + Number(d.slice(0, 2)), m = Number(d.slice(2, 4)), dd = Number(d.slice(4, 6));
+    const t = new Date(y, m - 1, dd);
+    if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== dd) return 'birth';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (t > today) return 'future';
+    return '';
+  }
+  fmtRrn(raw) {
+    const d = raw.replace(/\D/g, '').slice(0, 13);
+    return d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d;
+  }
+  readBack(raw) {
+    if (this.validRrn(raw.trim()) !== '') return '';
+    const d = raw.replace(/[\s-]/g, '');
+    const g = d[6];
+    const cent = '1256'.indexOf(g) >= 0 ? '19' : ('3478'.indexOf(g) >= 0 ? '20' : '18');
+    const sex = Number(g) % 2 === 1 ? '남' : '여';
+    const who = '5678'.indexOf(g) >= 0 ? '외국인' : '내국인';
+    return cent + d.slice(0, 2) + '-' + d.slice(2, 4) + '-' + d.slice(4, 6) + ' · ' + sex + ' · ' + who;
+  }
+  checkResult(after) {
+    if (this.state.chk) return;
+    this.setState({ chk: true });
+    setTimeout(() => {
+      const r = this.state.checkRes;
+      if (this.state.st !== 'unknown') return this.setState({ chk: false });
+      if (r === 'done') { this.setState({ st: 'done', chk: false, chkMiss: false }); this.focusTo('#done-t'); }
+      else if (r === 'none') { this.setState({ st: 'none', chk: false, chkMiss: false }); this.focusTo('#bn-none'); }
+      else { this.setState({ chk: false, chkMiss: true }); this.focusTo('#bn-unknown'); }
+      if (after) after(r);
+    }, 600);
+  }
+  focusErr() {
+    setTimeout(() => { const el = document.querySelector('.app [aria-invalid="true"], .app .input.bad, .app .bad'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }, 0);
+  }
+  focusTo(sel) {
+    setTimeout(() => { const el = document.querySelector(sel); if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); } }, 0);
+  }
+  openDlg(dlg, opener) {
+    this.opener = opener || document.activeElement;
+    this.setState({ dlg });
+    setTimeout(() => {
+      const app = document.querySelector('.app');
+      if (app) Array.from(app.children).forEach((el) => { if (!el.querySelector('.dialog-backdrop') && !el.classList.contains('dialog-backdrop')) el.inert = true; });
+      const box = document.querySelector('.app .dialog');
+      if (box && !box.contains(document.activeElement)) { const t = box.querySelector('.pri') || box.querySelector('a[href], button'); if (t) t.focus(); }
+      if (!this.trapKey) {
+        this.trapKey = (ev) => {
+          const dlg = document.querySelector('.app .dialog');
+          if (!dlg) return;
+          if (ev.key === 'Escape') { ev.preventDefault(); this.closeDlg(); return; }
+          if (ev.key !== 'Tab') return;
+          const f = Array.from(dlg.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'));
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (!dlg.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+          else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+          else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', this.trapKey);
+      }
+    }, 0);
+  }
+  closeDlg() {
+    const app = document.querySelector('.app');
+    if (app) Array.from(app.children).forEach((el) => { el.inert = false; });
+    if (this.trapKey) { document.removeEventListener('keydown', this.trapKey); this.trapKey = null; }
+    this.setState({ dlg: null });
+    const o = this.opener; this.opener = null;
+    setTimeout(() => { if (o && document.contains(o)) o.focus(); }, 0);
+  }
+  knownCc(d) {
+    const two = ['20','27','30','31','32','33','34','36','39','40','41','43','44','45','46','47','48','49','51','52','53','54','55','56','57','58','60','61','62','63','64','65','66','81','82','84','86','90','91','92','93','94','95','98'];
+    if (d[0] === '0') return false;
+    if (d.length === 1) return d === '1' || d === '7';
+    if (d.length === 2) return two.indexOf(d) >= 0;
+    return d[0] !== '1' && d[0] !== '7' && two.indexOf(d.slice(0, 2)) < 0;
+  }
+  errors(v) {
+    const e = {};
+    const len = (k, max, label) => { const t = v[k].trim(); if (!t) e[k] = label + ' 입력하세요.'; else if (t.length > max) e[k] = max + '자를 넘었습니다. ' + (t.length - max) + '자를 줄이세요. 자동으로 자르지 않습니다.'; };
+    len('name', 100, '이름을'); len('addr', 300, '주소를'); len('job', 100, '직업을');
+    const cc = v.cc.trim();
+    if (!cc) e.cc = '국가번호를 입력하세요. 예: +82';
+    else if (!/^\+\d{1,3}$/.test(cc)) e.cc = '국가번호는 맨 앞 + 뒤에 숫자 1~3자리로 입력하세요. 예: +82, +84, +86';
+    else if (!this.knownCc(cc.slice(1))) e.cc = '없는 국가번호입니다. 다시 확인하세요. 예: 한국 +82, 베트남 +84, 중국 +86';
+    if (!v.phone.trim()) e.phone = '연락처를 입력하세요.';
+    else if (!/^[\d\s\-()]+$/.test(v.phone.trim())) e.phone = '전화번호에는 숫자, 공백, 하이픈, 괄호만 쓸 수 있습니다.';
+    else if ((v.cc + v.phone).length > 50) e.phone = '50자를 넘었습니다. 줄이세요.';
+    const r = v.rrn.trim();
+    if (!r) e.rrn = '주민번호를 입력하세요.';
+    else { const x = this.validRrn(r); if (x === 'len') e.rrn = '주민번호 13자리를 입력하세요.'; if (x === 'birth') e.rrn = '주민번호 앞자리의 생년월일이 맞지 않습니다. 다시 확인하세요.'; if (x === 'future') e.rrn = '주민번호 앞자리로 읽은 생년월일이 오늘 이후입니다. 7번째 숫자와 앞 6자리를 다시 확인하세요.'; }
+    return e;
+  }
+  renderVals() {
+    const s = this.state;
+    const v = s.v;
+    const all = this.errors(v);
+    // 입력 오류는 제출할 때 표시한 칸만 보여 주고, 고치면 바로 지웁니다(인터랙션 규칙 I-6)
+    const e = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { e[k] = s.tried && (!s.errAt || s.errAt[k]) ? (all[k] || '') : ''; });
+    if (s.dup) e.rrn = '이미 등록된 주민번호입니다.';
+    const c = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { c[k] = e[k] ? 'bad' : ''; });
+    const a = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { a[k] = e[k] ? 'true' : 'false'; });
+    const help = { name: 'help-name', rrn: 'help-rrn', cc: 'help-phone', phone: 'help-phone', addr: 'cnt-addr', job: 'cnt-job' };
+    const db = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { db[k] = help[k] + (e[k] ? ' err-' + k : ''); });
+    const preDup = s.pre === 'dup' && !s.dup, preFail = s.pre === 'fail' && !s.dup;
+    if (preDup || preFail) db.rrn += ' pre-rrn';
+    const rb = s.rb ? this.readBack(v.rrn) : '';
+    if (rb) db.rrn = 'rb-rrn ' + db.rrn;
+    const MAX = { name: 100, addr: 300, job: 100 }, LB = { name: '이름이', addr: '주소가', job: '직업이' };
+    const cnt = {}, ov = {}; ['name', 'addr', 'job'].forEach((k) => { const over = v[k].trim().length > MAX[k]; cnt[k] = 'field-count' + (over ? ' is-over' : ''); ov[k] = over ? LB[k] + ' ' + MAX[k] + '자를 넘었습니다.' : ''; });
+    const on = {}; ['name', 'cc', 'phone', 'addr', 'job', 'rrn'].forEach((k) => { on[k] = (ev) => this.setState({ v: Object.assign({}, this.state.v, { [k]: ev.target.value }), dup: k === 'rrn' ? false : this.state.dup, pre: k === 'rrn' ? '' : this.state.pre }); });
+    const busy = s.st === 'busy';
+    const lock = busy || s.st === 'unknown';
+    const submit = (href) => {
+      if (lock) return;
+      { const er = this.errors(this.state.v); if (Object.keys(er).length) { this.setState({ tried: true, errAt: Object.keys(er).reduce((o, k) => (o[k] = true, o), {}) }); return this.focusErr(); } }
+      if (this.state.v.rrn.replace(/[\s-]/g, '') === '7709251234567') { this.setState({ tried: true, dup: true, st: 'idle' }); return this.focusTo('#bn-dup'); }
+      this.setState({ st: 'busy', tried: true, chkMiss: false });
+      setTimeout(() => {
+        const r = this.state.result;
+        const pd = this.state.dlg && this.state.dlg.type === 'pend';
+        this.setState({ st: r === 'ok' ? 'done' : r });
+        if (pd && r !== 'unknown') this.closeDlg();
+        if (r === 'unknown') this.checkResult();
+        if (pd && r === 'unknown') return;
+        if (r === 'ok' && href) this.openDlg({ type: 'nav', href }, null);
+        else this.focusTo(r === 'ok' ? '#done-t' : (r === 'fail' ? '#bn-fail' : '#bn-unknown'));
+      }, 900);
+    };
+    const hasInput = ['name', 'phone', 'addr', 'job', 'rrn'].some((k) => v[k].trim()) || v.cc.trim() !== '+82';
+    const guard = (ev) => { if (hasInput && s.st !== 'done') { ev.preventDefault(); this.openDlg({ type: lock ? 'pend' : 'leave', href: ev.currentTarget.getAttribute('href') }, ev.currentTarget); } };
+    const d = s.dlg || {};
+    return {
+      preset: s.preset, result: s.result, preCheck: s.preCheck, v, e, c, a, on, db, cnt, ov, preDup, preFail, rb,
+      rrnInput: (ev) => {
+        const el = ev.target, raw = el.value;
+        const pos = el.selectionStart == null ? raw.length : el.selectionStart;
+        const before = raw.slice(0, pos).replace(/\D/g, '').length;
+        const val = this.fmtRrn(raw);
+        const caret = before > 6 ? before + 1 : before;
+        this.setState({ v: Object.assign({}, this.state.v, { rrn: val }), dup: false, pre: '', rb: false });
+        if (val === raw || pos >= raw.length) return;
+        setTimeout(() => { if (document.activeElement === el && el.value === val) { try { el.setSelectionRange(caret, caret); } catch (x) {} } }, 0);
+      },
+      rrnBlur: () => {
+        const cur = this.state;
+        this.setState({ rb: true });
+        if (cur.dup || this.validRrn(cur.v.rrn.trim()) !== '') return this.setState({ pre: '' });
+        if (cur.preCheck === 'fail') return this.setState({ pre: 'fail' });
+        this.setState({ pre: cur.v.rrn.replace(/[\s-]/g, '') === '7709251234567' ? 'dup' : '' });
+      },
+      onPreCheck: (ev) => this.setState({ preCheck: ev.target.value, pre: '' }),
+      errSum: (() => { const L = { name: '이름', rrn: '주민번호', cc: '국가번호', phone: '연락처', addr: '주소', job: '직업' }; const k = ['name', 'rrn', 'cc', 'phone', 'job', 'addr'].filter((x) => e[x] && !(x === 'rrn' && s.dup)); return k.length ? '확인할 항목 ' + k.length + '개: ' + k.map((x) => L[x]).join(', ') + '. 표시한 칸을 고친 뒤 다시 등록하세요.' : ''; })(),
+      noSubmit: (ev) => ev.preventDefault(),
+      n: { name: v.name.trim().length, addr: v.addr.trim().length, job: v.job.trim().length },
+      busy, lock, lockA: lock ? 'true' : 'false',
+      busyMsg: busy ? '등록 중입니다. 잠시 기다리세요.' : (s.chk ? '등록 결과를 확인하고 있습니다.' : ''),
+      submitLabel: busy ? '등록 중…' : (s.st === 'fail' || s.st === 'none' ? '다시 등록' : '등록'),
+      done: s.st === 'done', notDone: s.st !== 'done',
+      bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown', bnNone: s.st === 'none', bnDup: s.dup,
+      unknownMsg: (s.chkMiss && !s.chk ? '아직 등록 결과를 확인하지 못했습니다. 다시 등록하지 말고 잠시 뒤 다시 확인하세요. ' : '응답이 끊겨 등록 결과를 확인 중입니다… ') + '같은 환자가 두 번 등록되지 않도록 확인이 끝날 때까지 기다리세요. 확인이 끝나면 입력을 다시 고칠 수 있습니다.',
+      unkCls: s.chkMiss && !s.chk ? 'notice notice-warning' : 'notice notice-neutral', chkMiss: s.chkMiss && !s.chk, chkA: s.chk ? 'true' : 'false', recheckLabel: s.chk ? '확인 중…' : '다시 확인',
+      checkRes: s.checkRes, onCheckRes: (ev) => this.setState({ checkRes: ev.target.value }),
+      submit: () => submit(),
+      enterKey: (ev) => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') submit(); },
+      guard,
+      guardDuplicate: (ev) => { if (lock) guard(ev); },
+      dlgOn: !!s.dlg, dLeave: d.type === 'leave', dPend: d.type === 'pend', dNav: d.type === 'nav', leaveHref: d.href || '',
+      closeDlg: () => this.closeDlg(),
+      leaveSave: () => { const href = d.href; this.closeDlg(); submit(href); },
+      recheck: () => this.checkResult(),
+      pendMsg: busy ? '등록 요청을 보냈고 결과를 기다리는 중입니다. 이미 등록됐을 수 있으니 결과를 확인한 뒤 나가세요. 지금 나가면 이 화면에서 결과를 볼 수 없습니다.' : '응답이 끊겨 등록됐는지 아직 모릅니다. 이미 등록됐을 수 있으니 결과를 확인한 뒤 나가세요. 지금 나가면 이 화면에서 결과를 볼 수 없습니다.',
+      pendCheck: () => { const st = this.state.st; this.closeDlg(); if (st === 'unknown') this.checkResult(); else if (st === 'done') this.focusTo('#done-t'); },
+      onPreset: (ev) => { const k = ev.target.value; this.setState({ preset: k, v: Object.assign({}, this.presets()[k]), tried: k === 'errs' || k === 'rrnBad', errAt: null, st: 'idle', chk: false, chkMiss: false, dup: false, pre: '', rb: false }); },
+      onResult: (ev) => this.setState({ result: ev.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+/*
+  산재환자 노무 관리 프로그램 — 디자인 토큰
+  원본 값: 프로젝트 루트 DESIGN.md (IBM, Carbon 분석). 값을 바꿀 때는 DESIGN.md가 아니라
+  AGENTS.md의 DESIGN.md 적용 메모에 사용자 확인 후 적고, 이 파일을 함께 고칩니다.
+  "추가 제안" 표시가 있는 값은 DESIGN.md에 없는 값으로, 2026-10-18 사용자 확인을 받아 AGENTS.md에 적었습니다.
+*/
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans KR";
+  src: url("fonts/IBMPlexSansKR-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans KR";
+  src: url("fonts/IBMPlexSansKR-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 색 — DESIGN.md colors */
+  --color-primary: #0f62fe;
+  --color-on-primary: #ffffff;
+  --color-ink: #161616;
+  --color-ink-muted: #525252;
+  --color-ink-subtle: #8c8c8c;
+  --color-canvas: #ffffff;
+  --color-surface-1: #f4f4f4;
+  --color-surface-2: #e0e0e0;
+  --color-inverse-canvas: #161616;
+  --color-inverse-surface-1: #262626;
+  --color-inverse-ink: #ffffff;
+  --color-inverse-ink-muted: #c6c6c6;
+  --color-hairline: #e0e0e0;
+  --color-hairline-strong: #161616;
+  --color-blue-60: #0043ce;
+  --color-blue-80: #002d9c;
+  --color-blue-hover: #0050e6;
+  --color-success: #24a148;
+  --color-warning: #f1c21b;
+  --color-error: #da1e28;
+  --color-info: #0f62fe;
+
+  /* 추가 제안 — DESIGN.md에 없음. Carbon 값. 2026-10-18 사용자 확인 */
+  --color-error-hover: #b81921;              /* 위험 버튼 마우스 올림 */
+  --color-overlay: rgba(22, 22, 22, 0.5);    /* 확인 창 뒤 화면 가림 */
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.3); /* 확인 창, 펼침 목록, 짧은 알림 */
+
+  /* 글꼴 — 영문은 IBM Plex Sans, 한글은 IBM Plex Sans KR */
+  --font-family: "IBM Plex Sans", "IBM Plex Sans KR", "Helvetica Neue", Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+
+  /* 글자 크기 — DESIGN.md typography 중 업무 화면에 쓰는 것만. display-*는 쓰지 않습니다 */
+  --type-headline-size: 32px;      --type-headline-line: 1.25;   --type-headline-track: 0;
+  --type-card-title-size: 24px;    --type-card-title-line: 1.33; --type-card-title-track: 0;
+  --type-subhead-size: 20px;       --type-subhead-line: 1.40;    --type-subhead-track: 0;
+  --type-body-lg-size: 18px;       --type-body-lg-line: 1.50;    --type-body-lg-track: 0;
+  --type-body-size: 16px;          --type-body-line: 1.50;       --type-body-track: 0.16px;
+  --type-body-sm-size: 14px;       --type-body-sm-line: 1.29;    --type-body-sm-track: 0.16px;
+  --type-caption-size: 12px;       --type-caption-line: 1.33;    --type-caption-track: 0.32px;
+
+  /* 간격 — DESIGN.md spacing (4px 단위) */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+
+  /* 모서리 — 기본은 0. 작은 표시(xs)와 둥근 점(full)만 예외 */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-full: 9999px;
+
+  /* 크기 */
+  --size-top-nav: 48px;            /* DESIGN.md top-nav height */
+  --size-content-max: 1584px;      /* DESIGN.md 최대 격자 폭 */
+  --size-page-max: 1312px;         /* 업무 화면 본문 최대 폭. DESIGN.md Desktop-XL(2026-11-08 결정 2), 2026-11-28 가운데 정렬 */
+  --size-border: 1px;
+  --size-focus: 2px;
+}

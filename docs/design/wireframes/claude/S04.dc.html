@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-04 관리자 비밀번호 찾기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld input{font:inherit;padding:8px;border:1px solid #555;min-height:40px}
+.fld input.bad{border:2px solid #b3261e}
+.fld input:disabled{background:#eee;color:#555}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>단계
+<select value="{{stage}}" onChange="{{onStage}}">
+<option value="req">1. 찾기 요청 (S-01에서 옴)</option>
+<option value="link">2. 메일의 재설정 링크를 엶</option>
+</select>
+</label>
+<label>다음 요청 결과
+<select value="{{reqRes}}" onChange="{{onReqRes}}">
+<option value="ok">접수 (같은 안내)</option>
+<option value="limit">반복 요청 제한</option>
+<option value="fail">연결 실패</option>
+</select>
+</label>
+<label>링크 상태
+<select value="{{link}}" onChange="{{onLink}}">
+<option value="valid">15분 안, 처음 사용</option>
+<option value="expired">15분 지남</option>
+<option value="used">이미 사용했거나 새 링크로 바뀜</option>
+</select>
+</label>
+<label>다음 저장 결과
+<select value="{{saveRes}}" onChange="{{onSaveRes}}">
+<option value="done">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-04 관리자 비밀번호 찾기</b>
+<span>근거 기능 명세: FS-09-09 · 함께 반영: FS-09-01, FS-09-07</span>
+<span>흐름: F-00, F-08 · 접속 전 화면이라 상단 메뉴 없음</span>
+</div>
+
+<div class="app" style="min-height: 620px; display: flex; justify-content: center; align-items: flex-start; padding: 48px 16px">
+<div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px" onKeyDown="{{enterKey}}">
+
+<sc-if value="{{isReq}}" hint-placeholder-val="{{true}}">
+<div><a href="Main.dc.html">← 로그인으로 돌아가기</a></div>
+<h1 style="margin: 0; font-size: 22px">관리자 비밀번호 찾기</h1>
+<p style="margin: 0">관리자 계정만 찾을 수 있습니다. 인증한 복구 이메일로 비밀번호 재설정 링크를 보냅니다.</p>
+<p class="hint" style="margin: 0">직원은 관리자에게 비밀번호 재설정을 요청하세요.</p>
+
+<sc-if value="{{reqBanner}}" hint-placeholder-val="{{false}}"><div class="{{reqCls}}" role="{{reqRole}}">{{reqBanner}}</div></sc-if>
+
+<div class="fld">
+<label for="rk">{{keyLabel}}</label>
+<input id="rk" type="{{keyType}}" class="{{rkCls}}" value="{{rk}}" onInput="{{onRk}}" disabled="{{busy}}" autocomplete="{{keyAuto}}">
+<span class="hint">{{keyHint}}</span>
+<sc-if value="{{rkErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{rkErr}}</span></sc-if>
+</div>
+<div class="row"><button type="button" class="btn pri" onClick="{{request}}" disabled="{{busy}}">{{reqLabel}}</button><a class="btn" href="Main.dc.html">취소</a></div>
+
+<div style="border-top: 1px solid #ccc; padding-top: 12px; display: flex; flex-direction: column; gap: 4px">
+<b style="font-size: 13px">복구 이메일을 쓸 수 없을 때</b>
+<span class="hint">먼저 메일 제공자의 계정 복구를 이용하세요. 그래도 안 되면 법인 책임자의 신원을 따로 확인하는 운영 절차를 따릅니다. [담당자와 연락 방법: 운영 설계에서 정함]</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isLink}}" hint-placeholder-val="{{false}}">
+<h1 style="margin: 0; font-size: 22px">관리자 새 비밀번호 정하기</h1>
+
+<sc-if value="{{linkBad}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert"><span>{{linkBadText}}</span><button type="button" class="btn pri" onClick="{{toReq}}" autoFocus="{{true}}">비밀번호 찾기 다시 요청</button></div>
+</sc-if>
+
+<sc-if value="{{linkOk}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{saveDone}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status"><span><b>새 비밀번호로 바꿨습니다.</b> 모든 기기의 로그인이 종료되었습니다. 새 비밀번호로 로그인하세요.</span><a id="go" class="btn pri" href="Main.dc.html" autoFocus="{{true}}">로그인 화면으로</a></div>
+</sc-if>
+<sc-if value="{{saveNotDone}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0">새 비밀번호를 저장하면 이 계정의 모든 기기에서 로그인이 종료되고, 저장하지 않은 내용은 남지 않습니다. 저장한 뒤 새 비밀번호로 직접 로그인하세요.</p>
+<span class="hint">링크는 15분 동안 한 번만 쓸 수 있습니다.</span>
+<sc-if value="{{saveErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>비밀번호를 바꾸지 못했습니다. 기존 비밀번호는 그대로입니다. 다시 저장하세요. 문의 번호: R-20261011-1012</span></div></sc-if>
+<sc-if value="{{saving}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">새 비밀번호를 저장하는 중입니다… 버튼을 다시 누르지 않아도 됩니다.</div></sc-if>
+<sc-if value="{{unknown}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>응답이 끊겨 비밀번호가 바뀌었는지 확인하지 못했습니다. 아직 완료로 처리하지 않았습니다. 결과를 확인하세요.</span><button type="button" class="btn" onClick="{{check}}" autoFocus="{{true}}">결과 확인</button></div></sc-if>
+<div class="fld">
+<label for="np">새 비밀번호</label>
+<input id="np" type="password" inputmode="numeric" class="{{npCls}}" value="{{np}}" onInput="{{onNp}}" disabled="{{lock}}" autocomplete="new-password">
+<span class="hint">숫자 4~10자리</span>
+<sc-if value="{{npErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{npErr}}</span></sc-if>
+</div>
+<div class="fld">
+<label for="np2">새 비밀번호 확인</label>
+<input id="np2" type="password" inputmode="numeric" class="{{np2Cls}}" value="{{np2}}" onInput="{{onNp2}}" disabled="{{lock}}" autocomplete="new-password">
+<sc-if value="{{np2Err}}" hint-placeholder-val="{{false}}"><span class="ferr">{{np2Err}}</span></sc-if>
+</div>
+<div class="row"><button type="button" class="btn pri" onClick="{{save}}" disabled="{{lock}}">{{saveLabel}}</button></div>
+</sc-if>
+</sc-if>
+</sc-if>
+</div>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>찾기 요청에 입력할 값 (제안, 2026-10-11 사용자 확인)</b> 로그인과 같은 식별값인 이름을 받습니다. 메일은 그 계정에 인증한 복구 주소로만 보냅니다. 계정이 있는지 드러내지 않는 같은 안내를 보입니다. FS-09-09에 정해지지 않은 부분이라 고객 확인 질문 모음에도 넣었습니다.</li>
+<li><b>고객·보안 확인 질문: 찾기 반복 제한</b> 제한 수치가 정해지지 않아 안내에 대기 시간을 넣지 않았습니다. IA-Q07의 로그인 실패 제한과 함께 정합니다.</li>
+<li><b>고객·보안 확인 질문: 이메일 분실 때 신원 확인</b> 신원 확인 담당, 증빙, 연락 방법은 운영 설계에서 정합니다(FS-09-09 후속 확인). 화면에는 자리만 두었습니다.</li>
+<li><b>링크를 연 화면</b> 링크로 연 화면도 로그인 전 화면이라 상단 메뉴가 없습니다. 저장한 뒤 자동으로 로그인하지 않고 S-01로 보냅니다(FS-09-09). S-01에는 "이메일로 비밀번호 재설정 완료" 안내가 있습니다.</li>
+<li><b>실패 때 입력 유지 (2026-10-11 사용자 확인)</b> 저장에 실패해도 새 비밀번호를 지우지 않습니다. 칸은 가려져 있습니다. <b>보안 검토 질문:</b> 보안 검토 때 다시 봅니다.</li>
+<li><b>새 비밀번호 조건</b> 숫자 4~10자리만 검사합니다. 이전 비밀번호와 달라야 하는지는 명세에 없어 넣지 않았습니다.</li>
+<li><b>저장 상태</b> 링크가 한 번만 쓰이므로 충돌 대신 "이미 사용한 링크"를 보입니다. 응답이 끊기면 결과를 확인하게 했습니다.</li>
+<li><b>문구</b> "계정이 있는지 드러내지 않는 같은 안내"는 명세 규칙이고, 문장은 copy.md 형식으로 썼습니다(제안).</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { stage: 'req', key: 'name', reqRes: 'ok', link: 'valid', saveRes: 'done',
+      rk: '', rkErr: '', busy: false, reqSt: '', np: '', np2: '', tried: false, saveSt: '' };
+  }
+  pwErrs(s) {
+    const e = { np: '', np2: '' };
+    if (!s.np) e.np = '새 비밀번호를 입력하세요.';
+    else if (!/^\d{4,10}$/.test(s.np)) e.np = '비밀번호는 숫자 4~10자리로 입력하세요.';
+    if (!e.np && s.np2 !== s.np) e.np2 = '비밀번호 확인이 맞지 않습니다. 같은 번호를 입력하세요.';
+    return e;
+  }
+  componentDidUpdate() { const a = document.getElementById('go'); if (a && this._gf !== a) { this._gf = a; a.focus(); } else if (!a) { this._gf = null; } }
+  renderVals() {
+    const s = this.state;
+    const isMail = false;
+    const request = () => {
+      if (s.busy) return;
+      const v = s.rk.trim();
+      if (!v) return this.setState({ rkErr: isMail ? '이메일 주소를 입력하세요.' : '이름을 입력하세요.' });
+      if (isMail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return this.setState({ rkErr: '이메일 주소 형식이 맞지 않습니다. 예: name@example.com' });
+      this.setState({ busy: true, rkErr: '', reqSt: '' });
+      setTimeout(() => this.setState({ busy: false, reqSt: this.state.reqRes }), 800);
+    };
+    const reqMsgs = {
+      ok: ['요청을 받았습니다. 입력한 정보가 인증한 복구 이메일이 있는 관리자 계정과 맞으면, 그 이메일로 비밀번호 재설정 링크를 보냈습니다. 링크는 15분 동안 한 번만 쓸 수 있습니다. 메일이 오지 않으면 받은편지함과 스팸함을 확인한 뒤 다시 요청하세요. 다시 요청하면 이전 링크는 쓸 수 없습니다.', 'ban', 'status'],
+      limit: ['요청이 너무 많습니다. 잠시 뒤 다시 요청하세요.', 'ban e', 'alert'],
+      fail: ['요청을 보내지 못했습니다. 잠시 뒤 다시 시도하세요. 문의 번호: R-20261011-1005', 'ban e', 'alert']
+    };
+    const R = reqMsgs[s.reqSt] || [];
+    const e = s.tried ? this.pwErrs(s) : { np: '', np2: '' };
+    const save = () => {
+      if (s.saveSt === 'busy' || s.saveSt === 'done' || s.saveSt === 'unknown') return;
+      const er = this.pwErrs(s);
+      if (er.np || er.np2) return this.setState({ tried: true });
+      this.setState({ saveSt: 'busy', tried: false });
+      setTimeout(() => this.setState({ saveSt: this.state.saveRes }), 900);
+    };
+    const lock = s.saveSt === 'busy' || s.saveSt === 'unknown';
+    const isLink = s.stage === 'link';
+    return {
+      stage: s.stage, reqRes: s.reqRes, link: s.link, saveRes: s.saveRes,
+      isReq: !isLink, isLink,
+      keyLabel: isMail ? '복구 이메일 주소' : '관리자 이름',
+      keyType: isMail ? 'email' : 'text', keyAuto: isMail ? 'email' : 'username',
+      keyHint: isMail ? '관리자 계정에 인증한 복구 이메일을 입력하세요.' : '로그인할 때 쓰는 이름을 입력하세요. 동명이인은 번호까지 입력하세요. 예: 김하늘(1)',
+      rk: s.rk, rkErr: s.rkErr, rkCls: s.rkErr ? 'bad' : '', busy: s.busy,
+      reqLabel: s.busy ? '요청하는 중…' : '재설정 링크 받기', request,
+      reqBanner: R[0] || '', reqCls: R[1] || 'ban', reqRole: R[2] || 'status',
+      onRk: (ev) => this.setState({ rk: ev.target.value }),
+      linkBad: s.link !== 'valid', linkOk: s.link === 'valid',
+      linkBadText: s.link === 'expired' ? '링크의 유효 시간 15분이 지났습니다. 비밀번호 찾기를 다시 요청하세요.' : '이미 사용했거나 더 이상 쓸 수 없는 링크입니다. 새 링크를 요청했다면 가장 최근 메일의 링크를 쓰세요. 아니면 비밀번호 찾기를 다시 요청하세요.',
+      toReq: () => this.setState({ stage: 'req', reqSt: '', rk: '' }),
+      saveDone: s.saveSt === 'done', saveNotDone: s.saveSt !== 'done',
+      saveErr: s.saveSt === 'fail', saving: s.saveSt === 'busy', unknown: s.saveSt === 'unknown',
+      check: () => { this.setState({ saveSt: 'busy' }); setTimeout(() => this.setState({ saveSt: 'done' }), 700); },
+      np: s.np, np2: s.np2, npErr: e.np, np2Err: e.np2, npCls: e.np ? 'bad' : '', np2Cls: e.np2 ? 'bad' : '',
+      onNp: (ev) => this.setState({ np: ev.target.value }), onNp2: (ev) => this.setState({ np2: ev.target.value }),
+      lock, saveLabel: s.saveSt === 'busy' ? '저장하는 중…' : '새 비밀번호 저장', save,
+      enterKey: (ev) => { if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return; if (isLink) save(); else request(); },
+      onStage: (ev) => this.setState({ stage: ev.target.value, reqSt: '', saveSt: '', tried: false, np: '', np2: '' }),
+      onReqRes: (ev) => this.setState({ reqRes: ev.target.value }),
+      onLink: (ev) => this.setState({ link: ev.target.value, saveSt: '' }),
+      onSaveRes: (ev) => this.setState({ saveRes: ev.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

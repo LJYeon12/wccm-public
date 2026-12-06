@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-52 양식 목록·등록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.sub{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #999;padding:4px 16px;background:#f7f7f7}
+.sub a{padding:6px 12px;color:#111;text-decoration:none;border-bottom:3px solid transparent}
+.sub a.on{border-bottom-color:#111;font-weight:bold}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.wf input,.wf select{font:inherit;padding:6px 8px;border:1px solid #555;min-height:36px;max-width:100%;background:#fff}
+.wf input.bad{border:2px solid #b3261e}
+.fld{display:flex;flex-direction:column;gap:4px}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.sec{border:1px solid #999;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec h2{margin:0;font-size:16px}
+.tbox{border:1px solid #999}
+.gr{display:grid;grid-template-columns:minmax(0,2fr) 70px 64px minmax(0,1fr) 48px 90px minmax(0,1.6fr);column-gap:10px;padding:8px;border-bottom:1px solid #ccc;align-items:start}
+.gh{background:#eee;font-weight:bold;font-size:13px}
+.acts-r{display:flex;flex-wrap:wrap;gap:6px}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:100px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:30}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="admin">관리자 이서준</option>
+<option value="staff">직원 박지현 (주소로 직접 엶)</option>
+</select>
+</label>
+<label>목록
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="empty">등록 양식 없음</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>다음에 고를 파일
+<select value="{{pick}}" onChange="{{onPick}}">
+<option value="hwp">정상 HWP</option>
+<option value="hwpx">정상 HWPX</option>
+<option value="big">20MB 넘음</option>
+<option value="broken">읽을 수 없음</option>
+<option value="locked">암호 걸림</option>
+<option value="pdf">PDF (지원 안 함)</option>
+<option value="dup">이미 등록한 같은 파일</option>
+<option value="same">이름 같고 판본 다름</option>
+</select>
+</label>
+<label>다음 처리 결과
+<select value="{{next}}" onChange="{{onNext}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김</option>
+<option value="noauth">관리자 권한이 해제됨</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-52 양식 목록·등록</b>
+<span>근거 기능 명세: FS-04-01, FS-04-03</span>
+<span>흐름: F-09</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html">마이페이지</a>
+<a href="S20.dc.html">환자</a>
+<a href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{true}}"><a href="S50.dc.html" class="on">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html">로그아웃</a>
+</nav>
+
+<sc-if value="{{denied}}" hint-placeholder-val="{{false}}">
+<div style="padding: 32px 16px; max-width: 720px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 20px">이 화면을 열 수 없습니다</h1>
+<div class="ban e" role="alert">관리자만 쓸 수 있는 화면입니다. 필요한 일은 관리자에게 요청하세요.</div>
+<div><a class="btn" href="S10.dc.html">마이페이지로</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{true}}">
+<nav class="sub" aria-label="관리자 메뉴">
+<a href="S50.dc.html">직원 계정</a>
+<a href="S51.dc.html">공통 입력 항목</a>
+<a href="S52.dc.html" class="on" aria-current="page">양식 목록·등록</a>
+</nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="max-width: 1200px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 20px">양식 목록·등록</h1>
+
+<section class="sec" aria-labelledby="h-up">
+<h2 id="h-up">새 양식 등록</h2>
+<span class="hint">HWP와 HWPX 파일을 등록할 수 있습니다. 파일당 20MB까지입니다. PDF는 원본 대조용이라 편집 양식으로 등록하지 않습니다. 등록에 실패한 파일은 직원의 양식 선택 목록에 나오지 않습니다. 등록한 양식도 공용 폼 설정에서 가상값 대조를 마치고 "직원에게 적용"을 하기 전에는 직원 선택 목록에 나오지 않습니다.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start" onKeyDown="{{upKey}}">
+<div class="fld"><span>양식 파일</span><div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><button type="button" class="btn" onClick="{{choose}}" disabled="{{upBusy}}">파일 고르기</button><span>{{fileText}}</span></div><sc-if value="{{fileErr}}" hint-placeholder-val="{{false}}"><span class="ferr" style="max-width: 520px">{{fileErr}}</span></sc-if></div>
+<div class="fld"><label for="grp">양식 그룹</label><select id="grp" value="{{grp}}" onChange="{{onGrp}}" class="{{grpCls}}"><option value="">고르세요</option><option value="1">[그룹 1]</option><option value="2">[그룹 2]</option><option value="3">[그룹 3]</option><option value="4">[그룹 4]</option><option value="5">[그룹 5]</option><option value="6">[그룹 6]</option><option value="7">[그룹 7]</option><option value="8">[그룹 8]</option></select><sc-if value="{{grpErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{grpErr}}</span></sc-if></div>
+<div class="fld"><label for="fnm">표시 이름</label><input id="fnm" class="{{fnmCls}}" value="{{fnm}}" onInput="{{onFnm}}" style="width: 300px"><span class="hint">{{fnmHint}}</span><sc-if value="{{fnmErr}}" hint-placeholder-val="{{false}}"><span class="ferr" style="max-width: 300px">{{fnmErr}}</span></sc-if></div>
+<div class="fld"><label for="ver">판본·개정일</label><input id="ver" class="{{verCls}}" value="{{ver}}" onInput="{{onVer}}" placeholder="예: 2025.01 개정" style="width: 180px"><span class="hint">관리자가 입력합니다.</span><sc-if value="{{verErr}}" hint-placeholder-val="{{false}}"><span class="ferr">{{verErr}}</span></sc-if></div>
+<div style="padding-top: 26px"><button type="button" class="btn pri" onClick="{{register}}" disabled="{{upBusy}}">{{upLabel}}</button></div>
+</div>
+<sc-if value="{{upMsg}}" hint-placeholder-val="{{false}}"><div class="{{upMsgCls}}" role="{{upMsgRole}}"><span>{{upMsg}}</span><sc-if value="{{upDone}}" hint-placeholder-val="{{false}}"><a id="go" class="btn pri sm" href="S53.dc.html">공용 폼 설정으로</a></sc-if></div></sc-if>
+</section>
+
+<section class="sec" aria-labelledby="h-list">
+<h2 id="h-list">등록한 양식{{countText}}</h2>
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">양식 목록을 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{listErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: F-20261011-1151</span><button type="button" class="btn sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">등록한 양식이 없습니다. 위에서 양식 파일을 등록하세요.</div></sc-if>
+<sc-if value="{{actErr}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert">{{actErr}}</div></sc-if>
+<sc-if value="{{actUnknown}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>응답이 끊겨 처리됐는지 확인하지 못했습니다. 다시 하기 전에 현재 상태를 확인하세요.</span><button type="button" class="btn sm" onClick="{{actCheck}}">현재 상태 확인</button></div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+<div class="tbox" role="table" aria-label="등록한 양식">
+<div class="gr gh" role="row"><span role="columnheader">양식 이름</span><span role="columnheader">그룹</span><span role="columnheader">형식</span><span role="columnheader">판본·개정일</span><span role="columnheader">쪽</span><span role="columnheader">상태</span><span role="columnheader">행동</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div class="gr" role="row">
+<span role="cell"><b>{{r.name}}</b></span>
+<span role="cell">{{r.grp}}</span>
+<span role="cell">{{r.fmt}}</span>
+<span role="cell">{{r.ver}}</span>
+<span role="cell">{{r.pages}}</span>
+<span role="cell">{{r.stText}}</span>
+<span role="cell" class="acts-r">
+<a class="btn sm" href="S53.dc.html">{{r.setLabel}}</a>
+<sc-if value="{{r.on}}" hint-placeholder-val="{{true}}"><button type="button" class="btn sm" onClick="{{r.stop}}" disabled="{{busy}}">사용 중지</button></sc-if>
+<sc-if value="{{r.off}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm" onClick="{{r.resume}}" disabled="{{busy}}">다시 사용</button></sc-if>
+<button type="button" class="btn sm" onClick="{{r.del}}" disabled="{{busy}}">삭제</button>
+</span>
+</div>
+</sc-for>
+</div>
+<span class="hint">사용 중지한 양식은 새 작성에서 고를 수 없습니다. 이미 만든 문서와 작성 중인 작업은 그대로 쓸 수 있고, 다시 사용하면 파일과 설정이 그대로 돌아옵니다. "설정 전" 양식은 직원 선택 목록에 나오지 않습니다.</span>
+</sc-if>
+</section>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<h2 id="dlg-t">양식을 삭제할까요?</h2>
+<div>양식: <b>{{dName}}</b></div>
+<p style="margin: 0">새 작성에서 선택할 수 없으며 기존 문서와 작성 중 작업은 유지됩니다</p>
+<p class="hint" style="margin: 0">삭제한 양식은 되돌릴 수 없습니다. 잠시 숨기려면 삭제 대신 "사용 중지"를 쓰세요.</p>
+<div class="acts"><button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button><button type="button" class="btn pri" onClick="{{doDel}}">삭제</button></div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>고객 확인 질문: 양식 목록</b> 8개 그룹의 실제 양식 이름, 판본·개정일, 페이지 수는 가짜 자료입니다. 실제 값은 고객 자료가 필요합니다.</li>
+<li><b>판본·개정일 (사용자 확정)</b> 파일에서 읽지 않고 관리자가 등록할 때 입력합니다. 이름이 같고 판본이 다르면 구분 이름을 입력하게 합니다(FS-04-01). 입력 형식은 자유 문자로 두었습니다.</li>
+<li><b>설정 전 양식 (제안, 사용자 확정)</b> 등록 직후에는 "설정 전"으로 표시하고 직원 선택 목록에 보이지 않습니다. S-53에서 가상값 대조를 마치고 "직원에게 적용"을 하면 "사용 중"이 됩니다. 설정 전 양식에는 사용 중지 버튼을 두지 않았습니다.</li>
+<li><b>그룹 고르기 (제안, 사용자 확정)</b> 등록할 때 8개 그룹 중 하나를 고릅니다. 그룹 이름은 고객 자료가 필요합니다.</li>
+<li><b>사용 중지와 다시 사용</b> 되돌릴 수 있는 행동이라 확인 창 없이 바로 처리하고 결과를 알립니다. 삭제만 확인 창을 띄웁니다. 확인 창 문구의 둘째 줄은 FS-04-03의 명세 문구입니다.</li>
+<li><b>20MB 기준</b> 실제 최대 묶음이 이 크기를 넘는지는 검증이 남아 있습니다(FS-04-01 후속 확인).</li>
+<li><b>문구 제안</b> 등록 실패 문구는 명세에 정한 문구가 없어 이유와 다시 고르는 방법을 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1450}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'admin', listState: 'normal', pick: 'hwp', next: 'ok', forms: this.forms0(), file: null, grp: '', fnm: '', ver: '', tried: false, upSt: '', upMsg: null, busy: '', actErr: '', pend: null, dlg: null, toast: '' };
+  }
+  forms0() { return [
+    { id: 'f3', name: '[양식 묶음 3] 요양·급여 신청 묶음', grp: '[그룹 3]', fmt: 'HWPX', ver: '2025.01 개정(가상)', pages: 5, st: 'on' },
+    { id: 'f5', name: '[양식 묶음 5] 요양·급여 청구 묶음', grp: '[그룹 5]', fmt: 'HWP', ver: '2024.07 개정(가상)', pages: 4, st: 'on', pend: true },
+    { id: 'f7', name: '[양식 묶음 7] 장해급여 청구 묶음', grp: '[그룹 7]', fmt: 'HWP', ver: '2025.03 개정(가상)', pages: 7, st: 'on' },
+    { id: 'f1', name: '[양식 묶음 1] 증명·확인 양식', grp: '[그룹 1]', fmt: 'HWP', ver: '2023.12 개정(가상)', pages: 2, st: 'off' },
+    { id: 'f8', name: '[양식 묶음 8] 증명·확인 양식', grp: '[그룹 8]', fmt: 'HWPX', ver: '2025.06 개정(가상)', pages: 1, st: 'setup' }
+  ]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  componentDidUpdate() { const a = document.getElementById('go'); if (a && this._gf !== a) { this._gf = a; a.focus(); } else if (!a) { this._gf = null; } }
+  renderVals() {
+    const s = this.state;
+    const isAdmin = s.role === 'admin';
+    const files = {
+      hwp: { n: '요양급여신청서_2025개정.hwp', size: '1.2MB' }, hwpx: { n: '휴업급여청구서.hwpx', size: '860KB' },
+      big: { n: '장해급여_전체묶음_스캔포함.hwp', size: '27.4MB' }, broken: { n: '보험급여청구서(손상).hwp', size: '412KB' },
+      locked: { n: '평균임금정정청구서_암호.hwpx', size: '530KB' }, pdf: { n: '요양급여신청서_원본.pdf', size: '2.1MB' },
+      dup: { n: '장해급여청구서.hwp', size: '3.3MB' }, same: { n: '요양급여신청서.hwp', size: '1.4MB' }
+    };
+    const fileErrs = {
+      big: '파일이 20MB를 넘어 등록하지 않았습니다. 20MB 이하로 나눈 파일을 고르세요.',
+      broken: '파일을 읽을 수 없어 등록하지 않았습니다. 한글 프로그램에서 열리는지 확인한 뒤 다시 고르세요.',
+      locked: '암호가 걸린 문서라 등록하지 않았습니다. 암호를 푼 파일을 고르세요.',
+      pdf: 'PDF는 편집 양식으로 등록할 수 없습니다. 같은 양식의 HWP나 HWPX 파일을 고르세요. PDF는 원본 대조용입니다.',
+      dup: '이미 등록한 파일과 같습니다. 등록하지 않았습니다. 등록한 양식: [양식 묶음 7] 장해급여 청구 묶음'
+    };
+    const f = s.file ? files[s.file] : null;
+    const fileErr = s.file && fileErrs[s.file] ? fileErrs[s.file] : '';
+    const sameName = s.file === 'same' && s.fnm.trim() === '[양식 묶음 3] 요양·급여 신청 묶음';
+    const grpErr = s.tried && !s.grp ? '양식 그룹을 고르세요.' : '';
+    let fnmErr = '';
+    if (s.tried && !s.fnm.trim()) fnmErr = '표시 이름을 입력하세요.';
+    else if (s.tried && sameName) fnmErr = '같은 이름의 양식이 있습니다. 판본이 다르면 구분할 수 있는 이름을 입력하세요. 예: 요양·급여 신청 묶음 (2025 개정)';
+    const verErr = s.tried && !s.ver.trim() ? '판본·개정일을 입력하세요.' : '';
+    const register = () => {
+      if (s.upSt === 'busy') return;
+      if (!s.file) return this.setState({ tried: false, upMsg: ['등록할 파일을 먼저 고르세요.', 'ban e', 'alert'] });
+      if (fileErr) return;
+      if (!s.grp || !s.fnm.trim() || !s.ver.trim() || sameName) return this.setState({ tried: true, upMsg: null });
+      this.setState({ upSt: 'busy', tried: false, upMsg: null });
+      setTimeout(() => {
+        const r = this.state.next;
+        if (r === 'ok') {
+          const nf = { id: 'n' + Date.now(), name: this.state.fnm.trim(), grp: '[그룹 ' + this.state.grp + ']', fmt: this.state.file === 'hwpx' ? 'HWPX' : 'HWP', ver: this.state.ver.trim(), pages: '–', st: 'setup' };
+          this.setState({ upSt: '', forms: [nf].concat(this.state.forms), file: null, grp: '', fnm: '', ver: '', upMsg: ['등록했습니다: ' + nf.name + '. 아직 직원 선택 목록에 나오지 않습니다. 공용 폼 설정에서 칸을 연결하고 가상값으로 대조한 뒤 직원에게 적용하세요.', 'ban', 'status', true] });
+        } else if (r === 'noauth') {
+          this.setState({ upSt: '', upMsg: ['관리자 권한이 해제되어 처리하지 못했습니다. 양식을 등록하지 않았습니다. 필요하면 다른 관리자에게 요청하세요.', 'ban e', 'alert'] });
+        } else if (r === 'fail') {
+          this.setState({ upSt: '', upMsg: ['등록하지 못했습니다. 고른 파일과 입력은 그대로 있습니다. 다시 등록하세요. 문의 번호: F-20261011-1158', 'ban e', 'alert'] });
+        } else {
+          this.setState({ upSt: '', upMsg: ['응답이 끊겨 등록됐는지 확인하지 못했습니다. 다시 등록하기 전에 아래 목록을 확인하세요.', 'ban e', 'alert'] });
+        }
+      }, 1000);
+    };
+    const U = s.upMsg || [];
+    const forms = s.listState === 'empty' ? [] : s.forms;
+    const act = (id, kind) => {
+      if (s.busy) return;
+      this.setState({ busy: kind, pend: { id, kind }, actErr: '', dlg: null });
+      setTimeout(() => {
+        const r = this.state.next;
+        if (r === 'ok') return this.finish(id, kind);
+        if (r === 'noauth') return this.setState({ busy: '', actErr: '관리자 권한이 해제되어 처리하지 못했습니다. 목록과 상태는 그대로입니다. 필요하면 다른 관리자에게 요청하세요.' });
+        if (r === 'fail') return this.setState({ busy: '', actErr: (kind === 'del' ? '삭제하지' : '상태를 바꾸지') + ' 못했습니다. 목록과 상태는 그대로입니다. 다시 시도하세요. 문의 번호: F-20261011-1203' });
+        this.setState({ busy: 'unknown' });
+      }, 800);
+    };
+    const rows = forms.map((x) => ({
+      name: x.name, grp: x.grp, fmt: x.fmt, ver: x.ver, pages: x.pages,
+      stText: x.st === 'on' ? (x.pend ? '사용 중 · 바뀐 설정 적용 전' : '사용 중') : (x.st === 'off' ? '사용 중지' : '설정 전 · 직원 목록에 안 보임'),
+      on: x.st === 'on', off: x.st === 'off', setLabel: x.st === 'setup' ? '설정하기' : '공용 폼 설정',
+      stop: () => act(x.id, 'stop'), resume: () => act(x.id, 'resume'),
+      del: () => this.setState({ dlg: { id: x.id, name: x.name } })
+    }));
+    const d = s.dlg || {};
+    return {
+      role: s.role, listState: s.listState, pick: s.pick, next: s.next,
+      isAdmin, denied: !isAdmin, userLabel: isAdmin ? '이서준 (관리자)' : '박지현 (직원)', toast: s.toast,
+      choose: () => { const p = this.state.pick; this.setState({ file: p, fnm: fileErrs[p] ? '' : (p === 'same' ? '[양식 묶음 3] 요양·급여 신청 묶음' : files[p].n.replace(/\.(hwpx?|pdf)$/, '')), upMsg: null, tried: false }); },
+      fileText: f ? f.n + ' (' + f.size + ')' : '고른 파일 없음', fileErr,
+      grp: s.grp, onGrp: (e) => this.setState({ grp: e.target.value }), grpErr, grpCls: grpErr ? 'bad' : '',
+      ver: s.ver, onVer: (e) => this.setState({ ver: e.target.value }), verErr, verCls: verErr ? 'bad' : '',
+      fnm: s.fnm, onFnm: (e) => this.setState({ fnm: e.target.value }), fnmErr, fnmCls: fnmErr ? 'bad' : '',
+      fnmHint: '직원의 양식 선택 목록에 보이는 이름입니다. 파일 이름으로 채웁니다.',
+      register, upBusy: s.upSt === 'busy', upLabel: s.upSt === 'busy' ? '검사하고 등록하는 중…' : '등록',
+      upKey: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') register(); },
+      upMsg: U[0] || '', upMsgCls: U[1] || 'ban', upMsgRole: U[2] || 'status', upDone: !!U[3],
+      loading: s.listState === 'loading', listErr: s.listState === 'error', isEmpty: s.listState === 'empty',
+      hasRows: (s.listState === 'normal') && forms.length > 0, countText: s.listState === 'normal' ? ' (' + forms.length + '개)' : '', rows,
+      reload: () => this.setState({ listState: 'normal' }),
+      busy: !!s.busy, actErr: s.actErr, actUnknown: s.busy === 'unknown',
+      actCheck: () => { const p = this.state.pend || {}; this.finish(p.id, p.kind); },
+      dlgOn: !!s.dlg, dName: d.name || '',
+      doDel: () => act(d.id, 'del'),
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onList: (e) => this.setState({ listState: e.target.value }),
+      onPick: (e) => this.setState({ pick: e.target.value }),
+      onNext: (e) => this.setState({ next: e.target.value })
+    };
+  }
+  finish(id, kind) {
+    const fs = kind === 'del' ? this.state.forms.filter((x) => x.id !== id) : this.state.forms.map((x) => x.id === id ? Object.assign({}, x, { st: kind === 'stop' ? 'off' : 'on' }) : x);
+    this.setState({ forms: fs, busy: '', pend: null, actErr: '' });
+    this.flash({ del: '양식을 삭제했습니다.', stop: '양식 사용을 중지했습니다. 새 작성에서 고를 수 없습니다.', resume: '양식을 다시 사용합니다.' }[kind]);
+  }
+}
+</script>
+</body>
+</html>

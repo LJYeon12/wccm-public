@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-20 환자 찾기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.fld input{font:inherit;padding:8px;border:1px solid #555;min-height:40px}
+.fld input.bad{border:2px solid #b3261e}
+.hint{font-size:12px;color:#555}
+.ferr{font-size:13px;color:#b3261e}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.tbox{overflow-x:auto;border:1px solid #999}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 200px 160px;column-gap:12px;padding:8px;border-bottom:1px solid #ccc;align-items:start}
+.gh{background:#eee;font-weight:bold;font-size:13px}
+.hit{font-weight:bold;text-decoration:underline;background:#ddd}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>결과 영역 상태
+<select value="{{view}}" onChange="{{onView}}">
+<option value="live">직접 검색해 보기</option>
+<option value="before">검색 전</option>
+<option value="many">결과 있음 (동명이인)</option>
+<option value="paged">결과 많음 (페이지 나눔)</option>
+<option value="empty">결과 없음</option>
+<option value="busy">검색 중 (이전 결과 유지)</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<span>예: 민수, 궁민, 응우옌, 김</span>
+</div>
+
+<div class="meta">
+<b>S-20 환자 찾기</b>
+<span>근거 기능 명세: FS-03-01, FS-03-06 · 함께 반영: FS-01-02(목록의 주민번호 가림)</span>
+<span>흐름: F-01</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html">마이페이지</a>
+<a class="on" href="S20.dc.html" aria-current="page">환자</a>
+<a href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a href="S50.dc.html">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html">로그아웃</a>
+</nav>
+
+<div style="max-width: 1200px; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 20px">환자 찾기</h1>
+<a class="btn" href="S22.dc.html">새 환자 등록</a>
+</div>
+
+<div role="search" class="fld" style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end" onKeyDown="{{enter_onSubmit}}">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; max-width: 480px">
+<label for="qn">환자 이름</label>
+<input id="qn" class="{{qClass}}" value="{{q}}" onInput="{{onQ}}" placeholder="이름 일부를 입력하세요" aria-describedby="qh qe" aria-invalid="{{qBad}}">
+</div>
+<button type="button" class="btn pri" disabled="{{busy}}" onClick="{{onSubmit}}">{{searchLabel}}</button>
+<sc-if value="{{qErr}}" hint-placeholder-val="{{false}}"><span id="qe" class="ferr" role="alert" style="align-self: center">{{qErr}}</span></sc-if>
+<span id="qh" class="hint" style="flex-basis: 100%">이름의 일부만 입력해도 찾습니다. 띄어쓰기는 무시합니다. 검색 버튼이나 Enter로 찾습니다.</span>
+</div>
+
+<section aria-labelledby="h-res" aria-busy="{{busy}}" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="h-res" style="margin: 0; font-size: 16px">{{resTitle}}</h2>
+
+<sc-if value="{{busy}}" hint-placeholder-val="{{false}}">
+<div class="ban" role="status">검색 중입니다… 아래는 이전 검색 결과입니다.</div>
+</sc-if>
+<sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+<div class="ban e" role="alert" style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center">
+<span>내용을 불러오지 못했습니다. 입력한 이름은 그대로 있습니다. 문의 번호: S-20261011-1420</span>
+<button type="button" class="btn sm" onClick="{{retry}}">다시 불러오기</button>
+</div>
+</sc-if>
+
+<sc-if value="{{showGrid}}" hint-placeholder-val="{{true}}">
+<div class="tbox" role="table" aria-label="환자 검색 결과. 이름순.">
+<div class="gr gh" role="row"><span role="columnheader">이름</span><span role="columnheader">연락처</span><span role="columnheader">주민번호</span></div>
+<sc-if value="{{showBefore}}" hint-placeholder-val="{{false}}">
+<div role="row" style="padding: 24px 8px; text-align: center"><span role="cell">환자 이름을 입력해 찾으세요.</span></div>
+</sc-if>
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}">
+<div role="row" style="padding: 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; align-items: center"><span role="cell">"{{runQ}}"이(가) 이름에 들어간 환자가 없습니다. 이름을 다시 확인하거나 새 환자로 등록하세요.</span><a class="btn sm" href="S22.dc.html">새 환자 등록</a></div>
+</sc-if>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div class="gr" role="row">
+<span role="cell" style="overflow-wrap: anywhere"><a href="S21.dc.html" aria-label="{{r.aria}}"><sc-for list="{{r.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.hit}}" hint-placeholder-val="{{false}}"><span class="hit">{{g.t}}</span></sc-if><sc-if value="{{g.plain}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></a></span>
+<span role="cell">{{r.phone}}</span>
+<span role="cell">{{r.rrn}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{showPager}}" hint-placeholder-val="{{false}}">
+<nav aria-label="페이지" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" class="btn sm" onClick="{{prevPage}}" disabled="{{noPrev}}">이전</button>
+<span>{{pageText}}</span>
+<button type="button" class="btn sm" onClick="{{nextPage}}" disabled="{{noNext}}">다음</button>
+<span class="hint">(제안: 이름순, 20명씩)</span>
+</nav>
+<span class="hint">이름을 누르면 환자 상세(S-21)로 갑니다. 같은 이름의 환자는 합치지 않고 따로 보입니다.</span>
+</sc-if>
+</section>
+</div>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 관리자 메뉴는 관리자에게만 보이게 숨겼습니다(IA 결정). 이 화면에는 권한에 따라 달라지는 버튼이 없습니다.</li>
+<li><b>처음 화면 (2026-10-11 사용자 확인)</b> 빈 목록과 "환자 이름을 입력해 찾으세요" 안내를 보여 줍니다.</li>
+<li><b>빈 검색어 (2026-10-11 사용자 확인)</b> 이름을 비우고 검색하면 검색하지 않고 칸 옆에 "검색할 이름을 입력하세요"를 보여 줍니다. 이전 결과는 그대로 둡니다.</li>
+<li><b>정렬과 페이지 (제안)</b> 명세에 없어 이름순 정렬과 20명씩 페이지 나눔을 제안으로 그렸습니다. 같은 이름끼리는 등록순입니다.</li>
+<li><b>표시 형식 (제안)</b> 주민번호는 900101-1****** 형식, 연락처는 010-1234-5678 형식입니다. 국내 번호는 국가번호 없이 보이고, 외국 번호는 +84 91-234-5678처럼 국가번호를 붙였습니다. 외국 번호 표시는 확인이 필요합니다.</li>
+<li><b>구분 정보</b> ux-rules는 동명이인 구분에 등록일도 권하지만, 명세(FS-03-01)를 따라 이름·연락처·가린 주민번호만 보입니다.</li>
+<li><b>문구 제안</b> 검색 결과 없음 문구는 명세에 없어 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'staff', view: 'live', q: '', runQ: '', ran: false, qErr: '', busy: false, error: false, page: 1 };
+  }
+  people() {
+    const base = [
+      ['김민수', '010-2741-5583', '850312-1******'],
+      ['박성호', '010-4418-2075', '770925-1******'],
+      ['응우옌 티 투 흐엉', '+84 91-234-5678', '880214-6******'],
+      ['김민수', '010-9038-1162', '920705-1******'],
+      ['황보 알렉산드라 크리스티나', '010-5520-1934', '790101-2******'],
+      ['남궁 민수', '02-3471-0098', '681130-1******'],
+      ['이영자', '031-726-4410', '560417-2******'],
+      ['민수진', '010-7302-6611', '010822-4******'],
+      ['프란시스코 하비에르 페르난데스 고메스 데 라 크루스', '+86 138-0012-3456', '900606-5******'],
+      ['오민수', '010-1187-3029', '831219-1******'],
+      ['최동훈', '010-6624-8851', '710303-1******']
+    ];
+    const giv = ['가은','건우','나연','다현','도윤','미숙','보람','상철','서진','성민','소희','순자','영호','예린','우진','유나','은지','재훈','정숙','지원','태식','하린'];
+    giv.forEach((g, i) => base.push(['김' + g, '010-' + (3100 + i * 37) + '-' + (4200 + i * 53), (60 + i) + '0' + ((i % 9) + 1) + '1' + ((i % 2) + 1) + '-' + ((i % 2) + 1) + '******']));
+    return base;
+  }
+  match(name, q) {
+    const map = []; let compact = '';
+    for (let i = 0; i < name.length; i++) { if (name[i] !== ' ') { map.push(i); compact += name[i]; } }
+    const at = compact.indexOf(q);
+    if (at < 0) return null;
+    const hitIdx = {};
+    for (let k = at; k < at + q.length; k++) hitIdx[map[k]] = true;
+    const segs = [];
+    for (let i = 0; i < name.length; i++) {
+      const h = !!hitIdx[i] || (name[i] === ' ' && hitIdx[i - 1] && hitIdx[i + 1]);
+      const last = segs[segs.length - 1];
+      if (last && last.hit === h) last.t += name[i]; else segs.push({ t: name[i], hit: h, plain: !h });
+    }
+    return segs;
+  }
+  search(q) {
+    const nq = q.replace(/\s+/g, '');
+    return this.people().map((p, i) => ({ p, i, segs: this.match(p[0], nq) })).filter((x) => x.segs)
+      .sort((a, b) => a.p[0].localeCompare(b.p[0], 'ko') || a.i - b.i)
+      .map((x) => ({ segs: x.segs, phone: x.p[1], rrn: x.p[2], aria: x.p[0] + ', ' + x.p[1] + ' 환자 상세 열기' }));
+  }
+  renderVals() {
+    const s = this.state;
+    const v = s.view;
+    let runQ = s.runQ, ran = s.ran, busy = s.busy, error = s.error;
+    if (v === 'before') ran = false;
+    if (v === 'many') { runQ = '민수'; ran = true; }
+    if (v === 'paged') { runQ = '김'; ran = true; }
+    if (v === 'empty') { runQ = '홍길순'; ran = true; }
+    if (v === 'busy') { runQ = '민수'; ran = true; busy = true; }
+    if (v === 'error') { ran = true; error = true; }
+    const all = ran && !error ? this.search(runQ) : [];
+    const pages = Math.max(1, Math.ceil(all.length / 20));
+    const page = Math.min(s.page, pages);
+    const rows = all.slice((page - 1) * 20, page * 20);
+    const doSearch = () => {
+      const t = s.q.trim();
+      if (!t) return this.setState({ qErr: '검색할 이름을 입력하세요.' });
+      this.setState({ view: 'live', busy: true, error: false, ran: true, runQ: v === 'live' ? s.runQ : runQ });
+      setTimeout(() => this.setState({ busy: false, runQ: t, page: 1 }), 600);
+    };
+    return {
+      role: s.role, view: v, isAdmin: s.role === 'admin',
+      userLabel: s.role === 'admin' ? '이서준 (관리자)' : '박지현 (직원)',
+      q: s.q, runQ, qErr: s.qErr, qBad: !!s.qErr, qClass: s.qErr ? 'bad' : '',
+      busy, searchLabel: busy ? '검색 중…' : '검색',
+      resTitle: ran && !error ? '검색 결과 ' + all.length + '명' : '검색 결과',
+      showGrid: !error, showBefore: !ran && !error, showError: error,
+      showEmpty: ran && !error && !busy && all.length === 0,
+      showPager: ran && !error && all.length > 0,
+      rows,
+      pageText: ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, all.length) + '번째 · ' + page + ' / ' + pages + ' 페이지',
+      noPrev: page <= 1, noNext: page >= pages,
+      prevPage: () => this.setState({ page: page - 1 }), nextPage: () => this.setState({ page: page + 1 }),
+      onQ: (e) => this.setState({ q: e.target.value, qErr: '' }),
+      onSubmit: doSearch,
+      enter_onSubmit: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') doSearch(); },
+      retry: () => this.setState({ view: 'live', error: false }),
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onView: (e) => {
+        const nv = e.target.value;
+        const patch = { view: nv, qErr: '', page: 1 };
+        if (nv === 'many' || nv === 'busy' || nv === 'error') patch.q = '민수';
+        if (nv === 'paged') patch.q = '김';
+        if (nv === 'empty') patch.q = '홍길순';
+        if (nv === 'before') { patch.q = ''; patch.ran = false; patch.runQ = ''; }
+        if (nv === 'live') { patch.busy = false; patch.error = false; }
+        this.setState(patch);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

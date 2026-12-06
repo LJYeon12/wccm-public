@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-20 환자 찾기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 결과 표 열: 이름, 연락처, 주민번호, 진행 중 사건, 최근 사건. 뒤 두 열은 동명이인을 가르는 보조 단서 */
+.grid-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) 104px 112px; }
+.find-page .cell-none { color: var(--color-ink-muted); }
+/* 찾기 줄: 검색과 새 환자 등록을 한 줄에, 결과 표와 같은 폭 */
+.find-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-sm) var(--space-md); max-width: 960px; }
+.find-row .search-single { flex: 1 1 480px; max-width: 640px; }
+.page-header-inner > .page-header-main { flex: 0 0 auto; }
+.find-new { margin-left: auto; margin-top: calc(var(--type-body-sm-size) * var(--type-body-sm-line) + var(--space-xxs)); }
+.find-page .data-table { max-width: 960px; }
+/* 2026-11-28 사용자 지시: 제목, 찾기 줄, 결과 표(960px) 묶음을 창 가운데에 둡니다. 이전에는 1312px 본문의 왼쪽에 붙었습니다. */
+.page-header-inner, .page.find-page { max-width: calc(960px + var(--space-lg) * 2); }
+.find-page .before-state { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); border-top: var(--size-border) solid var(--color-hairline); color: var(--color-ink-muted); }
+.find-page .grid-body.is-stale .hit { background: transparent; font-weight: inherit; }
+.find-page .grid-body.is-stale a { cursor: progress; }
+.find-page .before-state svg { width: var(--space-md); height: var(--space-md); fill: currentColor; flex: 0 0 auto; }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>결과 영역 상태
+<select value="{{view}}" onChange="{{onView}}">
+<option value="live">직접 검색해 보기</option>
+<option value="before">검색 전</option>
+<option value="many">결과 있음 (동명이인)</option>
+<option value="paged">결과 많음 (페이지 나눔)</option>
+<option value="phone">연락처 뒤 4자리로 찾음 (5583)</option>
+<option value="birth">생년월일로 찾음 (850312)</option>
+<option value="empty">결과 없음</option>
+<option value="busy">검색 중 (이전 결과 유지)</option>
+<option value="back">환자 상세에서 돌아옴 (검색어·페이지 유지)</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<span>예: 민수, 궁민, 응우옌, 김, 5583, 850312</span>
+</div>
+
+<div class="meta">
+<b>S-20 환자 찾기</b>
+<span>근거 기능 명세: FS-03-01, FS-03-06 · 함께 반영: FS-01-02(목록의 주민번호 가림)</span>
+<span>흐름: F-01</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" aria-current="page">환자</a>
+<a class="shell-link" href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html">로그아웃</a>
+</nav>
+
+<header class="page-header">
+<div class="page-header-inner">
+<div class="page-header-main"><h1 class="t-card-title">환자 찾기</h1></div>
+<div class="find-row">
+<div class="search-single" role="search" onKeyDown="{{enter_onSubmit}}">
+<div class="field">
+<label class="field-label" for="qn">이름·연락처·생년월일</label>
+<div class="input-group">
+<input id="qn" class="input {{qClass}}" value="{{q}}" onInput="{{onQ}}" placeholder="이름 일부, 연락처 뒤 4자리, 생년월일 6자리" aria-describedby="qh qe" aria-invalid="{{qBad}}" autoFocus="{{qAutoFocus}}">
+<button type="button" class="btn btn-primary pri" disabled="{{busy}}" onClick="{{onSubmit}}">{{searchLabel}}</button>
+</div>
+<sc-if value="{{qErr}}" hint-placeholder-val="{{false}}"><span id="qe" class="field-error" role="alert">{{qErr}}</span></sc-if>
+<span id="qh" class="field-help">숫자 4자리는 연락처 끝 4자리, 6자리는 생년월일(주민번호 앞 6자리)로 찾습니다. 같은 이름의 환자는 따로 보입니다.</span>
+</div>
+</div>
+<a class="btn btn-secondary find-new" href="S22.dc.html">+ 새 환자 등록</a>
+</div>
+</div>
+</header>
+
+<div class="page find-page" role="main" aria-label="본문">
+<section class="data-table" aria-labelledby="h-res" aria-busy="{{busy}}">
+<div class="data-table-bar">
+<h2 class="data-table-title" id="h-res">{{resTitle}}</h2>
+<span class="field-help">이름순</span>
+<span class="{{statusCls}}" role="status" aria-live="polite" aria-atomic="true">{{statusText}}</span>
+</div>
+<sc-if value="{{showError}}" hint-placeholder-val="{{false}}">
+<div class="table-state" role="alert"><span class="field-error">내용을 불러오지 못했습니다. 입력한 검색어는 그대로 있습니다. 문의 번호: S-20261011-1420</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{retry}}">다시 불러오기</button></div>
+</sc-if>
+<sc-if value="{{showGrid}}" hint-placeholder-val="{{true}}">
+<div class="{{tableClass}}" role="table" aria-label="환자 검색 결과. 이름순.">
+<sc-if value="{{showHead}}" hint-placeholder-val="{{true}}"><div class="grid-row grid-head" role="row"><span role="columnheader">이름</span><span role="columnheader">연락처</span><span role="columnheader">주민번호</span><span role="columnheader" class="is-num">진행 중 사건</span><span role="columnheader" class="is-num">최근 사건</span></div></sc-if>
+<sc-if value="{{showBefore}}" hint-placeholder-val="{{false}}">
+<div role="row" class="before-state"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 1a5.5 5.5 0 0 1 4.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 1 1 6.5 1zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span role="cell">환자 이름, 연락처 뒤 4자리, 생년월일 6자리로 찾으세요.</span></div>
+</sc-if>
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}">
+<div role="row"><div role="cell" class="table-state"><span class="t-body">{{emptyText}}</span><span>검색어를 다시 확인하거나 새 환자로 등록하세요.</span><a class="btn btn-secondary btn-sm" href="S22.dc.html">새 환자 등록</a></div></div>
+</sc-if>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div class="{{r.cls}}" role="row">
+<span role="cell" class="cell-wrap"><a href="{{r.href}}" aria-label="{{r.aria}}" tabIndex="{{r.tab}}" aria-disabled="{{r.stale}}" onClick="{{r.go}}"><sc-for list="{{r.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.hit}}" hint-placeholder-val="{{false}}"><span class="hit">{{g.t}}</span></sc-if><sc-if value="{{g.plain}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></a><sc-if value="{{r.seen}}" hint-placeholder-val="{{false}}"><span class="field-help" aria-hidden="true">&nbsp;· 방금 연 환자</span></sc-if></span>
+<span role="cell" class="t-num"><sc-for list="{{r.phoneSegs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.hit}}" hint-placeholder-val="{{false}}"><span class="hit">{{g.t}}</span></sc-if><sc-if value="{{g.plain}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></span>
+<span role="cell" class="t-num cell-muted"><sc-for list="{{r.rrnSegs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.hit}}" hint-placeholder-val="{{false}}"><span class="hit">{{g.t}}</span></sc-if><sc-if value="{{g.plain}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></span>
+<span role="cell" class="{{r.openCls}}">{{r.openText}}</span>
+<span role="cell" class="{{r.lastCls}}">{{r.lastText}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showPager}}" hint-placeholder-val="{{false}}">
+<nav class="pager" aria-label="페이지">
+<span class="pager-info">{{pageText}}</span>
+<div class="btn-row">
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{prevPage}}" disabled="{{noPrev}}">‹ 이전</button>
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{nextPage}}" disabled="{{noNext}}">다음 ›</button>
+</div>
+</nav>
+</sc-if>
+</section>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'staff', view: 'live', q: '', runQ: '', ran: false, qErr: '', busy: false, error: false, page: 1, seen: '' };
+    // 환자 상세에서 돌아옴(FS-03-01, 2026-10-23): 주소의 q·page·opened로 마지막 검색을 다시 실행하고 방금 연 환자 행을 표시한다.
+    // 상단 메뉴의 "환자"는 주소에 값이 없으므로 검색 전 상태로 시작한다(사건 검색 FS-03-03과 같은 방식)
+    const back = this.readBack();
+    if (back) Object.assign(this.state, { q: back.q, runQ: back.q, ran: true, page: back.page, seen: back.opened });
+    this._back = !!back;
+  }
+  readBack() {
+    try {
+      const u = new URLSearchParams(window.location.search);
+      const q = (u.get('q') || '').trim();
+      if (!q || this.mode(q).kind === 'bad') return null;
+      return { q, page: Math.max(1, parseInt(u.get('page'), 10) || 1), opened: u.get('opened') || '' };
+    } catch (e) { return null; }
+  }
+  // 브라우저 뒤로 가기로 돌아와도 같은 검색이 나오도록 현재 주소에 검색어·페이지(·연 환자)를 적어 둔다
+  keepUrl(q, page, opened) {
+    try {
+      const u = q ? '?' + new URLSearchParams(Object.assign({ q, page: String(page) }, opened ? { opened } : {})).toString() : window.location.pathname;
+      window.history.replaceState(null, '', q ? window.location.pathname + u : u);
+    } catch (e) { /* 미리보기 등에서 주소를 못 바꿔도 화면은 그대로 동작 */ }
+  }
+  focusSeen() {
+    setTimeout(() => { const a = document.querySelector('.find-page .grid-row.is-selected a'); if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); } else { const q = document.getElementById('qn'); if (q) q.focus(); } }, 0);
+  }
+  // 하루 수십 번 쓰는 첫 업무 화면: 들어오면 바로 입력할 수 있게 검색 칸에 포커스(autoFocus가 런타임에서 늦게 붙는 경우 대비)
+  componentDidMount() {
+    // 돌아온 경우: 검색 칸 대신 방금 연 환자 행의 링크로 포커스(다음 동명이인을 바로 이어서 확인)
+    if (this._back) { this.focusSeen(); return; }
+    this._af = setTimeout(() => { const el = document.getElementById('qn'); if (el && (document.activeElement === document.body || !document.activeElement)) el.focus(); }, 0);
+  }
+  componentWillUnmount() { clearTimeout(this._af); }
+  people() {
+    const base = [
+      ['김민수', '010-2741-5583', '850312-1******', 2, '2026-09-03'],
+      ['박성호', '010-4418-2075', '770925-1******', 4, '2026-10-01'],
+      ['응우옌 티 투 흐엉', '+84 91-234-5678', '880214-6******', 1, '2026-10-02'],
+      ['김민수', '010-9038-1162', '920705-1******', 0, '2025-11-14'],
+      ['황보 알렉산드라 크리스티나', '010-5520-1934', '790101-2******', 0, '2026-08-11'],
+      ['남궁 민수', '02-3471-0098', '681130-1******', 1, '2026-06-22'],
+      ['이영자', '031-726-4410', '560417-2******', 0, '2026-07-03'],
+      ['민수진', '010-7302-6611', '010822-4******', 0, ''],
+      ['프란시스코 하비에르 페르난데스 고메스 데 라 크루스', '+86 138-0012-3456', '900606-5******', 1, '2026-09-28'],
+      ['오민수', '010-1187-3029', '831219-1******', 0, '2024-12-02'],
+      ['최동훈', '010-6624-8851', '710303-1******', 2, '2026-10-10']
+    ];
+    const giv = ['가은','건우','나연','다현','도윤','미숙','보람','상철','서진','성민','소희','순자','영호','예린','우진','유나','은지','재훈','정숙','지원','태식','하린'];
+    giv.forEach((g, i) => base.push(['김' + g, '010-' + (3100 + i * 37) + '-' + (4200 + i * 53), (60 + i) + '0' + ((i % 9) + 1) + '1' + ((i % 2) + 1) + '-' + ((i % 2) + 1) + '******', i % 3, i % 4 === 3 ? '' : '2026-0' + ((i % 9) + 1) + '-1' + (i % 9)]));
+    return base;
+  }
+  match(name, q) {
+    const map = []; let compact = '';
+    for (let i = 0; i < name.length; i++) { if (name[i] !== ' ') { map.push(i); compact += name[i]; } }
+    const at = compact.indexOf(q);
+    if (at < 0) return null;
+    const hitIdx = {};
+    for (let k = at; k < at + q.length; k++) hitIdx[map[k]] = true;
+    const segs = [];
+    for (let i = 0; i < name.length; i++) {
+      const h = !!hitIdx[i] || (name[i] === ' ' && hitIdx[i - 1] && hitIdx[i + 1]);
+      const last = segs[segs.length - 1];
+      if (last && last.hit === h) last.t += name[i]; else segs.push({ t: name[i], hit: h, plain: !h });
+    }
+    return segs;
+  }
+  // 입력 해석: 공백·하이픈을 뺀 값이 숫자 4자리면 연락처 끝 4자리, 6자리면 주민번호 앞 6자리(생년월일), 그 밖은 이름(FS-03-01, 2026-10-21)
+  mode(q) {
+    const d = q.replace(/[\s-]/g, '');
+    if (!/^\d+$/.test(d)) return { kind: 'name', key: q.replace(/\s+/g, '') };
+    if (d.length === 4) return { kind: 'phone', key: d };
+    if (d.length === 6) return { kind: 'birth', key: d };
+    return { kind: 'bad', key: d };
+  }
+  // 글자 위치 묶음으로 강조 조각 만들기
+  segsBy(text, hitAt) {
+    const segs = [];
+    for (let i = 0; i < text.length; i++) {
+      const h = !!hitAt[i];
+      const last = segs[segs.length - 1];
+      if (last && last.hit === h) last.t += text[i]; else segs.push({ t: text[i], hit: h, plain: !h });
+    }
+    return segs;
+  }
+  phoneHit(phone, key) {
+    const pos = []; let digits = '';
+    for (let i = 0; i < phone.length; i++) if (/\d/.test(phone[i])) { pos.push(i); digits += phone[i]; }
+    if (digits.slice(-4) !== key) return null;
+    const at = {}; pos.slice(-4).forEach((i) => { at[i] = true; });
+    for (let i = pos[pos.length - 4]; i <= pos[pos.length - 1]; i++) at[i] = true;
+    return this.segsBy(phone, at);
+  }
+  search(q) {
+    const m = this.mode(q);
+    const plain = (t) => [{ t, hit: false, plain: true }];
+    return this.people().map((p, i) => {
+      let segs = plain(p[0]), phoneSegs = plain(p[1]), rrnSegs = plain(p[2]), ok = false;
+      if (m.kind === 'name') { const sg = this.match(p[0], m.key); if (sg) { segs = sg; ok = true; } }
+      if (m.kind === 'phone') { const sg = this.phoneHit(p[1], m.key); if (sg) { phoneSegs = sg; ok = true; } }
+      if (m.kind === 'birth' && p[2].slice(0, 6) === m.key) { rrnSegs = [{ t: p[2].slice(0, 6), hit: true, plain: false }, { t: p[2].slice(6), hit: false, plain: true }]; ok = true; }
+      return { p, i, ok, segs, phoneSegs, rrnSegs };
+    }).filter((x) => x.ok)
+      .sort((a, b) => a.p[0].localeCompare(b.p[0], 'ko') || a.i - b.i)
+      .map((x) => ({ id: String(x.i + 1), name: x.p[0], segs: x.segs, phoneSegs: x.phoneSegs, rrnSegs: x.rrnSegs, phone: x.p[1], rrn: x.p[2], aria: x.p[0] + ', ' + x.p[1] + ', 진행 중 사건 ' + x.p[3] + '건' + (x.p[4] ? ', 최근 사건 ' + x.p[4] : ', 사건 없음') + ' 환자 상세 열기',
+        openText: x.p[3] ? x.p[3] + '건' : '없음', openCls: 'is-num t-num' + (x.p[3] ? '' : ' cell-none'), lastText: x.p[4] || '사건 없음', lastCls: 'is-num t-num' + (x.p[4] ? '' : ' cell-none') }));
+  }
+  renderVals() {
+    const s = this.state;
+    const v = s.view;
+    let runQ = s.runQ, ran = s.ran, busy = s.busy, error = s.error, seen = s.seen;
+    if (v === 'before') ran = false;
+    if (v === 'many') { runQ = '민수'; ran = true; }
+    if (v === 'paged') { runQ = '김'; ran = true; }
+    if (v === 'empty') { runQ = '홍길순'; ran = true; }
+    if (v === 'phone') { runQ = '5583'; ran = true; }
+    if (v === 'birth') { runQ = '850312'; ran = true; }
+    if (v === 'busy') { runQ = '민수'; ran = true; busy = true; }
+    if (v === 'error') { ran = true; error = true; }
+    const all = ran && !error ? this.search(runQ) : [];
+    const pages = Math.max(1, Math.ceil(all.length / 20));
+    const page = Math.min(s.page, pages);
+    if (busy || error || !ran) seen = '';
+    const href = (r) => 'S21.dc.html?' + new URLSearchParams({ from: 'S20', q: runQ, page: String(page), opened: r.id }).toString();
+    const rows = all.slice((page - 1) * 20, page * 20).map((r) => {
+      const isSeen = !!seen && r.id === seen;
+      return Object.assign({}, r, { tab: busy ? -1 : 0, stale: busy, seen: isSeen,
+        cls: isSeen ? 'grid-row is-selected' : 'grid-row',
+        aria: (isSeen ? '방금 연 환자. ' : '') + r.aria,
+        href: href(r),
+        go: (e) => { if (this.state.busy || this.state.view === 'busy') { e.preventDefault(); return; } this.keepUrl(runQ, page, r.id); } });
+    });
+    const doSearch = () => {
+      const t = s.q.trim();
+      if (!t) return this.setState({ qErr: '검색할 이름을 입력하세요. 연락처 뒤 4자리나 생년월일 6자리도 됩니다.' });
+      if (this.mode(t).kind === 'bad') return this.setState({ qErr: '숫자는 연락처 뒤 4자리나 생년월일 6자리로 찾습니다.' });
+      // 이전 결과가 없으면(첫 검색) 검색 중에도 검색 전 안내를 유지한다. 빈 이전 검색어로 전체 환자가 깜빡이지 않게
+      const prevOk = ran && !error;
+      this.setState({ view: 'live', busy: true, error: false, ran: prevOk, runQ: prevOk ? runQ : '', seen: '' });
+      setTimeout(() => { this.setState({ busy: false, ran: true, runQ: t, page: 1 }); this.keepUrl(t, 1); }, 600);
+    };
+    // 상태 메시지(WCAG 4.1.3): 늘 있는 role=status 한 곳에서 검색 중 → 결과 수/결과 없음으로 바꿔 알린다. 실패는 role=alert가 알리므로 비운다
+    const emptyText = (() => { const m = this.mode(runQ || ''); return m.kind === 'phone' ? '연락처가 ' + m.key + '(으)로 끝나는 환자가 없습니다.' : m.kind === 'birth' ? '생년월일이 ' + m.key + '인 환자가 없습니다.' : '"' + runQ + '"이(가) 이름에 들어간 환자가 없습니다.'; })();
+    const statusText = busy ? (ran ? '검색 중입니다… 아래는 이전 검색 결과이며, 검색이 끝날 때까지 열 수 없습니다.' : '검색 중입니다…')
+      : error || !ran ? '' : all.length ? '검색 결과 ' + all.length + '명' + (pages > 1 ? ', ' + page + ' / ' + pages + ' 페이지' : '') : '검색 결과 없음. ' + emptyText;
+    return {
+      statusText, statusCls: busy ? 'progress-text' : 'sr-only',
+      role: s.role, view: v, isAdmin: s.role === 'admin',
+      userLabel: s.role === 'admin' ? '이서준 · 관리자' : '박지현 · 직원',
+      q: s.q, runQ, qErr: s.qErr,
+      emptyText, qBad: !!s.qErr, qClass: s.qErr ? 'bad' : '',
+      tableClass: busy ? 'grid-body is-stale' : 'grid-body',
+      busy, searchLabel: busy ? '검색 중…' : '검색',
+      qAutoFocus: !this._back,
+      // 제목에 실행한 검색어를 함께 보여 입력 칸과 결과가 어긋나 보이지 않게 한다
+      resTitle: ran && !error ? '"' + runQ + '" 검색 결과 ' + all.length + '명' : '검색 결과',
+      showGrid: !error, showBefore: !ran && !error, showHead: ran || error, showError: error,
+      showEmpty: ran && !error && !busy && all.length === 0,
+      showPager: ran && !error && all.length > 0,
+      rows,
+      pageText: ((page - 1) * 20 + 1) + '–' + Math.min(page * 20, all.length) + '번째 · ' + page + ' / ' + pages + ' 페이지',
+      noPrev: page <= 1, noNext: page >= pages,
+      prevPage: () => { this.setState({ page: page - 1, seen: '' }); this.keepUrl(runQ, page - 1); }, nextPage: () => { this.setState({ page: page + 1, seen: '' }); this.keepUrl(runQ, page + 1); },
+      onQ: (e) => this.setState({ q: e.target.value, qErr: '' }),
+      onSubmit: doSearch,
+      enter_onSubmit: (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') doSearch(); },
+      retry: () => this.setState({ view: 'live', error: false }),
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onView: (e) => {
+        const nv = e.target.value;
+        if (nv === 'back') { const res = this.search('김'); const pick = res[23] || res[res.length - 1]; this.setState({ view: 'live', q: '김', runQ: '김', ran: true, page: 2, seen: pick ? pick.id : '', busy: false, error: false, qErr: '' }); return this.focusSeen(); }
+        const patch = { view: nv, qErr: '', page: 1, seen: '' };
+        if (nv === 'many' || nv === 'busy' || nv === 'error') patch.q = '민수';
+        if (nv === 'paged') patch.q = '김';
+        if (nv === 'empty') patch.q = '홍길순';
+        if (nv === 'phone') patch.q = '5583';
+        if (nv === 'birth') patch.q = '850312';
+        if (nv === 'before') { patch.q = ''; patch.ran = false; patch.runQ = ''; }
+        if (nv === 'live') { patch.busy = false; patch.error = false; }
+        this.setState(patch);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

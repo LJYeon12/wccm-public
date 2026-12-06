@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-41 양식 묶음 선택</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.hint{font-size:12px;color:#555}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr) 150px 80px;gap:12px;align-items:start;padding:12px;border-bottom:1px solid #ccc}
+.opt input{width:22px;height:22px;margin:2px 0 0}
+.gh{background:#eee;font-weight:bold;font-size:13px;padding:8px 12px}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>양식 목록 상태
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="empty">사용할 수 있는 양식 없음</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-41 양식 묶음 선택</b>
+<span>근거 기능 명세: FS-06-01, FS-04-03</span>
+<span>흐름: F-03 · S-40(사건 상세의 작성 문서 탭)의 "새 작성"에서 시작</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html">마이페이지</a>
+<a href="S20.dc.html">환자</a>
+<a href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a href="S50.dc.html">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html">로그아웃</a>
+</nav>
+
+<div style="max-width: 1100px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div><a href="S32.dc.html">← 사건 상세의 작성 문서로 돌아가기</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline">
+<h1 style="margin: 0; font-size: 20px">새 문서 작성 1/3 — 양식 묶음 선택</h1>
+<span>응우옌 티 투 흐엉 / 요양급여 청구 (요추·우측 어깨)</span>
+</div>
+<span class="hint">이 사건에서 만들 양식 묶음을 여러 개 고를 수 있습니다. 묶음은 받은 원래 구성(의료기관 서류와 안내 포함) 그대로 만들어집니다. 같은 양식으로 만든 문서가 이미 있어도 새 문서로 따로 만듭니다.</span>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">양식 목록을 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{error}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: F-20261011-1302</span><button type="button" class="btn sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">지금 사용할 수 있는 양식이 없습니다. 관리자에게 양식 등록이나 사용 재개를 요청하세요.</div></sc-if>
+
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<fieldset style="border: 1px solid #999; margin: 0; padding: 0">
+<legend style="padding: 0 8px">사용할 수 있는 양식 묶음 ({{optCount}}개)</legend>
+<div class="opt gh" aria-hidden="true"><span></span><span>양식 묶음과 포함 서류</span><span>판본·개정일</span><span>페이지</span></div>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="6">
+<div class="opt">
+<input type="checkbox" id="{{o.id}}" checked="{{o.on}}" onChange="{{o.toggle}}">
+<label for="{{o.id}}" style="display: flex; flex-direction: column; gap: 2px; cursor: pointer"><b>{{o.name}}</b><span class="hint">{{o.desc}}</span></label>
+<span>{{o.ver}}</span>
+<span>{{o.pages}}쪽</span>
+</div>
+</sc-for>
+</fieldset>
+<span class="hint">사용 중지되거나 삭제된 양식은 이 목록에 나오지 않습니다. 이미 만든 문서는 작성 문서 목록에서 계속 열 수 있습니다.</span>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; border-top: 1px solid #999; padding-top: 12px">
+<span><b>{{selCount}}개</b> 선택</span>
+<sc-if value="{{canNext}}" hint-placeholder-val="{{false}}"><a class="btn pri" href="S42.dc.html">다음: 값 확인·입력</a></sc-if>
+<sc-if value="{{cannotNext}}" hint-placeholder-val="{{true}}"><button type="button" class="btn pri" disabled="{{true}}" aria-describedby="nx-h">다음: 값 확인·입력</button><span id="nx-h" class="hint">양식 묶음을 하나 이상 고르세요.</span></sc-if>
+<a class="btn" href="S32.dc.html">취소</a>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12</b> 모든 직원이 같은 기능을 씁니다. 관리자 메뉴만 관리자에게 보입니다.</li>
+<li><b>고객 확인 질문: 양식 목록</b> 8개 그룹의 실제 양식 이름, 판본·개정일, 페이지 수는 고객 자료가 필요해 자리 표시로 둡니다(2026-10-11 사용자 확인). 7번 장해급여 묶음의 7쪽만 요구사항 문서에 있습니다.</li>
+<li><b>함께 고를 조합</b> FS-06-01은 고객이 제출 조합을 확인하면 안내에 반영한다고 합니다. 필수 동시 선택이나 추천 조합은 넣지 않았습니다.</li>
+<li><b>S-40 화면</b> 작성 문서 목록(S-40)은 사건 상세(S-32)의 "작성 문서" 탭으로 그렸습니다. 별도 화면은 만들지 않았습니다.</li>
+<li><b>문구 제안</b> 양식이 없을 때의 안내는 명세에 정한 문구가 없어 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'staff', listState: 'normal', sel: { f3: true } };
+  }
+  forms() { return [
+    { id: 'f1', name: '[양식 묶음 1] 증명·확인 양식', desc: '[포함 서류와 안내 요약: 고객 원본 확인 후 기재]', ver: '[개정일 2025-__-__]', pages: 2 },
+    { id: 'f2', name: '[양식 묶음 2] 증명·확인 양식', desc: '[포함 서류와 안내 요약]', ver: '[개정일]', pages: 1 },
+    { id: 'f3', name: '[양식 묶음 3] 요양·급여 신청 묶음', desc: '신청서, 의료기관 작성 서류, 작성 안내를 포함한 원래 묶음 [세부 확인 필요]', ver: '[개정일]', pages: 5 },
+    { id: 'f4', name: '[양식 묶음 4] 증명·확인 양식', desc: '[포함 서류와 안내 요약]', ver: '[개정일]', pages: 2 },
+    { id: 'f5', name: '[양식 묶음 5] 요양·급여 청구 묶음', desc: '[포함 서류와 안내 요약]', ver: '[개정일]', pages: 4 },
+    { id: 'f6', name: '[양식 묶음 6] 요양·급여 청구 묶음', desc: '[포함 서류와 안내 요약]', ver: '[개정일]', pages: 3 },
+    { id: 'f7', name: '[양식 묶음 7] 장해급여 청구 묶음', desc: '청구·신청서, 소음 확인, 진단·소견, 일시금·연금 선택 확인서를 포함한 원래 묶음', ver: '[개정일]', pages: 7 },
+    { id: 'f8', name: '[양식 묶음 8] 증명·확인 양식', desc: '[포함 서류와 안내 요약]', ver: '[개정일]', pages: 1 }
+  ]; }
+  renderVals() {
+    const s = this.state;
+    const ls = s.listState;
+    const opts = ls === 'normal' ? this.forms().map((f) => Object.assign({}, f, { on: !!s.sel[f.id], toggle: (e) => this.setState({ sel: Object.assign({}, this.state.sel, { [f.id]: e.target.checked }) }) })) : [];
+    const selCount = opts.filter((o) => o.on).length;
+    return {
+      role: s.role, listState: ls, isAdmin: s.role === 'admin', userLabel: s.role === 'admin' ? '이서준 (관리자)' : '박지현 (직원)',
+      loading: ls === 'loading', error: ls === 'error', empty: ls === 'empty', ok: ls === 'normal',
+      reload: () => this.setState({ listState: 'normal' }),
+      opts, optCount: opts.length, selCount, canNext: selCount > 0, cannotNext: selCount === 0,
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onList: (e) => this.setState({ listState: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

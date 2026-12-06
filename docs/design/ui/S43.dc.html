@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-43 선택 문서 편집</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>다음 저장 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">저장 실패</option>
+<option value="conflict">충돌 (다른 직원이 먼저 저장)</option>
+<option value="unknown">응답 끊김</option>
+<option value="deleted">다른 직원이 문서 삭제</option>
+<option value="caseDel">다른 직원이 사건 삭제</option>
+</select>
+</label>
+<label>최신 내용을 불러온 뒤 저장 결과 (위 결과가 충돌일 때)
+<select value="{{afterRes}}" onChange="{{onAfterRes}}">
+<option value="ok">성공</option>
+<option value="conflict">다시 충돌 (그사이 다른 직원이 또 저장)</option>
+<option value="fail">저장 실패</option>
+</select>
+</label>
+<label>결과 확인 결과
+<select value="{{chkRes}}" onChange="{{onChkRes}}">
+<option value="done">처리됨</option>
+<option value="none">처리되지 않음</option>
+<option value="again">아직 확인 안 됨</option>
+</select>
+</label>
+<label>편집기 열기
+<select value="{{load}}" onChange="{{onLoad}}">
+<option value="ok">정상</option>
+<option value="loading">여는 중</option>
+<option value="error">열기 실패</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-43 선택 문서 rhwp 편집</b>
+<span>근거 기능 명세: FS-06-04, FS-07-02, FS-07-04, FS-05-04, FS-10-01, FS-10-02 · 함께 반영: FS-07-07(삭제된 문서)</span>
+<span>흐름: F-03, F-04, F-05</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" onClick="{{guard}}">환자</a>
+<a class="shell-link" href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="shell-spacer"></span>
+<span class="shell-user">박지현 · 직원</span>
+<a class="shell-link" href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast-layer"><div class="toast" role="status">{{toast}}</div></div></sc-if>
+
+<div class="editor-bar">
+<a class="btn btn-ghost btn-sm" href="S45.dc.html" onClick="{{guard}}"><span aria-hidden="true">←</span> 미리보기로 돌아가기</a>
+<div class="editor-title">
+<h1>요양급여신청서 20261011</h1>
+<span class="field-help">요양·급여 신청 묶음 · 응우옌 티 투 흐엉 · 요양급여 청구 (요추·우측 어깨)</span>
+</div>
+<div class="editor-acts">
+<sc-if value="{{pending}}" hint-placeholder-val="{{false}}"><span class="hint-inline">{{pendingText}}</span></sc-if>
+<sc-if value="{{pending}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary" onClick="{{close}}">닫기</button></sc-if>
+<sc-if value="{{clean}}" hint-placeholder-val="{{true}}"><a class="btn btn-secondary" href="S45.dc.html">닫기</a></sc-if>
+<button type="button" class="btn btn-primary pri" id="btn-save" onClick="{{save}}" title="저장 (Ctrl+S, Mac은 Cmd+S)" aria-keyshortcuts="Control+S Meta+S" disabled="{{noSave}}" aria-disabled="{{saveAria}}" aria-busy="{{busyAria}}">{{saveLabel}}</button>
+</div>
+</div>
+
+<div class="editor-notices">
+<sc-if value="{{deleted}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>{{delText}}</span><a class="btn btn-secondary btn-sm" href="{{delHref}}">{{delLabel}}</a></div></sc-if>
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>저장하지 못했습니다. 편집 내용은 그대로 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: E-20261011-1450</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{save}}">다시 저장</button></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div id="bn-unknown" tabIndex="-1" class="{{unkCls}}" role="status"><span>{{unkMsg}}</span><sc-if value="{{chkMiss}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheck}}">다시 확인</button></sc-if></div></sc-if>
+<sc-if value="{{bnConflict}}" hint-placeholder-val="{{false}}">
+<div class="notice notice-error notice-stack" role="alert">
+<span>다른 직원이 먼저 저장해 지금 수정은 저장할 수 없습니다. 먼저 “최신 저장본 불러오기”를 누르세요. 내 수정은 왼쪽에, 최신 저장본은 오른쪽에 있습니다.</span>
+<span>"최신 저장본 불러오기"를 누르면 편집 칸이 최신 저장본으로 바뀌고, 내 수정은 오른쪽에 읽기 전용으로 남습니다. 필요한 부분을 직접 옮긴 뒤 저장하세요.</span>
+<span class="field-help">자동으로 합치지 않고, 내 내용으로 덮어쓰지 않습니다.</span>
+<button type="button" class="btn btn-secondary btn-sm" onClick="{{loadLatest}}">최신 저장본 불러오기</button>
+</div>
+</sc-if>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}"><div class="notice notice-warning" role="status"><span>최신 저장본을 불러왔습니다. 오른쪽 내 수정에서 필요한 부분을 편집 칸에 직접 옮긴 뒤 저장하세요. 저장하지 않고 닫으면 내 수정은 남지 않습니다.</span></div></sc-if>
+<sc-if value="{{savedOk}}" hint-placeholder-val="{{false}}"><div class="notice notice-success" role="status"><span>저장했습니다. 미리보기에서 결과를 확인하세요.</span><a class="btn btn-secondary btn-sm" href="S45.dc.html">미리보기로 돌아가기</a></div></sc-if>
+</div>
+
+<section role="main" aria-label="rhwp 편집기 영역" aria-busy="{{busyAria}}">
+<div class="editor-toolbar" aria-hidden="true">[rhwp 편집기 도구 막대 자리: 글자 모양, 문단, 표, 쪽 이동. 이 영역의 모양은 rhwp가 정합니다]</div>
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="editor-canvas"><div class="editor-state" role="status">문서를 편집기로 여는 중입니다…</div></div></sc-if>
+<sc-if value="{{loadErr}}" hint-placeholder-val="{{false}}"><div class="editor-canvas"><div class="notice notice-error" role="alert"><span>편집기로 문서를 열지 못했습니다. 문서는 그대로입니다. 문의 번호: E-20261011-1446</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reload}}">다시 열기</button><a class="btn btn-secondary btn-sm" href="S45.dc.html">미리보기로 돌아가기</a></div></div></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{notDeleted}}" hint-placeholder-val="{{true}}">
+<div class="editor-work">
+<div class="editor-canvas">
+<div class="paper">
+<span class="paper-title">[요양급여 신청서 본문: 편집 시안]</span>
+<label class="field-label" for="body">본문 <span class="field-help">편집기에서 직접 고치는 내용을 글자 칸으로 흉내 냅니다</span></label>
+<textarea class="textarea" id="body" rows="12" value="{{body}}" onInput="{{onBody}}" disabled="{{busyLock}}"></textarea>
+<fieldset class="form-fieldset" style="border-top: var(--size-border) solid var(--color-hairline); padding-top: var(--space-sm)">
+<legend class="field-help" style="float: left; width: 100%; padding-bottom: var(--space-xs)">기본 체크 (관리자 설정, 이 문서에서 바꿀 수 있음)</legend>
+<label class="check"><input type="checkbox" checked="{{chk1}}" onChange="{{onChk1}}" disabled="{{locked}}"> [체크 항목 1: 양식 원본의 문구]</label>
+<label class="check"><input type="checkbox" checked="{{chk2}}" onChange="{{onChk2}}" disabled="{{locked}}"> [체크 항목 2: 양식 원본의 문구]</label>
+</fieldset>
+<span class="field-help">서명·날인과 의학적 판단 칸은 대신 작성하지 않습니다.</span>
+</div>
+</div>
+<sc-if value="{{bnConflict}}" hint-placeholder-val="{{false}}">
+<aside class="editor-side" aria-labelledby="h-latest">
+<h2 id="h-latest">최신 저장본 (읽기 전용)</h2>
+<pre class="compare-box">{{latest}}</pre>
+<span class="field-help">지금은 비교만 하세요. 먼저 “최신 저장본 불러오기”를 눌러 편집 칸을 최신 내용으로 바꾸세요.</span>
+</aside>
+</sc-if>
+<sc-if value="{{bnMerged}}" hint-placeholder-val="{{false}}">
+<aside class="editor-side" aria-labelledby="h-mine">
+<h2 id="h-mine">내 수정 (옮길 내용, 읽기 전용)</h2>
+<pre class="compare-box">{{mine}}</pre>
+<span class="field-help">여기 내용은 저장되지 않았습니다. 필요한 부분을 왼쪽 편집 칸에 직접 옮기세요.</span>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+</sc-if>
+</section>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<sc-if value="{{dClose}}" hint-placeholder-val="{{false}}">
+<span class="dialog-kicker">요양급여신청서 20261011</span>
+<h2 id="dlg-t">저장하지 않은 수정이 있습니다</h2>
+<p style="margin: 0">닫기 전에 어떻게 할까요?</p>
+<p class="field-help" style="margin: 0">변경 버리기는 이번 수정만 버리고, 이미 저장한 문서는 그대로 둡니다.</p>
+<sc-if value="{{dlgMerged}}" hint-placeholder-val="{{false}}"><p class="field-help" style="margin: 0">오른쪽 내 수정(옮길 내용)은 아직 저장되지 않았습니다. 닫으면 편집 칸 옆의 내 수정은 남지 않습니다.</p></sc-if>
+<sc-if value="{{dlgNoSave}}" hint-placeholder-val="{{false}}"><p class="field-help" id="dlg-nosave" style="margin: 0">{{dlgNoSaveText}}</p></sc-if>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">계속 편집</button>
+<a class="btn btn-secondary" href="{{closeHref}}">변경 버리기</a>
+<button type="button" class="btn btn-primary pri" onClick="{{saveAndClose}}" disabled="{{dlgNoSave}}" aria-describedby="{{dlgNoSaveId}}">저장</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-t">저장했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 저장에 성공하면 바로 닫힙니다.</p>
+<div class="dialog-acts"><a class="btn btn-primary pri" href="{{closeHref}}" autoFocus="{{true}}">닫기</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1150}}'>
+class Component extends DCLogic {
+  // 대화상자: 열린 동안 뒤 화면 inert, Tab 가두기, 문서 수준 Esc, 닫으면 연 버튼으로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      // Ctrl+S / Cmd+S: 브라우저 저장 창 대신 상단 저장(#btn-save)과 같은 동작. 저장할 수 없으면 막힌 이유만 알림 (FS-10-01: 성공 전 완료 표시 없음)
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyS' || (e.key || '').toLowerCase() === 's')) {
+        e.preventDefault();
+        if (bd || e.repeat) return;
+        const k = this._kb;
+        if (k) { if (k.block) this.flash(k.block); else { if (this.state.toast) this.setState({ toast: '' }); k.save(); } }
+        return;
+      }
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState({ dlg: null }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+  }
+  componentDidUpdate() {
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (this._focusTo && !bd) {
+      const sel = this._focusTo; this._focusTo = null;
+      const t = app.querySelector(sel);
+      if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); }
+    }
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+  }
+  constructor(p) {
+    super(p);
+    const doc = { body: this.body0(), chk1: true, chk2: false };
+    this.state = { afterRes: 'ok', result: 'ok', chkRes: 'done', chkMiss: false, load: 'ok', doc, saved: JSON.parse(JSON.stringify(doc)), st: 'idle', mine: null, dlg: null, toast: '', deleted: false };
+  }
+  body0() { return '성명: 응우옌 티 투 흐엉\n생년월일: 1988-02-14\n사업장명: (주)한빛물류 성남센터\n재해 경위: 2026-09-29 오전 10시경 2층 상하차장 계단에서 상자를 옮기다 미끄러짐.\n작성일: 2026년 10월 11일\n신청인: (서명)'; }
+  latestBody() { return this.body0().replace('미끄러짐.', '미끄러짐. 목격자 1명 있음.'); }
+  text(d) { return d.body + '\n[체크 항목 1] ' + (d.chk1 ? '체크' : '해제') + '\n[체크 항목 2] ' + (d.chk2 ? '체크' : '해제'); }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  confirmSave(href) {
+    const requested = this._saveRequest;
+    if (!requested) return;
+    const changed = JSON.stringify(this.state.doc) !== JSON.stringify(requested);
+    this._saveRequest = null;
+    this.setState({ saved: JSON.parse(JSON.stringify(requested)), st: changed || href ? 'idle' : 'saved', dlg: href && !changed ? { type: 'nav', href } : null });
+    this.flash(changed ? '요청한 내용은 저장했습니다. 이후 수정은 아직 저장하지 않았습니다.' : '저장했습니다.');
+  }
+  // 응답이 끊긴 저장의 결과를 원래 요청 값으로 바로 확인합니다(FS-10-01, 인터랙션 규칙 I-3)
+  autoCheck(href) {
+    this.setState({ chkMiss: false });
+    setTimeout(() => {
+      if (this.state.st !== 'unknown' || !this._saveRequest) return;
+      const c = this.state.chkRes;
+      if (c === 'done') return this.confirmSave(href);
+      if (c === 'none') { this._saveRequest = null; this._focusTo = '.editor-notices .notice .btn'; return this.setState({ st: 'fail' }); }
+      this._focusTo = '#bn-unknown';
+      this.setState({ chkMiss: true });
+    }, 700);
+  }
+  renderVals() {
+    const s = this.state;
+    const dirty = JSON.stringify(s.doc) !== JSON.stringify(s.saved);
+    const busy = s.st === 'saving';
+    // 최신 저장본 불러오기 뒤: 편집 칸은 최신 저장본과 같아도 옆의 내 수정은 저장 전이므로 나갈 때 확인함 (FS-10-02, FS-07-04)
+    const merged = s.st === 'merged' && !!s.mine && !s.deleted;
+    const pending = (dirty || merged) && !s.deleted;
+    const doSave = (href) => {
+      const cur = this.state;
+      if (cur.st === 'saving' || cur.st === 'unknown' || cur.deleted) return;
+      if (cur.st === 'conflict') return this.setState({ dlg: null });
+      const wasMerged = cur.st === 'merged';
+      this._saveRequest = JSON.parse(JSON.stringify(cur.doc));
+      // 저장 중: 버튼은 aria-disabled로 막고 포커스는 유지. 안내 띠 안에서 눌렀다면(다시 저장) 띠가 사라지므로 상단 저장 버튼으로 옮김
+      const ae = document.activeElement;
+      if (!href && ae && ae.closest && ae.closest('.editor-notices')) this._focusTo = '#btn-save';
+      this.setState({ st: 'saving', dlg: null, mine: wasMerged ? cur.mine : JSON.parse(JSON.stringify(cur.doc)) });
+      setTimeout(() => {
+        let r = this.state.result;
+        // 결과가 나오면 해당 안내 띠의 행동으로 포커스를 옮김 (대화상자에서 저장한 경우는 대화상자가 포커스를 가짐)
+        if (!href) this._focusTo = '.editor-notices .notice .btn';
+        if (r === 'conflict' && wasMerged) r = this.state.afterRes;
+        if (r === 'ok') this.confirmSave(href);
+        else if (r === 'deleted' || r === 'caseDel') this.setState({ st: 'idle', deleted: true, caseDel: r === 'caseDel' });
+        else { this.setState({ st: r, chkMiss: false }); if (r === 'unknown') this.autoCheck(href); }
+      }, 900);
+    };
+    const d = s.dlg || {};
+    // 단축키용: 상단 저장 버튼의 disabled/aria-disabled 상태와 같은 조건, 막힌 이유는 기존 안내 문구를 씀
+    const noSave = s.deleted || s.st === 'unknown' || s.st === 'conflict' || !dirty && s.st !== 'fail';
+    this._kb = {
+      save: () => doSave(),
+      block: busy ? '저장 중이라 지금 다시 저장할 수 없습니다. 결과가 나오면 알려 드립니다.'
+        : !noSave ? null
+        : s.deleted ? (s.caseDel ? '이 사건은 다른 직원이 삭제했습니다. 저장할 수 없습니다.' : '삭제된 문서입니다. 저장할 수 없고, 저장하지 않은 수정으로 되살리지 않습니다.')
+        : s.st === 'unknown' ? '저장 결과를 확인 중이라 지금 저장할 수 없습니다. 확인이 끝난 뒤 저장하세요.'
+        : s.st === 'conflict' ? '다른 직원이 먼저 저장해 지금 내용으로는 저장할 수 없습니다. 최신 저장본을 불러온 뒤 직접 옮겨 저장하세요.'
+        : merged ? '편집 칸이 아직 최신 저장본과 같아 저장할 내용이 없습니다.'
+        : '바뀐 내용이 없어 저장할 것이 없습니다.'
+    };
+    const upd = (patch) => this.setState({ doc: Object.assign({}, this.state.doc, patch), st: this.state.st === 'saved' ? 'idle' : this.state.st });
+    return {
+      result: s.result, load: s.load, toast: s.toast,
+      loading: s.load === 'loading', loadErr: s.load === 'error', ready: s.load === 'ok', reload: () => this.setState({ load: 'ok' }),
+      body: s.doc.body, chk1: s.doc.chk1, chk2: s.doc.chk2,
+      onBody: (e) => { if (!this.state.deleted) upd({ body: e.target.value }); }, onChk1: (e) => upd({ chk1: e.target.checked }), onChk2: (e) => upd({ chk2: e.target.checked }),
+      locked: busy || s.deleted,
+      // 삭제 상태: 편집 영역을 숨기고 미저장 수정은 버림 (FS-08-04, FS-10-02 '대상 삭제로 작업이 종료되면 미저장 수정을 버린다', FS-07-07)
+      busyLock: busy && !s.deleted,
+      dirty: dirty && !s.deleted, clean: !pending, pending,
+      pendingText: dirty ? '저장하지 않은 수정이 있습니다' : '옮길 내 수정이 아직 저장되지 않았습니다',
+      saveAria: busy ? 'true' : undefined, busyAria: busy ? 'true' : undefined,
+      noSave,
+      saveLabel: busy ? '저장 중…' : (s.st === 'fail' ? '다시 저장' : '저장'),
+      bnMerged: s.st === 'merged' && !!s.mine,
+      delText: s.caseDel ? '이 사건은 다른 직원이 삭제했습니다. 문서 작업을 끝냈고, 저장하지 않은 수정은 남지 않습니다.' : '삭제된 문서입니다. 문서 작업을 끝냈고, 저장하지 않은 수정은 남지 않습니다.',
+      delHref: s.caseDel ? 'S20.dc.html' : 'S45.dc.html', delLabel: s.caseDel ? '환자 찾기로' : '미리보기로 돌아가기',
+      deleted: s.deleted, notDeleted: !s.deleted, bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown', bnConflict: s.st === 'conflict', savedOk: s.st === 'saved' && !dirty,
+      mine: s.mine ? this.text(s.mine) : '', latest: this.text({ body: this.latestBody(), chk1: true, chk2: false }),
+      loadLatest: () => { const L = { body: this.latestBody(), chk1: true, chk2: false }; this._focusTo = '#body'; this.setState({ mine: JSON.parse(JSON.stringify(this.state.doc)), doc: L, saved: JSON.parse(JSON.stringify(L)), st: 'merged' }); },
+      recheck: () => { if (this.state.st === 'unknown') this.autoCheck(); },
+      chkMiss: s.st === 'unknown' && s.chkMiss, unkCls: s.chkMiss ? 'notice notice-warning' : 'notice notice-neutral',
+      unkMsg: s.chkMiss ? '저장됐는지 아직 확인하지 못했습니다. 편집 내용은 그대로 있습니다. 다시 저장하지 말고 잠시 뒤 다시 확인하세요. 문의 번호: E-20261011-1451' : '응답이 끊겨 저장 결과를 확인 중입니다… 확인이 끝날 때까지 다시 저장하지 마세요.',
+      chkRes: s.chkRes, onChkRes: (e) => this.setState({ chkRes: e.target.value }),
+      save: () => doSave(),
+      close: () => { if (pending) return this.setState({ dlg: { type: 'close', href: 'S45.dc.html' } }); this.setState({ dlg: { type: 'nav', href: 'S45.dc.html' } }); },
+      guard: (e) => { if (pending) { e.preventDefault(); this.setState({ dlg: { type: 'close', href: e.currentTarget.getAttribute('href') } }); } },
+      dlgOn: !!s.dlg, dClose: d.type === 'close', dNav: d.type === 'nav', closeHref: d.href || 'S45.dc.html',
+      dlgMerged: merged,
+      dlgNoSave: busy || s.st === 'unknown' || s.st === 'conflict' || merged && !dirty,
+      dlgNoSaveId: (busy || s.st === 'unknown' || s.st === 'conflict' || merged && !dirty) ? 'dlg-nosave' : undefined,
+      dlgNoSaveText: merged && !dirty ? '편집 칸이 아직 최신 저장본과 같아 저장할 내용이 없습니다. 옮길 내용이 있으면 계속 편집을 누르세요.' : busy ? '저장 중이라 지금 다시 저장할 수 없습니다. 결과가 나오면 알려 드립니다.' : (s.st === 'unknown' ? '저장 결과를 확인 중이라 지금 저장할 수 없습니다. 확인이 끝난 뒤 저장하세요.' : '다른 직원이 먼저 저장해 지금 내용으로는 저장할 수 없습니다. 계속 편집을 눌러 최신 저장본을 불러온 뒤 직접 옮겨 저장하세요.'),
+      saveAndClose: () => doSave(d.href),
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      afterRes: s.afterRes, onAfterRes: (e) => this.setState({ afterRes: e.target.value }),
+      onResult: (e) => this.setState({ result: e.target.value }),
+      onLoad: (e) => this.setState({ load: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

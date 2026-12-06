@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-21 환자 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#000}
+.wf{font-family:sans-serif;color:#111;font-size:14px;line-height:1.5;box-sizing:border-box}
+.wf *{box-sizing:border-box}
+.rv{border:2px dashed #777;background:#f2f2f2;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.rv select{font:inherit;padding:4px}
+.meta{padding:10px 16px;border-bottom:1px solid #bbb;background:#fafafa;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.meta b{font-size:16px}
+.app{position:relative;border-bottom:1px solid #bbb}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid #111;padding:6px 16px}
+.top a{padding:8px 12px;text-decoration:none;color:#111;border:1px solid transparent}
+.top a.on{border-color:#111;font-weight:bold}
+.top .sp{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 16px;border:1px solid #333;background:#fff;color:#111;font:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:#222;color:#fff;border-color:#222}
+.btn.sm{min-height:32px;padding:2px 10px}
+.btn:disabled{border-color:#bbb;color:#777;background:#eee;cursor:not-allowed}
+.hint{font-size:12px;color:#555}
+.ban{border:1px solid #555;padding:10px 12px;background:#f5f5f5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ban.e{border:2px solid #b3261e;background:#fff}
+.ban.w{border:2px solid #7a4b00;background:#fff}
+.sec{border:1px solid #999;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec h2{margin:0;font-size:16px}
+.tbox{overflow-x:auto;border:1px solid #999}
+.gr{display:grid;grid-template-columns:minmax(0,1.6fr) 110px 150px minmax(0,1.2fr);column-gap:12px;padding:8px;border-bottom:1px solid #ccc;align-items:start}
+.gh{background:#eee;font-weight:bold;font-size:13px}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;justify-content:center;align-items:flex-start;padding:120px 16px;z-index:20}
+.dlg{background:#fff;border:2px solid #111;padding:20px;width:100%;max-width:540px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;z-index:30}
+.q{padding:16px;background:#fafafa}
+.q h2{font-size:15px;margin:0 0 8px}
+.q li{margin:4px 0}
+</style>
+</helmet>
+<div class="wf">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>보는 사람
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="pjh">직원 박지현</option>
+<option value="kmj">직원 김민재</option>
+<option value="admin">관리자 이서준</option>
+</select>
+</label>
+<label>환자 정보 영역
+<select value="{{infoState}}" onChange="{{onInfo}}">
+<option value="normal">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>사건 목록 영역
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="empty">사건 없음</option>
+<option value="loading">불러오는 중</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+<label>다음 삭제 결과
+<select value="{{delResult}}" onChange="{{onDelResult}}">
+<option value="ok">성공</option>
+<option value="fail">실패</option>
+<option value="unknown">응답 끊김 (결과 확인 중)</option>
+<option value="lost">그사이 권한·담당이 바뀜</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-21 환자 상세</b>
+<span>근거 기능 명세: FS-01-03, FS-02-02, FS-08-04, FS-10-03 · 함께 반영: FS-01-02(주민번호 가림), FS-08-01</span>
+<span>흐름: F-01, F-02</span>
+</div>
+
+<div class="app">
+<nav class="top" aria-label="상단 메뉴">
+<a href="S10.dc.html">마이페이지</a>
+<a class="on" href="S20.dc.html">환자</a>
+<a href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a href="S50.dc.html">관리자</a></sc-if>
+<span class="sp"></span>
+<span>{{userLabel}}</span>
+<a href="Main.dc.html">로그아웃</a>
+</nav>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+
+<div style="max-width: 1200px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div><a href="S20.dc.html">← 환자 찾기로 돌아가기</a> <span class="hint">검색어와 목록 위치를 유지합니다.</span></div>
+
+<section class="sec" aria-labelledby="h-p">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<h1 id="h-p" style="margin: 0; font-size: 20px">박성호</h1>
+<a class="btn" href="S23.dc.html">환자 정보 수정</a>
+</div>
+<sc-if value="{{infoLoading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">환자 정보를 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{infoError}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 아래 사건 목록은 그대로 쓸 수 있습니다. 문의 번호: P-20261011-0907</span><button type="button" class="btn sm" onClick="{{reloadInfo}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{infoOk}}" hint-placeholder-val="{{true}}">
+<dl style="margin: 0; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px minmax(0, 1fr); gap: 6px 12px">
+<dt>연락처</dt><dd style="margin: 0">010-4418-2075</dd>
+<dt>주민번호</dt><dd style="margin: 0">770925-1******</dd>
+<dt>주소</dt><dd style="margin: 0; overflow-wrap: anywhere">경기도 성남시 중원구 둔촌대로 [번지 생략] 3층</dd>
+<dt>직업</dt><dd style="margin: 0">물류센터 상하차 작업원</dd>
+</dl>
+<span class="hint">마지막 저장: 정하은 · 2026-10-08 14:32:07</span>
+</sc-if>
+</section>
+
+<section class="sec" aria-labelledby="h-c">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<h2 id="h-c">사건 <span class="hint">({{caseCount}}건 · 최근 등록순)</span></h2>
+<a class="btn pri" href="S31.dc.html">사건 등록</a>
+</div>
+<sc-if value="{{delBanner}}" hint-placeholder-val="{{false}}"><div class="{{delBannerClass}}" role="alert"><span>{{delBanner}}</span><sc-if value="{{delRecheck}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm" onClick="{{recheckDel}}">다시 확인</button></sc-if></div></sc-if>
+<sc-if value="{{listLoading}}" hint-placeholder-val="{{false}}"><div class="ban" role="status">사건 목록을 불러오는 중입니다…</div></sc-if>
+<sc-if value="{{listError}}" hint-placeholder-val="{{false}}"><div class="ban e" role="alert"><span>내용을 불러오지 못했습니다. 문의 번호: P-20261011-0911</span><button type="button" class="btn sm" onClick="{{reloadList}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{listEmpty}}" hint-placeholder-val="{{false}}"><div class="ban" role="status"><span>등록된 사건이 없습니다</span><a class="btn sm pri" href="S31.dc.html">사건 등록</a></div></sc-if>
+<sc-if value="{{listOk}}" hint-placeholder-val="{{true}}">
+<div class="tbox" role="table" aria-label="이 환자의 사건 목록">
+<div class="gr gh" role="row"><span role="columnheader">사건 이름</span><span role="columnheader">등록일</span><span role="columnheader">현재 담당자</span><span role="columnheader">삭제</span></div>
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="4">
+<div class="gr" role="row">
+<span role="cell" style="overflow-wrap: anywhere"><a href="S32.dc.html">{{c.label}}</a></span>
+<span role="cell">{{c.date}}</span>
+<span role="cell">{{c.owner}}</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start">
+<button type="button" class="btn sm" disabled="{{c.noDel}}" onClick="{{c.del}}" aria-label="{{c.delLabel}}">사건 삭제</button>
+<sc-if value="{{c.noDel}}" hint-placeholder-val="{{false}}"><span class="hint">현재 담당자와 관리자만 할 수 있습니다.</span></sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<span class="hint">잘못된 환자에게 등록한 사건은 삭제한 뒤 올바른 환자에게 새로 등록하세요. 사건을 다른 환자로 옮기는 기능은 없습니다.</span>
+</sc-if>
+</section>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dlg-bg" onKeyDown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<h2 id="dlg-t">사건 삭제 — 박성호 / {{dlgName}}</h2>
+<p style="margin: 0">이 사건의 문서, 재해일지, 진행정보도 함께 삭제됩니다. 환자와 다른 사건은 그대로입니다.</p>
+<p style="margin: 0"><b>삭제하면 복구할 수 없습니다.</b></p>
+<div class="acts">
+<button type="button" class="btn" onClick="{{closeDlg}}" autoFocus="{{true}}">취소</button>
+<button type="button" class="btn pri" onClick="{{doDel}}">삭제</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div class="q">
+<h2>정하지 않은 점과 질문</h2>
+<ul>
+<li><b>IA-Q12 (S-32와 같은 선택)</b> 사건 삭제는 권한이 없으면 보이되 비활성으로 두고 "현재 담당자와 관리자만 할 수 있습니다."를 적었습니다. 권한은 사건마다 다르므로 행마다 판단합니다.</li>
+<li><b>전체 주민번호 (2026-10-11 사용자 확인)</b> 상세에서도 가립니다.</li>
+<li><b>고객 확인 질문: 권한 있는 직원</b> FS-01-02의 "업무상 확인이 필요한 권한 있는 직원"이 누구인지 고객 확인이 필요합니다. S-23의 "번호 수정" 버튼 사용 권한과 같은 질문입니다.</li>
+<li><b>같은 날 이름 없는 사건</b> FS-02-02대로 "이름 없는 사건", "이름 없는 사건(1)", "(2)"로 구분하고 등록일을 붙였습니다. 번호는 목록 표시용이며 저장 이름이 아닙니다.</li>
+<li><b>사용 중지 담당자</b> 담당자가 사용 중지된 경우 이름 옆에 "사용 중지"를 붙였습니다(copy.md, FS-02-06과 같은 표시).</li>
+<li><b>삭제 중 열린 화면</b> 다른 직원이 이 사건을 열어 두었을 때의 안내는 S-32의 "삭제됨" 상태로 보여 줍니다.</li>
+<li><b>문구 제안</b> 삭제 실패와 결과 확인 문구는 명세에 정한 문구가 없어 copy.md 형식으로 썼습니다.</li>
+</ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'pjh', infoState: 'normal', listState: 'normal', delResult: 'ok', cases: this.cases0(), dlg: null, delState: '', pendingDel: null, toast: '' };
+  }
+  cases0() { return [
+    { id: 'c4', name: '요양급여 청구 (허리)', date: '2026-10-01', owner: '박지현' },
+    { id: 'c3', name: '', date: '2026-09-15', owner: '정하은' },
+    { id: 'c2', name: '', date: '2026-09-15', owner: '박지현' },
+    { id: 'c1', name: '', date: '2026-09-15', owner: '최유진', stopped: true },
+    { id: 'c0', name: '휴업급여 청구 — 2025년 겨울 사고 건, 회사 내부 확인서 받은 뒤 다시 진행', date: '2025-12-20', owner: '김민재' }
+  ]; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  renderVals() {
+    const s = this.state;
+    const me = { pjh: '박지현', kmj: '김민재', admin: '이서준' }[s.role];
+    const sameDay = {};
+    const list = s.listState === 'empty' ? [] : s.cases;
+    // 같은 날 이름 없는 사건 번호: 오래된 것부터 0, 1, 2
+    const ordered = list.slice().reverse();
+    const num = {};
+    ordered.forEach((c) => { if (!c.name) { const k = c.date; num[c.id] = sameDay[k] || 0; sameDay[k] = (sameDay[k] || 0) + 1; } });
+    const cases = list.map((c) => {
+      const label = c.name || ('이름 없는 사건' + (num[c.id] ? '(' + num[c.id] + ')' : '') + ' · ' + c.date);
+      const noDel = !(s.role === 'admin' || c.owner === me);
+      return { label, date: c.date, owner: c.owner + (c.stopped ? ' (사용 중지)' : ''), noDel, delLabel: label + ' 삭제',
+        del: () => this.setState({ dlg: { id: c.id, name: label } }) };
+    });
+    const ls = s.listState;
+    const d = s.dlg || {};
+    const delB = { fail: ['사건을 삭제하지 못했습니다. 사건과 딸린 자료는 그대로 있습니다. 다시 시도하세요. 문의 번호: D-20261011-0930', 'ban e'], unknown: ['삭제 결과를 확인 중입니다. 확인이 끝나면 목록을 고칩니다.', 'ban w'], lost: ['그사이 권한이나 담당이 바뀌어 사건을 삭제하지 않았습니다. 사건과 딸린 자료는 그대로 있습니다. 필요하면 현재 담당자나 관리자에게 요청하세요.', 'ban e'] }[s.delState] || ['', ''];
+    return {
+      role: s.role, infoState: s.infoState, listState: ls, delResult: s.delResult,
+      isAdmin: s.role === 'admin', userLabel: me + (s.role === 'admin' ? ' (관리자)' : ' (직원)'),
+      toast: s.toast,
+      infoLoading: s.infoState === 'loading', infoError: s.infoState === 'error', infoOk: s.infoState === 'normal',
+      reloadInfo: () => this.setState({ infoState: 'normal' }),
+      listLoading: ls === 'loading', listError: ls === 'error', listEmpty: ls === 'empty', listOk: ls === 'normal' && cases.length > 0,
+      reloadList: () => this.setState({ listState: 'normal' }),
+      caseCount: ls === 'normal' ? cases.length : 0,
+      cases,
+      delBanner: delB[0], delBannerClass: delB[1], delRecheck: s.delState === 'unknown',
+      recheckDel: () => { this.setState({ cases: s.cases.filter((c) => c.id !== s.pendingDel), delState: '' }); this.flash('사건을 삭제했습니다.'); },
+      dlgOn: !!s.dlg, dlgName: d.name || '',
+      closeDlg: () => this.setState({ dlg: null }),
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: null }); },
+      doDel: () => {
+        const id = d.id; this.setState({ dlg: null });
+        if (s.delResult === 'fail') return this.setState({ delState: 'fail' });
+        if (s.delResult === 'lost') return this.setState({ delState: 'lost' });
+        if (s.delResult === 'unknown') return this.setState({ delState: 'unknown', pendingDel: id });
+        this.setState({ cases: s.cases.filter((c) => c.id !== id), delState: '' });
+        this.flash('사건을 삭제했습니다.');
+      },
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onInfo: (e) => this.setState({ infoState: e.target.value }),
+      onList: (e) => this.setState({ listState: e.target.value, cases: e.target.value === 'normal' ? this.cases0() : s.cases }),
+      onDelResult: (e) => this.setState({ delResult: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

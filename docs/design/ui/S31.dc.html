@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-31 사건 등록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 이 화면의 표 열 너비 */
+/* 병명·부위 섹션은 설명을 위에 두고 표를 폼 폭 전체로 펼쳐 병명 칸에 400px 이상 확보 (R13 P1) */
+.form-sec-wide.sec-rows { grid-template-columns: minmax(0, 1fr); }
+.grid-row.rowsg { grid-template-columns: 36px 140px 140px minmax(0, 1fr) 72px; }
+/* 병명·부위 칸은 내용만큼 높이가 늘어남. 미지원 브라우저는 rows 계산값으로 대신함 */
+.grid-row.rowsg .textarea.rt-grow { field-sizing: content; resize: vertical; width: 100%; }
+</style>
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>미리 채우기
+<select value="{{preset}}" onChange="{{onPreset}}">
+<option value="blank">빈 양식 (상세 없이 등록 가능)</option>
+<option value="rows">병명·부위 3행 입력</option>
+<option value="partial">덜 입력한 행 있음</option>
+<option value="long">글자 수 초과</option>
+</select>
+</label>
+<label>다음 등록 결과
+<select value="{{result}}" onChange="{{onResult}}">
+<option value="ok">성공</option>
+<option value="fail">등록 실패</option>
+<option value="unknown">응답 끊김</option>
+</select>
+</label>
+<label>결과 확인 결과
+<select value="{{chkRes}}" onChange="{{onChkRes}}">
+<option value="done">등록됨</option>
+<option value="none">등록되지 않음</option>
+<option value="again">아직 확인 안 됨</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-31 사건 등록</b>
+<span>근거 기능 명세: FS-02-01, FS-02-04, FS-02-05 · 함께 반영: FS-10-01(실패·결과 확인)</span>
+<span>흐름: F-01, F-07</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html" onClick="{{guard}}">마이페이지</a>
+<a class="shell-link" href="S20.dc.html" aria-current="page" onClick="{{guard}}">환자</a>
+<a class="shell-link" href="S30.dc.html" onClick="{{guard}}">사건 검색</a>
+<span class="shell-spacer"></span>
+<span class="shell-user">박지현 · 직원</span>
+<a class="shell-link" href="Main.dc.html" onClick="{{guard}}">로그아웃</a>
+</nav>
+
+<header class="page-header">
+<div class="page-header-inner">
+<nav class="crumbs" aria-label="위치"><a href="S20.dc.html" onClick="{{guard}}">환자 찾기</a><span aria-hidden="true">/</span><a href="S21.dc.html" onClick="{{guard}}">박성호</a><span aria-hidden="true">/</span><span>사건 등록</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title">사건 등록</h1>
+<dl class="meta-list"><div><dt>환자</dt><dd><a href="S21.dc.html" onClick="{{guard}}">박성호</a></dd></div><div><dt>담당자</dt><dd>박지현 (등록한 사람)</dd></div><div><dt>시작 상태</dt><dd>진행 중 · 10개 구간 미완료</dd></div></dl>
+</div>
+</div>
+</div>
+</header>
+
+<div class="page page-form" role="main" aria-label="본문">
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div class="result-panel" role="status">
+<span class="status status-progress">진행 중</span>
+<h2 id="done-h" tabIndex="-1">사건을 등록했습니다</h2>
+<p class="field-help" style="margin: 0">사건 상세로 이동합니다.</p>
+<a class="btn btn-primary pri" href="S32.dc.html">사건 상세로 이동</a>
+</div>
+</sc-if>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<div class="form-notices">
+<sc-if value="{{bnFail}}" hint-placeholder-val="{{false}}"><div id="bn-fail" tabIndex="-1" class="notice notice-error" role="alert"><span>등록하지 못했습니다. 입력 내용은 그대로 있습니다. 이유: 연결이 잠시 끊겨 저장되지 않았습니다. 문의 번호: C-20261011-1201</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{submit}}">다시 등록</button></div></sc-if>
+<sc-if value="{{bnOver}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert" id="over-sum"><span>{{overMsg}}</span></div></sc-if>
+<sc-if value="{{bnUnknown}}" hint-placeholder-val="{{false}}"><div id="bn-unknown" tabIndex="-1" class="{{unkCls}}" role="status"><span>{{unkMsg}}</span><sc-if value="{{chkMiss}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-secondary btn-sm" onClick="{{recheck}}">다시 확인</button></sc-if></div></sc-if>
+</div>
+
+<form class="form-sheet" onSubmit="{{noSubmit}}">
+<section class="form-sec" aria-labelledby="sec-nm">
+<div class="form-sec-head"><h2 id="sec-nm">사건 이름</h2><p>모든 항목이 선택입니다. 비워 두면 목록에 "이름 없는 사건 · 등록일"로 보입니다.</p></div>
+<div class="form-sec-body">
+<div class="field">
+<label class="field-label" for="cn">사건 이름 <span class="field-req">(선택)</span></label>
+<input id="cn" class="input {{cnClass}}" aria-invalid="{{cnInv}}" aria-describedby="{{cnDesc}}" value="{{caseName}}" onInput="{{onCaseName}}" readOnly="{{lock}}">
+<span class="field-foot"><span class="field-help" id="cn-h">같은 이름의 사건도 등록할 수 있습니다.</span><span class="field-count">{{cnCount}}</span></span>
+<sc-if value="{{cnErr}}" hint-placeholder-val="{{false}}"><span class="field-error" id="cn-err">{{cnErr}}</span></sc-if>
+</div>
+</div>
+</section>
+
+<section class="form-sec form-sec-wide sec-rows" aria-labelledby="h-rows">
+<div class="form-sec-head"><h2 id="h-rows">병명·부위</h2><p>필요한 만큼 추가합니다. 추가한 순서대로 둡니다. 큰 분류를 바꾸면 그 행의 하위 카테고리만 비웁니다.</p></div>
+<div class="form-sec-body">
+<sc-if value="{{noRows}}" hint-placeholder-val="{{true}}"><div class="grid-table"><div class="table-state" role="status">아직 추가한 병명·부위가 없습니다. 없이도 등록할 수 있습니다.</div></div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{false}}">
+<div class="grid-table" role="table" aria-label="병명·부위 행">
+<div class="grid-row grid-head rowsg" role="row"><span role="columnheader">#</span><span role="columnheader">큰 분류</span><span role="columnheader">하위 카테고리</span><span role="columnheader">병명·부위 (최대 50자)</span><span role="columnheader"><span class="sr-only">행</span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<div class="grid-row rowsg" role="row">
+<span role="cell">{{r.n}}</span>
+<span role="cell"><select class="select" aria-label="{{r.bigLabel}}" value="{{r.big}}" onChange="{{r.onBig}}" disabled="{{lock}}" style="width: 100%">
+<option value="">선택하세요</option><option value="A">사고로 인한 부상</option><option value="B">질환</option><option value="기타">기타</option>
+</select></span>
+<span role="cell">
+<sc-if value="{{r.subNone}}" hint-placeholder-val="{{true}}"><select class="select" aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>큰 분류 먼저</option></select></sc-if>
+<sc-if value="{{r.subEtc}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" disabled="{{true}}" style="width: 100%"><option>해당 없음</option></select></sc-if>
+<sc-if value="{{r.subA}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{lock}}" style="width: 100%"><option value="">선택하세요</option><option value="A-1">머리·얼굴</option><option value="A-2">목</option><option value="A-3">어깨</option><option value="A-4">팔·팔꿈치</option><option value="A-5">손목·손</option><option value="A-6">가슴·배</option><option value="A-7">등·허리</option><option value="A-8">골반·엉덩이</option><option value="A-9">다리·무릎</option><option value="A-10">발목·발</option><option value="A-11">기타</option></select></sc-if>
+<sc-if value="{{r.subB}}" hint-placeholder-val="{{false}}"><select class="select" aria-label="{{r.subLabel}}" value="{{r.sub}}" onChange="{{r.onSub}}" disabled="{{lock}}" style="width: 100%"><option value="">선택하세요</option><option value="B-1">근골격계 질환</option><option value="B-2">뇌·심혈관 질환</option><option value="B-3">정신질환</option><option value="B-4">호흡기 질환·진폐</option><option value="B-5">소음성 난청 등 귀 질환</option><option value="B-6">직업성 암</option><option value="B-7">피부 질환</option><option value="B-8">중독·감염</option><option value="B-9">기타</option></select></sc-if>
+</span>
+<span role="cell" style="display: flex; flex-direction: column; gap: var(--space-xxs)">
+<textarea rows="{{r.textRows}}" id="{{r.textId}}" aria-label="{{r.textLabel}}" aria-invalid="{{r.textInv}}" aria-describedby="{{r.textDesc}}" class="textarea rt-grow {{r.textClass}}" value="{{r.text}}" onInput="{{r.onText}}" readOnly="{{lock}}"></textarea>
+<span class="field-help" id="{{r.countId}}">{{r.count}}</span>
+<sc-if value="{{r.err}}" hint-placeholder-val="{{false}}"><span class="field-error" id="{{r.errId}}">{{r.err}}</span></sc-if>
+</span>
+<span role="cell"><button type="button" class="btn btn-ghost btn-sm" onClick="{{r.del}}" disabled="{{lock}}" aria-label="{{r.delLabel}}">행 삭제</button></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div><button id="add-row" type="button" class="btn btn-secondary btn-sm" onClick="{{addRow}}" disabled="{{lock}}">+ 행 추가</button></div>
+</div>
+</section>
+
+<div class="form-foot">
+<span class="save-info">큰 분류가 기타이면 하위 카테고리는 "해당 없음"입니다.</span>
+<span class="btn-row">
+<a class="btn btn-secondary" href="S21.dc.html" onClick="{{guard}}">취소</a>
+<button type="button" class="btn btn-primary pri" onClick="{{submit}}" aria-disabled="{{lockA}}" aria-busy="{{busyA}}">{{submitLabel}}</button>
+</span>
+</div>
+</form>
+</sc-if>
+</div>
+
+<sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+<button type="button" class="dlg-close" onClick="{{closeDlg}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<span class="dialog-kicker">사건 등록</span>
+<h2 id="dlg-t">덜 입력한 행이 있습니다</h2>
+<sc-for list="{{incomplete}}" as="m" hint-placeholder-count="1"><div>{{m}}</div></sc-for>
+<p class="field-help" style="margin: 0">그대로 저장하면 지금 상태로 등록합니다. 빈 행을 자동으로 지우지 않습니다.</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeDlg}}" autoFocus="{{true}}">돌아가서 수정</button>
+<button type="button" class="btn btn-primary pri" onClick="{{rowsOk}}">그대로 저장</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{leaveOn}}" hint-placeholder-val="{{false}}">
+<div class="dialog-backdrop">
+<div class="dialog dialog-flat" role="dialog" aria-modal="true" aria-labelledby="dlg-l">
+<sc-if value="{{dLeave}}" hint-placeholder-val="{{true}}">
+<button type="button" class="dlg-close" onClick="{{closeLeave}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<span class="dialog-kicker">사건 등록</span>
+<h2 id="dlg-l">등록하지 않고 나갈까요?</h2>
+<p style="margin: 0">그냥 나가면 입력한 내용은 남지 않습니다.</p>
+<p class="field-help" style="margin: 0">"계속 입력"·닫기(X)·Esc를 누르면 이동하지 않고 입력을 계속합니다.</p>
+<div class="dialog-acts">
+<button type="button" class="btn btn-secondary" onClick="{{closeLeave}}">계속 입력</button>
+<a class="btn btn-secondary" href="{{leaveHref}}">그냥 나가기</a>
+<button type="button" class="btn btn-primary pri" onClick="{{leaveSave}}" autoFocus="{{true}}">저장하고 나가기</button>
+</div>
+</sc-if>
+<sc-if value="{{dPend}}" hint-placeholder-val="{{false}}">
+<button type="button" class="dlg-close" onClick="{{closeLeave}}" aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12 4.7 11.3 4 8 7.3 4.7 4 4 4.7 7.3 8 4 11.3l.7.7L8 8.7l3.3 3.3.7-.7L8.7 8z"/></svg></button>
+<span class="dialog-kicker">사건 등록</span>
+<h2 id="dlg-l">등록 결과를 아직 확인하지 못했습니다</h2>
+<p style="margin: 0">{{pendMsg}}</p>
+<p class="field-help" style="margin: 0">닫기(X)나 Esc를 누르면 이동하지 않고 이 화면에 남습니다.</p>
+<div class="dialog-acts">
+<a class="btn btn-secondary" href="{{leaveHref}}">확인하지 않고 나가기</a>
+<button type="button" class="btn btn-primary pri" onClick="{{pendCheck}}" autoFocus="{{true}}">결과 확인하기</button>
+</div>
+</sc-if>
+<sc-if value="{{dNav}}" hint-placeholder-val="{{false}}">
+<h2 id="dlg-l">사건을 등록했습니다</h2>
+<p style="margin: 0">시안 한계: 실제 화면은 등록 뒤 바로 이동합니다.</p>
+<div class="dialog-acts"><a class="btn btn-primary pri" href="{{leaveHref}}" autoFocus="{{true}}">이동</a></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1250}}'>
+class Component extends DCLogic {
+  // 대화상자: 열린 동안 뒤 화면 inert, Tab 가두기, 문서 수준 Esc, 닫으면 연 버튼으로 초점 복귀
+  componentDidMount() {
+    const FOC = 'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    this._foc = FOC;
+    this._track = (e) => { const t = e.target; if (t && t.closest && !t.closest('.dialog-backdrop') && t.closest('.app')) this._lastOut = t.closest(FOC) || t; };
+    this._key = (e) => {
+      const bd = document.querySelector('.app .dialog-backdrop');
+      if (!bd) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.setState(this.state.leave ? { leave: null } : { dlg: false }); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll(FOC)].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!bd.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('focusin', this._track, true);
+    document.addEventListener('pointerdown', this._track, true);
+    document.addEventListener('keydown', this._key, true);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('focusin', this._track, true);
+    document.removeEventListener('pointerdown', this._track, true);
+    document.removeEventListener('keydown', this._key, true);
+  }
+  focusSoon(sel) { setTimeout(() => { const el = document.querySelector('.app ' + sel); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); } }, 0); }
+  componentDidUpdate() {
+    const app = document.querySelector('.app');
+    const bd = app && app.querySelector('.dialog-backdrop');
+    if (!app) return;
+    if (bd) [...app.children].forEach((el) => { el.inert = !el.contains(bd); });
+    if (bd && !this._modal) {
+      this._modal = true;
+      this._opener = this._lastOut || null;
+      if (!bd.contains(document.activeElement)) { const f = bd.querySelector(this._foc); if (f) f.focus(); }
+    } else if (!bd && this._modal) {
+      this._modal = false;
+      [...app.children].forEach((el) => { el.inert = false; });
+      const o = this._opener; this._opener = null;
+      if (o && o.isConnected && !o.disabled) o.focus();
+      else { const t = app.querySelector('.tab[aria-selected="true"]') || app.querySelector('h1'); if (t) { if (!t.matches(this._foc)) t.tabIndex = -1; t.focus(); } }
+    }
+  }
+  constructor(p) {
+    super(p);
+    this.state = { preset: 'blank', result: 'ok', chkRes: 'done', chkMiss: false, caseName: '', rows: [], st: 'idle', tried: false, dlg: false };
+  }
+  cp(o) { return JSON.parse(JSON.stringify(o)); }
+  presets() {
+    return {
+      noSubmit: (ev) => ev.preventDefault(),
+      blank: { caseName: '', rows: [] },
+      rows: { caseName: '요양급여 청구 (어깨·손목)', rows: [{ big: 'B', sub: 'B-1', text: '좌측 어깨 충돌 증후군' }, { big: 'B', sub: 'B-1', text: '양측 손목 터널 증후군' }, { big: '기타', sub: '', text: '반복 작업으로 인한 팔꿈치 통증' }] },
+      partial: { caseName: '', rows: [{ big: 'A', sub: '', text: '요추 염좌' }, { big: '', sub: '', text: '' }, { big: 'B', sub: 'B-1', text: '' }] },
+      long: { caseName: '휴업급여 청구 — '.repeat(11), rows: [{ big: 'A', sub: 'A-7', text: '요추 4번과 5번 사이 추간판 탈출로 인한 하지 방사통 및 감각 저하, 보행 장애 동반, 야간 통증 심함' }] }
+    };
+  }
+  incomplete(rows) {
+    const out = [];
+    rows.forEach((r, i) => {
+      const miss = [];
+      if (!r.big) miss.push('큰 분류'); else if (r.big !== '기타' && !r.sub) miss.push('하위 카테고리');
+      if (!r.text.trim()) miss.push('병명·부위 내용');
+      if (miss.length) out.push((i + 1) + '번째 행: ' + miss.join(', ') + '이(가) 비어 있습니다.');
+    });
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const busy = s.st === 'busy';
+    const lock = busy || s.st === 'unknown';
+    const cnLen = s.caseName.trim().length;
+    const cnErr = cnLen > 100 ? '100자를 넘었습니다. ' + (cnLen - 100) + '자를 줄이세요. 자동으로 자르지 않습니다.' : '';
+    const rows = s.rows.map((r, i) => {
+      const upd = (patch) => { const nr = this.cp(this.state.rows); Object.assign(nr[i], patch); this.setState({ rows: nr }); };
+      const len = r.text.length;
+      return {
+        n: i + 1, big: r.big, sub: r.sub, text: r.text,
+        textRows: r.text.split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 30)), 0),
+        bigLabel: (i + 1) + '번째 행 큰 분류', subLabel: (i + 1) + '번째 행 하위 카테고리', textLabel: (i + 1) + '번째 행 병명·부위', delLabel: (i + 1) + '번째 행 삭제',
+        subNone: !r.big, subEtc: r.big === '기타', subA: r.big === 'A', subB: r.big === 'B',
+        textId: 'rt-' + i, countId: 'rt-' + i + '-c', errId: 'rt-' + i + '-e',
+        textInv: len > 50 ? 'true' : undefined, textDesc: len > 50 ? 'rt-' + i + '-c rt-' + i + '-e' : 'rt-' + i + '-c',
+        count: len + ' / 50자', err: len > 50 ? '50자를 넘었습니다. ' + (len - 50) + '자를 줄이세요.' : '', textClass: len > 50 ? 'bad' : '',
+        onBig: (e) => upd({ big: e.target.value, sub: '' }), onSub: (e) => upd({ sub: e.target.value }), onText: (e) => upd({ text: e.target.value }),
+        // 행 삭제 뒤 초점은 이웃 행의 첫 칸, 행이 없으면 '+ 행 추가'로 옮깁니다(인터랙션 규칙 I-4)
+        del: () => { const nr = this.cp(this.state.rows); nr.splice(i, 1); this.setState({ rows: nr }); const j = Math.min(i, nr.length - 1); this.focusSoon(j >= 0 ? 'select[aria-label="' + (j + 1) + '번째 행 큰 분류"]' : '#add-row'); }
+      };
+    });
+    const go = (rowsOk, hrefArg) => {
+      const cur = this.state;
+      if (cur.st === 'busy' || cur.st === 'unknown') return;
+      if (cur.caseName.trim().length > 100 || cur.rows.some((r) => r.text.length > 50)) {
+        // 초과 입력: 등록을 막고 상단 오류 요약을 띄운 뒤 첫 오류 칸으로 초점·스크롤 이동
+        this.setState({ tried: true, pendingHref: null, leave: null }, () => setTimeout(() => {
+          const el = document.querySelector('.form-sheet [aria-invalid="true"]');
+          if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
+        }, 0));
+        return;
+      }
+      const href = hrefArg !== undefined ? hrefArg : cur.pendingHref;
+      if (!rowsOk && this.incomplete(cur.rows).length) return this.setState({ dlg: true, pendingHref: href || null });
+      this.setState({ st: 'busy', dlg: false });
+      setTimeout(() => { const r = this.state.result; this.setState({ st: r === 'ok' ? 'done' : r, pendingHref: null, chkMiss: false, leave: r === 'ok' && href ? { type: 'nav', href } : null }); if (r === 'unknown') autoCheck(href); else this.focusSoon(r === 'ok' ? '#done-h' : '#bn-fail'); }, 900);
+    };
+    // 응답이 끊기면 바로 원래 요청의 결과를 확인합니다(FS-10-01, 인터랙션 규칙 I-3)
+    const autoCheck = (href) => {
+      this.setState({ chkMiss: false });
+      setTimeout(() => {
+        if (this.state.st !== 'unknown') return;
+        const c = this.state.chkRes;
+        if (c === 'done') { this.setState({ st: 'done', leave: href ? { type: 'nav', href } : null }); return this.focusSoon('#done-h'); }
+        if (c === 'none') { this.setState({ st: 'fail' }); return this.focusSoon('#bn-fail'); }
+        this.setState({ chkMiss: true });
+        setTimeout(() => { const n = document.getElementById('bn-unknown'); if (n) n.focus(); }, 0);
+      }, 700);
+    };
+    const overN = (cnLen > 100 ? 1 : 0) + s.rows.filter((r) => r.text.length > 50).length;
+    const hasInput = !!s.caseName.trim() || s.rows.length > 0;
+    const L = s.leave || {};
+    return {
+      preset: s.preset, result: s.result,
+      caseName: s.caseName, cnErr, cnInv: cnErr ? 'true' : undefined, cnDesc: cnErr ? 'cn-h cn-err' : 'cn-h',
+      bnOver: s.tried && overN > 0 && s.st !== 'busy', overMsg: overN + '곳의 글자 수가 한도를 넘어 등록하지 않았습니다. 표시된 칸에서 글자 수를 줄이세요. 자동으로 자르지 않습니다.', cnClass: cnErr ? 'bad' : '', cnCount: cnLen + ' / 100자',
+      onCaseName: (e) => this.setState({ caseName: e.target.value }),
+      rows, noRows: rows.length === 0, hasRows: rows.length > 0,
+      addRow: () => this.setState({ rows: this.state.rows.concat([{ big: '', sub: '', text: '' }]) }),
+      busy, lock, lockA: lock ? 'true' : 'false', busyA: busy ? 'true' : 'false',
+      submitLabel: busy ? '등록 중…' : (s.st === 'fail' ? '다시 등록' : '사건 등록'),
+      done: s.st === 'done', notDone: s.st !== 'done',
+      bnFail: s.st === 'fail', bnUnknown: s.st === 'unknown', chkMiss: s.chkMiss,
+      unkCls: s.chkMiss ? 'notice notice-warning' : 'notice notice-neutral',
+      unkMsg: s.chkMiss ? '등록됐는지 아직 확인하지 못했습니다. 같은 사건이 두 번 등록되지 않도록 다시 등록하지 말고 잠시 뒤 다시 확인하세요. 등록되지 않았다고 확인되면 입력을 다시 고칠 수 있습니다. 문의 번호: C-20261011-1202' : '응답이 끊겨 등록 결과를 확인 중입니다… 같은 사건이 두 번 등록되지 않도록 잠시 기다리세요. 등록되지 않았다고 확인되면 입력을 다시 고칠 수 있습니다.',
+      chkRes: s.chkRes, onChkRes: (e) => this.setState({ chkRes: e.target.value }),
+      submit: () => go(false), recheck: () => autoCheck(null),
+      dlgOn: s.dlg, incomplete: this.incomplete(s.rows),
+      // 돌아가서 수정: 첫 번째 덜 입력한 칸으로 초점을 옮깁니다(인터랙션 규칙 I-4)
+      closeDlg: () => { this.setState({ dlg: false, pendingHref: null }); const i = this.state.rows.findIndex((r) => !r.big || (r.big !== '기타' && !r.sub) || !r.text.trim()); if (i >= 0) { const r = this.state.rows[i]; const sel = !r.big ? 'select[aria-label="' + (i + 1) + '번째 행 큰 분류"]' : (r.big !== '기타' && !r.sub) ? 'select[aria-label="' + (i + 1) + '번째 행 하위 카테고리"]' : '#rt-' + i; setTimeout(() => this.focusSoon(sel), 0); } },
+      rowsOk: () => go(true),
+      // 처리 중이거나 결과 확인 중이면 '저장하고 나가기' 대신 결과 확인 창(S-22와 같은 모양, 2026-11-10 Frontend 설계 7.3.4)
+      guard: (e) => { if (hasInput && s.st !== 'done') { e.preventDefault(); this.setState({ leave: { type: (busy || s.st === 'unknown') ? 'pend' : 'leave', href: e.currentTarget.getAttribute('href') } }); } },
+      leaveOn: !!s.leave, dLeave: L.type === 'leave', dPend: L.type === 'pend', dNav: L.type === 'nav', leaveHref: L.href || '',
+      pendMsg: busy ? '등록 요청을 보냈고 결과를 기다리는 중입니다. 이미 등록됐을 수 있으니 결과를 확인한 뒤 나가세요. 지금 나가면 결과 확인을 멈추고, 다시 열었을 때 보이는 내용이 실제로 저장된 내용입니다.' : '응답이 끊겨 등록됐는지 아직 모릅니다. 이미 등록됐을 수 있으니 결과를 확인한 뒤 나가세요. 지금 나가면 결과 확인을 멈추고, 다시 열었을 때 보이는 내용이 실제로 저장된 내용입니다.',
+      pendCheck: () => { const st = this.state.st; this.setState({ leave: null }); if (st === 'unknown') autoCheck(null); },
+      closeLeave: () => this.setState({ leave: null }),
+      leaveKey: (e) => { if (e.key === 'Escape') this.setState({ leave: null }); },
+      leaveSave: () => { this.setState({ leave: null }); go(false, L.href); },
+      dlgKey: (e) => { if (e.key === 'Escape') this.setState({ dlg: false }); },
+      onPreset: (e) => { const k = e.target.value; const p = this.cp(this.presets()[k]); this.setState({ preset: k, caseName: p.caseName, rows: p.rows, st: 'idle', tried: false }); },
+      onResult: (e) => this.setState({ result: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

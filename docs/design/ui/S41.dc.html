@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>S-41 양식 묶음 선택</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="../../../fe/src/styles/ds/tokens.css">
+<link rel="stylesheet" href="../../../fe/src/styles/ds/components.css">
+<link rel="stylesheet" href="ui.css">
+</helmet>
+<div class="wf ds">
+<div class="rv" role="group" aria-label="검토용 조작">
+<strong>검토용 조작 (실제 화면에 없음)</strong>
+<label>권한
+<select value="{{role}}" onChange="{{onRole}}">
+<option value="staff">직원</option>
+<option value="admin">관리자</option>
+</select>
+</label>
+<label>양식 목록 상태
+<select value="{{listState}}" onChange="{{onList}}">
+<option value="normal">정상</option>
+<option value="loading">불러오는 중</option>
+<option value="empty">사용할 수 있는 양식 없음</option>
+<option value="error">불러오기 실패</option>
+</select>
+</label>
+</div>
+
+<div class="meta">
+<b>S-41 양식 묶음 선택</b>
+<span>근거 기능 명세: FS-06-01, FS-04-03</span>
+<span>흐름: F-03 · S-40(사건 상세의 작성 문서 탭)의 "새 작성"에서 시작</span>
+</div>
+
+<div class="app">
+<nav class="top shell-nav" aria-label="상단 메뉴">
+<span class="shell-brand"><svg class="brand-mark" viewBox="0 0 178 168" aria-hidden="true" focusable="false"><path d="M0 0H135V39H38V125H0Z"/><path d="M139 44H178V168H43V130H139Z"/></svg><span>한결</span></span>
+<a class="shell-link" href="S10.dc.html">마이페이지</a>
+<a class="shell-link" href="S20.dc.html">환자</a>
+<a class="shell-link" href="S30.dc.html">사건 검색</a>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}"><a class="shell-link" href="S50.dc.html">관리자</a></sc-if>
+<span class="shell-spacer"></span>
+<span class="shell-user">{{userLabel}}</span>
+<a class="shell-link" href="Main.dc.html">로그아웃</a>
+</nav>
+
+<header class="page-header">
+<div class="page-header-inner">
+<nav class="crumbs" aria-label="위치"><a href="S30.dc.html">사건 검색</a><span aria-hidden="true">/</span><a href="S32.dc.html">응우옌 티 투 흐엉 · 요양급여 청구 (요추·우측 어깨)</a><span aria-hidden="true">/</span><span>새 문서 작성</span></nav>
+<div class="page-header-row">
+<div class="page-header-main">
+<h1 class="t-card-title">새 문서 작성</h1>
+<ol class="steps flow-steps" aria-label="작성 단계">
+<li class="step is-current" aria-current="step">양식 묶음 선택</li>
+<li class="step">값 확인·입력</li>
+<li class="step">미리보기와 저장</li>
+</ol>
+</div>
+<div class="page-header-actions"><a class="btn btn-ghost" href="S32.dc.html">취소</a></div>
+</div>
+</div>
+</header>
+
+<div class="page" role="main" aria-label="본문">
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="pick-list"><div class="table-state" role="status">양식 목록을 불러오는 중입니다…</div></div></sc-if>
+<sc-if value="{{error}}" hint-placeholder-val="{{false}}"><div class="notice notice-error" role="alert"><span>양식 목록을 불러오지 못했습니다. 문의 번호: F-20261011-1302</span><button type="button" class="btn btn-secondary btn-sm" onClick="{{reload}}">다시 불러오기</button></div></sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div class="pick-list"><div class="table-state" role="status">지금 사용할 수 있는 양식이 없습니다. 관리자에게 양식 등록이나 사용 재개를 요청하세요.</div></div></sc-if>
+
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<div class="page-split">
+<fieldset class="pick-list split-main" style="margin: 0; padding: 0; min-width: 0">
+<!-- 2026-11-29 변경 전: 양식 묶음 / 선택한 묶음 / 양식 묶음을 하나 이상 고르세요.
+아직 고른 묶음이 없습니다.
+{{selCount}}개 묶음
+묶음은 받은 원래 구성(의료기관 서류와 안내 포함) 그대로 만듭니다. 같은 양식으로 만든 문서가 있어도 새 문서로 따로 만듭니다.
+-->
+<legend class="sr-only">사용할 수 있는 양식</legend>
+<div class="pick-list-head">
+<h2>양식</h2>
+<span class="field-help">{{optCount}}개 · 여러 개 고를 수 있습니다</span>
+</div>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="6">
+<label class="pick" for="{{o.id}}">
+<span class="check"><input type="checkbox" id="{{o.id}}" checked="{{o.on}}" onChange="{{o.toggle}}"></span>
+<span class="pick-body"><span class="pick-name">{{o.name}}</span><sc-if value="{{o.desc}}" hint-placeholder-val="{{true}}"><span class="pick-desc">{{o.desc}}</span></sc-if></span>
+<span class="pick-meta"><span class="t-num">{{o.pages}}쪽</span><span>{{o.ver}}</span></span>
+</label>
+</sc-for>
+</fieldset>
+
+<aside class="split-side summary">
+<section class="section section-pad" aria-labelledby="h-sum">
+<h2 id="h-sum">선택한 양식</h2>
+<sc-if value="{{cannotNext}}" hint-placeholder-val="{{false}}"><p class="field-help" style="margin: 0">아직 고른 양식이 없습니다.</p></sc-if>
+<sc-if value="{{canNext}}" hint-placeholder-val="{{true}}">
+<ul class="summary-list"><sc-for list="{{chosen}}" as="c" hint-placeholder-count="2"><li><span>{{c.name}} <span class="pick-desc sum-ver">{{c.ver}}</span></span><span class="t-num sum-pages">{{c.pages}}쪽</span></li></sc-for></ul>
+<div class="summary-total" aria-live="polite"><span>{{selCount}}개 양식</span><span class="t-num">{{pageSum}}쪽</span></div>
+</sc-if>
+<div class="summary-acts">
+<sc-if value="{{canNext}}" hint-placeholder-val="{{true}}"><a class="btn btn-primary pri" href="{{nextHref}}">다음: 값 확인·입력 <span aria-hidden="true">→</span></a></sc-if>
+<sc-if value="{{cannotNext}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-primary pri" disabled="{{true}}" aria-describedby="nx-h">다음: 값 확인·입력 <span aria-hidden="true">→</span></button><span id="nx-h" class="field-help">양식을 하나 이상 고르세요.</span></sc-if>
+</div>
+<p class="field-help" style="margin: 0">양식의 모든 쪽을 그대로 가져옵니다. 같은 양식으로 만든 문서가 있어도 새 문서로 따로 만듭니다.</p>
+</section>
+</aside>
+</div>
+</sc-if>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const ids = new URLSearchParams(location.search).get('forms')?.split(',') || ['f3', 'f7'];
+    this.state = { role: 'staff', listState: 'normal', sel: Object.fromEntries(ids.map((id) => [id, true])) };
+  }
+  forms() { return [
+    { id: 'f1', name: '[양식 묶음 1] 증명·확인 양식 (진료 사실 확인)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약: 고객 원본 확인 후 기재]', ver: '개정 2023-12-01(가상)', pages: 2 },
+    { id: 'f2', name: '[양식 묶음 2] 증명·확인 양식 (재해 경위 확인)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약]', ver: '개정 2024-03-01(가상)', pages: 1 },
+    { id: 'f3', name: '[양식 묶음 3] 요양·급여 신청 묶음', desc: '신청서, 의료기관 작성 서류, 작성 안내를 포함한 원래 묶음 [세부 확인 필요]', ver: '개정 2025-01-01(가상)', pages: 5 },
+    { id: 'f4', name: '[양식 묶음 4] 증명·확인 양식 (소득 확인)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약]', ver: '개정 2024-09-01(가상)', pages: 2 },
+    { id: 'f5', name: '[양식 묶음 5] 요양·급여 청구 묶음 (휴업급여)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약]', ver: '개정 2024-07-01(가상)', pages: 4 },
+    { id: 'f6', name: '[양식 묶음 6] 요양·급여 청구 묶음 (간병·이송비)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약]', ver: '개정 2024-11-01(가상)', pages: 3 },
+    { id: 'f7', name: '[양식 묶음 7] 장해급여 청구 묶음', desc: '청구·신청서, 소음 확인, 진단·소견, 일시금·연금 선택 확인서를 포함한 원래 묶음', ver: '개정 2025-03-01(가상)', pages: 7 },
+    { id: 'f8', name: '[양식 묶음 8] 증명·확인 양식 (위임 확인)', desc: '[가상 구분 이름 · 포함 서류와 안내 요약]', ver: '개정 2025-06-01(가상)', pages: 1 },
+    { id: 'f9', name: '가상 업무 확인서', desc: '', ver: '2026.11 개정(가상)', pages: 1 }
+  ]; }
+  renderVals() {
+    const s = this.state;
+    const ls = s.listState;
+    const opts = ls === 'normal' ? this.forms().map((f) => Object.assign({}, f, { on: !!s.sel[f.id], toggle: (e) => this.setState({ sel: Object.assign({}, this.state.sel, { [f.id]: e.target.checked }) }) })) : [];
+    const selCount = opts.filter((o) => o.on).length;
+    return {
+      role: s.role, listState: ls, isAdmin: s.role === 'admin', userLabel: s.role === 'admin' ? '이서준 · 관리자' : '박지현 · 직원',
+      loading: ls === 'loading', error: ls === 'error', empty: ls === 'empty', ok: ls === 'normal',
+      reload: () => this.setState({ listState: 'normal' }),
+      opts, optCount: opts.length, selCount,
+      chosen: opts.filter((o) => o.on).map((o) => ({ name: o.name, ver: o.ver, pages: o.pages })),
+      pageSum: opts.filter((o) => o.on).reduce((a, o) => a + o.pages, 0), canNext: selCount > 0, cannotNext: selCount === 0,
+      nextHref: 'S42.dc.html?forms=' + encodeURIComponent(opts.filter((o) => o.on).map((o) => o.id).join(',')),
+      onRole: (e) => this.setState({ role: e.target.value }),
+      onList: (e) => this.setState({ listState: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>
